@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Eco Agenda · Citas, precios claros y seguimiento</title>
+<meta name="description" content="Demo de Eco Solutions para barberías, clínicas estéticas, fisioterapia y consultorios dentales: citas en línea con precios claros, recordatorios, opiniones y seguimiento de quejas.">
+<link rel="stylesheet" href="../assets/eco.css">
+<style>
+.serv{display:grid;gap:8px}
+.sv{display:flex;align-items:center;gap:10px;border:1px solid var(--linea);border-radius:12px;padding:11px 12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit;width:100%}
+.sv[aria-pressed="true"]{border-color:var(--bosque);background:var(--bosque-claro)}
+.sv .nm{flex:1;font-weight:650}
+.sv .dur{font-size:12.5px;color:var(--gris)}
+.sv .pr{font-weight:750}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.hora{border:1px solid var(--linea);background:#fff;border-radius:10px;padding:9px 0;text-align:center;cursor:pointer;font-weight:650;color:var(--bosque);font:inherit}
+.hora[disabled]{background:#eceeea;color:#a3a8a2;cursor:not-allowed;text-decoration:line-through}
+.hora[aria-pressed="true"]{background:var(--bosque);color:#fff;border-color:var(--bosque)}
+.msgs{display:grid;gap:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 5C14 5 6 11 6 21c0 2 .4 4 1 6 2-7 7-12 14-15-6 4-10 9-12 15 12 1 19-8 17-22z" fill="#c9a227"/></svg>
+  <div><h1>Eco Agenda</h1><div class="sub" id="subt">Citas, precios claros y seguimiento</div></div>
+  <span class="badge">DEMO</span>
+</header>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-v="cliente">Agendar (cliente)</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="agenda">Agenda del día</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="seguimiento">Quejas y seguimiento</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="mensajes">Mensajes automáticos</button>
+</nav>
+<main>
+  <div class="intro"><b>Así se vería su negocio con Eco.</b> Datos de ejemplo, nada se guarda. Elija su giro y pruebe agendar como si fuera su cliente.
+    <div class="chips" id="giros" style="margin-top:10px"></div>
+  </div>
+
+  <section data-view="cliente">
+    <div class="card">
+      <h2>1. Servicio</h2>
+      <p class="hint">El cliente ve el precio y la duración <b>antes</b> de agendar. Nada se agrega sin que lo acepte.</p>
+      <div class="serv" id="servicios"></div>
+    </div>
+    <div class="card">
+      <h2>2. Con quién y cuándo</h2>
+      <div class="chips" id="pros" style="margin-bottom:12px"></div>
+      <div class="chips" id="dias" style="margin-bottom:12px"></div>
+      <div class="horas" id="horas"></div>
+      <p class="muted" style="margin-top:10px" id="horarioTxt"></p>
+    </div>
+    <div class="card" id="pagoBox">
+      <h2>3. Forma de pago</h2>
+      <div class="chips" id="pagos"></div>
+      <p class="muted" style="margin-top:8px" id="pagoTxt"></p>
+    </div>
+    <div class="card">
+      <h2>4. Confirmar</h2>
+      <div class="grid2">
+        <div><label for="nom">Nombre</label><input id="nom" value="Andrea Ruiz"></div>
+        <div><label for="tel">WhatsApp</label><input id="tel" value="55 1234 5678"></div>
+      </div>
+      <div style="margin-top:12px" id="resumen"></div>
+      <button class="btn" style="margin-top:12px;width:100%" id="agendar" disabled>Agendar cita</button>
+    </div>
+    <div class="card hidden" id="ok">
+      <h2>¡Cita agendada!</h2>
+      <div class="msg"><div class="h">WhatsApp automático</div><span id="okMsg"></span></div>
+    </div>
+  </section>
+
+  <section data-view="agenda" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="kC">0</div><div class="l">Citas hoy</div></div>
+      <div class="kpi"><div class="n" id="kConf">0</div><div class="l">Confirmadas</div></div>
+      <div class="kpi"><div class="n" id="kIng">$0</div><div class="l">Ingreso esperado</div></div>
+      <div class="kpi"><div class="n">0</div><div class="l">Citas empalmadas</div></div>
+    </div>
+    <div class="card">
+      <h2>Agenda de hoy</h2>
+      <p class="hint">Cada horario tiene un solo cliente. Quien llega sin cita ve al momento qué hay libre.</p>
+      <div class="scroll"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Con</th><th>Precio</th><th>Estado</th></tr></thead><tbody id="tAg"></tbody></table></div>
+    </div>
+    <div class="card" id="paqCard">
+      <h2>Paquetes y sesiones</h2>
+      <p class="hint">Cada cliente sabe cuántas sesiones lleva, cuántas le quedan y cuánto ha pagado. Sin cobros sorpresa.</p>
+      <div class="scroll"><table><thead><tr><th>Cliente</th><th>Plan</th><th>Sesiones</th><th>Pagado</th></tr></thead><tbody id="tPaq"></tbody></table></div>
+    </div>
+  </section>
+
+  <section data-view="seguimiento" class="hidden">
+    <div class="card">
+      <h2>Registrar queja o pendiente</h2>
+      <div class="grid2">
+        <div><label for="qC">Cliente</label><input id="qC" placeholder="Nombre del cliente"></div>
+        <div><label for="qR">Responsable</label><select id="qR"><option>Gerencia</option><option>Recepción</option><option>Dirección</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label for="qD">¿Qué pasó?</label><input id="qD" placeholder="Ej. no quedó conforme con el servicio"></div>
+      <button class="btn" style="margin-top:12px" id="qAdd">Registrar con fecha de respuesta</button>
+    </div>
+    <div class="card">
+      <h2>Seguimiento</h2>
+      <p class="hint">Ninguna queja se queda sin respuesta: responsable, fecha límite y aviso si se vence.</p>
+      <div class="scroll"><table><thead><tr><th>Cliente</th><th>Queja</th><th>Responsable</th><th>Responder antes de</th><th>Estado</th></tr></thead><tbody id="tQ"></tbody></table></div>
+    </div>
+  </section>
+
+  <section data-view="mensajes" class="hidden">
+    <div class="card">
+      <h2>Lo que su cliente recibe, sin que nadie lo escriba</h2>
+      <p class="hint">Confirmación, recordatorio, y al terminar, la invitación a dejar su opinión en Google.</p>
+      <div class="msgs" id="msgs"></div>
+    </div>
+    <div class="card">
+      <h2>Horarios siempre al día</h2>
+      <p class="hint">Si cambia su horario aquí, se actualiza en su página y en los mensajes. Nadie llega a encontrar cerrado.</p>
+      <div class="scroll"><table><tbody id="tHor"></tbody></table></div>
+    </div>
+  </section>
+
+  <p class="foot">Demo hecha por <a href="https://tenochdominguez.github.io/Eco-Solutions/">Eco Solutions</a> · Tenoch Domínguez · <a href="mailto:ecotenoch@gmail.com">ecotenoch@gmail.com</a><br>Se adapta a su negocio: servicios, precios, personal, sucursales y horarios.</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const money=n=>'$'+n.toLocaleString('es-MX');
+  const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+  const GIROS={
+    barberia:{n:'Barbería',neg:'Barbería Ejemplo',pro:['Javier','Roberto','Diana'],quien:'barbero',
+      s:[['Corte clásico',45,350],['Corte + barba',60,500],['Afeitado con navaja',40,380],['Facial express',30,420]],paq:false},
+    estetica:{n:'Clínica estética',neg:'Clínica Ejemplo',pro:['Dra. Fernanda','Lic. Estela'],quien:'especialista',
+      s:[['Valoración facial',30,0],['Limpieza facial profunda',60,1200],['Drenaje linfático',60,950],['Peeling químico',45,1800]],paq:true},
+    fisio:{n:'Fisioterapia',neg:'Fisio Ejemplo',pro:['Lic. Sara','Lic. Iván','Lic. Wendy'],quien:'fisioterapeuta',
+      s:[['Valoración inicial',60,600],['Sesión de fisioterapia',50,650],['Rehabilitación post-cirugía',60,750],['Masaje terapéutico',50,700]],paq:true},
+    dental:{n:'Consultorio dental',neg:'Dental Ejemplo',pro:['Dra. Denise','Dr. Arturo'],quien:'dentista',
+      s:[['Revisión y limpieza',45,700],['Resina',60,1100],['Blanqueamiento',90,3500],['Valoración de ortodoncia',30,0]],paq:true}};
+  let g=new URLSearchParams(location.search).get('giro'); if(!GIROS[g]) g='barberia';
+  let sv=null, pro=0, dia=0, hora=null, pago='sesion';
+  const HORAS=['10:00','10:30','11:00','11:30','12:00','13:00','16:00','16:30','17:00','18:00'];
+  const ocup={0:['10:30','12:00','17:00'],1:['11:00','16:30'],2:['10:00']};
+  const hoy=new Date(); const dias=[0,1,2,3].map(i=>{const d=new Date(hoy);d.setDate(d.getDate()+i);return d});
+  const fmt=d=>d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+  const citas=[];
+  const quejas=[{c:'Luis M.',q:'Pidió una devolución y quedaron en llamarle',r:'Gerencia',d:'Hoy 6:00 pm',e:'Vence hoy'},{c:'Carla T.',q:'No quedó conforme con el resultado',r:'Dirección',d:'Mañana',e:'En proceso'},{c:'Óscar P.',q:'Le cobraron un servicio que no pidió',r:'Recepción',d:'Ayer',e:'Resuelta'}];
+
+  $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));$$('[data-view]').forEach(v=>v.classList.toggle('hidden',v.dataset.view!==t.dataset.v));window.scrollTo(0,0);render()});
+
+  function seedCitas(){citas.length=0;const G=GIROS[g];[['10:30','Marco R.',0,0,'Confirmada'],['12:00','Paula G.',1,1,'Confirmada'],['17:00','Jorge S.',2,0,'Recordatorio enviado']].forEach(([h,c,s,p,e])=>citas.push({h,c,s:G.s[s][0],p:G.pro[p%G.pro.length],m:G.s[s][2],e}))}
+  function renderGiros(){$('#giros').innerHTML=Object.entries(GIROS).map(([k,v])=>`<button class="chip" aria-pressed="${k===g}" data-g="${k}">${v.n}</button>`).join('');
+    $$('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;sv=null;hora=null;pro=0;history.replaceState(null,'','?giro='+g);seedCitas();renderAll()})}
+  function renderServ(){const G=GIROS[g];$('#servicios').innerHTML=G.s.map((s,i)=>`<button class="sv" aria-pressed="${sv===i}" data-s="${i}"><span class="nm">${s[0]}<br><span class="dur">${s[1]} min</span></span><span class="pr">${s[2]?money(s[2]):'Sin costo'}</span></button>`).join('');
+    $$('[data-s]').forEach(b=>b.onclick=()=>{sv=+b.dataset.s;renderServ();renderRes()})}
+  function renderPros(){const G=GIROS[g];$('#pros').innerHTML=G.pro.map((p,i)=>`<button class="chip" aria-pressed="${pro===i}" data-p="${i}">${p}</button>`).join('');
+    $$('[data-p]').forEach(b=>b.onclick=()=>{pro=+b.dataset.p;hora=null;renderPros();renderHoras();renderRes()})}
+  function renderDias(){$('#dias').innerHTML=dias.map((d,i)=>`<button class="chip" aria-pressed="${dia===i}" data-d="${i}">${i===0?'Hoy':i===1?'Mañana':fmt(d)}</button>`).join('');
+    $$('[data-d]').forEach(b=>b.onclick=()=>{dia=+b.dataset.d;hora=null;renderDias();renderHoras();renderRes()})}
+  function renderHoras(){const oc=(ocup[dia]||[]).map(h=>h);const extra=pro===1?['11:30']:[];
+    $('#horas').innerHTML=HORAS.map(h=>{const taken=oc.includes(h)||extra.includes(h)||(dia===0&&citas.some(c=>c.h===h&&c.p===GIROS[g].pro[pro]));return `<button class="hora" ${taken?'disabled':''} aria-pressed="${hora===h}" data-h="${h}">${h}</button>`}).join('');
+    $$('[data-h]').forEach(b=>b.onclick=()=>{hora=b.dataset.h;renderHoras();renderRes()});
+    $('#horarioTxt').textContent='Tachado: ya ocupado. No se puede agendar dos personas a la misma hora con el mismo '+GIROS[g].quien+'.'}
+  function renderPago(){const G=GIROS[g];$('#pagoBox').classList.toggle('hidden',!G.paq);
+    $('#pagos').innerHTML=[['sesion','Pago por sesión'],['paquete','Paquete de 5 (10% menos)']].map(([k,t])=>`<button class="chip" aria-pressed="${pago===k}" data-pg="${k}">${t}</button>`).join('');
+    $$('[data-pg]').forEach(b=>b.onclick=()=>{pago=b.dataset.pg;renderPago();renderRes()});
+    $('#pagoTxt').textContent=pago==='paquete'?'Usted decide. El paquete se muestra con su precio total antes de aceptar, y cada sesión se descuenta a la vista.':'Paga solo la sesión de hoy. Nadie le pide adelantar el tratamiento completo.'}
+  function renderRes(){const G=GIROS[g];if(sv===null||!hora){$('#resumen').innerHTML='<p class="muted">Elija servicio y horario.</p>';$('#agendar').disabled=true;return}
+    const s=G.s[sv];const paq=G.paq&&pago==='paquete';const total=paq?Math.round(s[2]*5*0.9):s[2];
+    $('#resumen').innerHTML=`<div class="sum"><span>${s[0]} · ${G.pro[pro]}</span><span>${s[2]?money(s[2]):'Sin costo'}</span></div><div class="sum"><span>${dia===0?'Hoy':fmt(dias[dia])} · ${hora}</span><span>${s[1]} min</span></div>${paq?`<div class="sum"><span>Paquete de 5 sesiones (−10%)</span><span>${money(total)}</span></div>`:''}<div class="sum t"><span>Total a pagar</span><span>${total?money(total):'$0'}</span></div>`;
+    $('#agendar').disabled=false}
+  $('#agendar').onclick=()=>{const G=GIROS[g];const s=G.s[sv];const n=$('#nom').value||'Cliente';
+    if(dia===0)citas.push({h:hora,c:n,s:s[0],p:G.pro[pro],m:s[2],e:'Confirmada'});
+    $('#okMsg').textContent=`Hola ${n.split(' ')[0]} 👋\nSu cita en ${G.neg} quedó agendada:\n${s[0]} con ${G.pro[pro]}\n${dia===0?'Hoy':fmt(dias[dia])} a las ${hora}\nPrecio: ${s[2]?money(s[2]):'sin costo'}\nLe recordamos un día antes. Para cambiarla, responda a este mensaje.`;
+    $('#ok').classList.remove('hidden');$('#ok').scrollIntoView({behavior:'smooth'});ocup[dia]=(ocup[dia]||[]).concat(hora);hora=null;renderHoras();renderRes();toast('Cita agendada sin empalmes')};
+
+  function renderAgenda(){const G=GIROS[g];const cs=citas.slice().sort((a,b)=>a.h.localeCompare(b.h));$('#kC').textContent=cs.length;$('#kConf').textContent=cs.filter(c=>c.e==='Confirmada').length;$('#kIng').textContent=money(cs.reduce((a,c)=>a+c.m,0));
+    $('#tAg').innerHTML=cs.map(c=>`<tr><td>${c.h}</td><td>${c.c}</td><td>${c.s}</td><td>${c.p}</td><td>${c.m?money(c.m):'—'}</td><td><span class="pill ${c.e==='Confirmada'?'':'warn'}">${c.e}</span></td></tr>`).join('');
+    $('#paqCard').classList.toggle('hidden',!G.paq);
+    $('#tPaq').innerHTML=[['Paula G.','Paquete 5 sesiones','3 de 5','Todo pagado'],['Jorge S.','Pago por sesión','2 tomadas','Al corriente'],['Mónica V.','Paquete 10 sesiones','7 de 10','Falta 1 pago — se avisa antes']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pill ${r[3].startsWith('Falta')?'warn':''}">${r[3]}</span></td></tr>`).join('')}
+  function renderQ(){$('#tQ').innerHTML=quejas.map((q,i)=>`<tr><td>${q.c}</td><td>${q.q}</td><td>${q.r}</td><td>${q.d}</td><td><button class="pill ${q.e==='Resuelta'?'':q.e==='Vence hoy'?'bad':'warn'}" style="border:0;cursor:pointer" data-q="${i}">${q.e}</button></td></tr>`).join('');
+    $$('[data-q]').forEach(b=>b.onclick=()=>{const q=quejas[+b.dataset.q];q.e=q.e==='Resuelta'?'En proceso':'Resuelta';renderQ();if(q.e==='Resuelta')toast('Se avisa al cliente que su caso quedó resuelto')})}
+  $('#qAdd').onclick=()=>{const c=$('#qC').value.trim(),d=$('#qD').value.trim();if(!c||!d){toast('Llene cliente y qué pasó');return}quejas.unshift({c,q:d,r:$('#qR').value,d:'En 24 h',e:'En proceso'});$('#qC').value=$('#qD').value='';renderQ();toast('Registrada. Si no se responde en 24 h, gerencia recibe aviso.')};
+  function renderMsgs(){const G=GIROS[g];const s=G.s[1];
+    $('#msgs').innerHTML=[['Al agendar',`Su cita en ${G.neg}: ${s[0]} con ${G.pro[0]}, mañana a las 11:00. Precio: ${money(s[2])}.`],['Un día antes',`Le esperamos mañana a las 11:00 🗓️ ¿Confirma? Responda SÍ, o CAMBIAR para otro horario.`],['Al terminar',`Gracias por venir hoy 🙌 ¿Nos ayuda con su opinión? Le toma 1 minuto: [link a Google]`]].map(m=>`<div class="msg"><div class="h">${m[0]}</div>${m[1]}</div>`).join('');
+    $('#tHor').innerHTML=[['Lunes a viernes','10:00 – 20:00'],['Sábado','10:00 – 19:00'],['Domingo','10:00 – 17:00']].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td><span class="pill">Igual en Google, web y WhatsApp</span></td></tr>`).join('')}
+  function renderAll(){const G=GIROS[g];$('#subt').textContent=G.n+' · citas, precios claros y seguimiento';renderGiros();renderServ();renderPros();renderDias();renderHoras();renderPago();renderRes();render()}
+  function render(){renderAgenda();renderQ();renderMsgs()}
+  seedCitas();renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Eco Pádel · Reservas, pagos y control del club</title>
+<meta name="description" content="Demo de Eco Solutions para clubes de pádel: reservas sin empalmes, pago dividido, lista de espera, renta de raquetas e incidencias por cancha.">
+<link rel="stylesheet" href="../assets/eco.css">
+<style>
+.slots{display:grid;grid-template-columns:72px repeat(4,1fr);gap:6px;font-size:13px}
+.slots .h{font-weight:700;color:var(--gris);text-align:center;padding:4px 0}
+.slots .hr{font-weight:650;color:var(--grafito);padding:10px 0}
+.slot{border:1px solid var(--linea);background:#fff;border-radius:10px;padding:9px 4px;text-align:center;cursor:pointer;font-weight:600;color:var(--bosque)}
+.slot.taken{background:#eceeea;color:#9aa09a;cursor:pointer}
+.slot.hold{background:var(--ambar-claro);color:var(--ambar);border-color:#f0d9a8}
+.slot.sel{background:var(--bosque);color:#fff;border-color:var(--bosque)}
+.players{display:grid;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;border:1px solid var(--linea);border-radius:10px;padding:8px 10px}
+.pl .nm{flex:1;font-weight:600}
+.timer{font-variant-numeric:tabular-nums;font-weight:750;color:var(--ambar)}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 5C14 5 6 11 6 21c0 2 .4 4 1 6 2-7 7-12 14-15-6 4-10 9-12 15 12 1 19-8 17-22z" fill="#c9a227"/></svg>
+  <div><h1>Eco Pádel</h1><div class="sub">Reservas, pagos y control del club</div></div>
+  <span class="badge">DEMO</span>
+</header>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-v="jugador">Reservar (jugador)</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="club">Panel del club</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="rentas">Rentas y pelotas</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="incidencias">Incidencias</button>
+</nav>
+<main>
+  <div class="intro"><b>Así se vería su club con Eco.</b> Todos los datos son de ejemplo y nada se guarda. Pruebe reservar una cancha, dividir el pago entre cuatro y entrar al panel del club.</div>
+
+  <!-- JUGADOR -->
+  <section data-view="jugador">
+    <div class="card">
+      <h2>1. Elija día y horario</h2>
+      <p class="hint">Gris: ocupado (toque para entrar a lista de espera). Ámbar: apartado mientras se completa un pago. Nadie puede tomar una cancha que ya está apartada.</p>
+      <div class="chips" id="dias" style="margin-bottom:12px"></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="card hidden" id="reserva">
+      <h2>2. Su reserva</h2>
+      <p class="hint" id="resInfo"></p>
+      <div class="grid2">
+        <div>
+          <label for="nombre">Nombre de quien reserva</label>
+          <input id="nombre" value="Tenoch">
+        </div>
+        <div>
+          <label>¿Cómo pagan?</label>
+          <div class="chips">
+            <button class="chip" aria-pressed="true" data-pago="dividido">Dividido entre 4</button>
+            <button class="chip" aria-pressed="false" data-pago="completo">Lo pago completo</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px" id="jugadoresBox">
+        <label>Jugadores y su parte</label>
+        <div class="players" id="players"></div>
+        <p class="muted" style="margin-top:8px">La cancha queda <b>apartada <span class="timer" id="timer">15:00</span></b> mientras los cuatro pagan. A cada uno le llega su link de pago por WhatsApp.</p>
+      </div>
+      <div style="margin-top:14px">
+        <div class="sum"><span>Cancha 1 hora</span><span id="precio"></span></div>
+        <div class="sum"><span>Renta de raquetas (opcional)</span><span><select id="raq" style="width:auto;padding:6px 10px"><option value="0">0</option><option value="1">1 × $80</option><option value="2">2 × $80</option></select></span></div>
+        <div class="sum t"><span>Total</span><span id="total"></span></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="confirmar">Apartar cancha y enviar links de pago</button>
+        <button class="btn sec" id="cancelar">Cancelar</button>
+      </div>
+    </div>
+    <div class="card hidden" id="espera">
+      <h2>Horario ocupado: lista de espera</h2>
+      <p class="hint" id="esperaInfo"></p>
+      <button class="btn gold" id="unirseEspera">Avisarme si se libera</button>
+    </div>
+    <div class="card hidden" id="listo">
+      <h2>¡Cancha confirmada!</h2>
+      <div class="msg"><div class="h">WhatsApp de Eco Pádel</div><span id="confMsg"></span></div>
+    </div>
+  </section>
+
+  <!-- CLUB -->
+  <section data-view="club" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="kRes">0</div><div class="l">Reservas hoy</div></div>
+      <div class="kpi"><div class="n" id="kPend">0</div><div class="l">Pagos pendientes</div></div>
+      <div class="kpi"><div class="n" id="kIng">$0</div><div class="l">Cobrado hoy</div></div>
+      <div class="kpi"><div class="n" id="kEsp">0</div><div class="l">En lista de espera</div></div>
+    </div>
+    <div class="card">
+      <h2>Reservas de hoy</h2>
+      <p class="hint">Cada cancha tiene un solo dueño por horario. Si alguien llega sin reserva, recepción ve al momento qué está libre.</p>
+      <div class="scroll"><table><thead><tr><th>Hora</th><th>Cancha</th><th>Reservó</th><th>Pago</th><th></th></tr></thead><tbody id="tRes"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Membresías: avisos antes de cobrar</h2>
+      <p class="hint">Cada miembro sabe qué incluye su plan. Cualquier cargo extra se avisa antes, por la app y por WhatsApp.</p>
+      <div class="scroll"><table><thead><tr><th>Miembro</th><th>Plan</th><th>Cargo extra</th><th>Aviso</th></tr></thead><tbody id="tMem"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- RENTAS -->
+  <section data-view="rentas" class="hidden">
+    <div class="card">
+      <h2>Raquetas rentadas ahora</h2>
+      <p class="hint">Qué raqueta, a quién, desde qué hora y cuánto se cobró. Sin libreta.</p>
+      <div class="scroll"><table><thead><tr><th>Raqueta</th><th>Jugador</th><th>Desde</th><th>Cobro</th><th></th></tr></thead><tbody id="tRaq"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Pelotas</h2>
+      <p class="hint">Cuando las cajas bajan del mínimo, el sistema avisa antes de que falten en cancha.</p>
+      <div class="row" id="pelotas"></div>
+    </div>
+  </section>
+
+  <!-- INCIDENCIAS -->
+  <section data-view="incidencias" class="hidden">
+    <div class="card">
+      <h2>Reportar una falla</h2>
+      <div class="grid2">
+        <div><label for="iCancha">Cancha</label><select id="iCancha"><option>Cancha 1</option><option>Cancha 2</option><option>Cancha 3</option><option>Cancha 4</option></select></div>
+        <div><label for="iResp">Responsable</label><select id="iResp"><option>Mantenimiento – Luis</option><option>Gerencia – Ana</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label for="iDesc">¿Qué pasa?</label><input id="iDesc" placeholder="Ej. la red está más baja de lo reglamentario"></div>
+      <button class="btn" style="margin-top:12px" id="iAdd">Registrar incidencia</button>
+    </div>
+    <div class="card">
+      <h2>Pendientes por cancha</h2>
+      <p class="hint">Cada falla tiene responsable y fecha. Lo que no se arregla, no se olvida.</p>
+      <div class="scroll"><table><thead><tr><th>Cancha</th><th>Falla</th><th>Responsable</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody id="tInc"></tbody></table></div>
+    </div>
+  </section>
+
+  <p class="foot">Demo hecha por <a href="https://tenochdominguez.github.io/Eco-Solutions/">Eco Solutions</a> · Tenoch Domínguez · <a href="mailto:ecotenoch@gmail.com">ecotenoch@gmail.com</a><br>Se adapta a su club: canchas, horarios, precios y forma de cobro.</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const money=n=>'$'+n.toLocaleString('es-MX');
+  const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+  const PRECIO=800, HORAS=['07:00','08:00','09:00','18:00','19:00','20:00','21:00','22:00'];
+  const hoy=new Date(); const dias=[0,1,2].map(i=>{const d=new Date(hoy);d.setDate(d.getDate()+i);return d});
+  const fmtDia=d=>d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+  // estado de ejemplo
+  const ocupado={}; const key=(d,h,c)=>d+'|'+h+'|'+c;
+  [[0,'08:00',2],[0,'19:00',1],[0,'19:00',3],[0,'20:00',1],[0,'20:00',2],[0,'20:00',3],[0,'20:00',4],[0,'21:00',2],[1,'20:00',1],[1,'21:00',4],[2,'19:00',2]]
+    .forEach(([d,h,c])=>ocupado[key(d,h,c)]={quien:['Marco R.','Sofía L.','Grupo Ibarra','Diego P.','Fer M.'][c%5],pago:'Pagado'});
+  ocupado[key(0,'21:00',3)]={quien:'Equipo Lunes',pago:'3 de 4 pagaron',hold:true};
+  let dia=0, sel=null, pago='dividido', espera=3, timerInt=null;
+  const reservasHoy=[
+    {h:'08:00',c:2,q:'Marco R.',p:'Pagado',m:800},{h:'19:00',c:1,q:'Sofía L.',p:'Pagado',m:800},{h:'19:00',c:3,q:'Grupo Ibarra',p:'Pagado',m:800},
+    {h:'20:00',c:1,q:'Diego P.',p:'Pagado',m:800},{h:'20:00',c:2,q:'Fer M.',p:'Pagado',m:800},{h:'21:00',c:3,q:'Equipo Lunes',p:'3 de 4 pagaron',m:600}];
+
+  // tabs
+  $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));$$('[data-view]').forEach(v=>v.classList.toggle('hidden',v.dataset.view!==t.dataset.v));if(t.dataset.v==='club')renderClub();window.scrollTo(0,0)});
+
+  function renderDias(){$('#dias').innerHTML=dias.map((d,i)=>`<button class="chip" aria-pressed="${i===dia}" data-d="${i}">${i===0?'Hoy':i===1?'Mañana':fmtDia(d)}</button>`).join('');
+    $$('#dias .chip').forEach(b=>b.onclick=()=>{dia=+b.dataset.d;sel=null;hideAll();renderDias();renderSlots()})}
+  function renderSlots(){let h='<div></div>'+[1,2,3,4].map(c=>`<div class="h">Cancha ${c}</div>`).join('');
+    HORAS.forEach(hr=>{h+=`<div class="hr">${hr}</div>`;[1,2,3,4].forEach(c=>{const o=ocupado[key(dia,hr,c)];const s=sel&&sel.h===hr&&sel.c===c;
+      h+=`<button class="slot ${o?(o.hold?'hold':'taken'):''} ${s?'sel':''}" data-h="${hr}" data-c="${c}">${o?(o.hold?'Apartada':'Ocupada'):money(PRECIO)}</button>`})});
+    $('#slots').innerHTML=h;
+    $$('.slot').forEach(b=>b.onclick=()=>{const hr=b.dataset.h,c=+b.dataset.c;const o=ocupado[key(dia,hr,c)];hideAll();
+      if(o){$('#espera').classList.remove('hidden');$('#esperaInfo').textContent=`Cancha ${c} a las ${hr} está ${o.hold?'apartada mientras su grupo termina de pagar':'reservada'}. Si se libera, le avisamos por WhatsApp en el orden de la lista. Hay ${espera} personas antes que usted.`;sel=null;renderSlots();return}
+      sel={h:hr,c};renderSlots();$('#reserva').classList.remove('hidden');$('#resInfo').textContent=`Cancha ${c} · ${dia===0?'Hoy':fmtDia(dias[dia])} · ${hr} a ${String(+hr.slice(0,2)+1).padStart(2,'0')}:00`;renderPlayers();startTimer();$('#reserva').scrollIntoView({behavior:'smooth',block:'start'})})}
+  function hideAll(){['#reserva','#espera','#listo'].forEach(s=>$(s).classList.add('hidden'));clearInterval(timerInt)}
+  function renderPlayers(){const parte=PRECIO/4;const nombres=[$('#nombre').value||'Usted','Jugador 2','Jugador 3','Jugador 4'];
+    $('#players').innerHTML=nombres.map((n,i)=>`<div class="pl"><span class="nm">${n}</span><span>${money(parte)}</span><span class="pill ${i===0?'':'warn'}">${i===0?'Pagado':'Link enviado'}</span></div>`).join('');
+    $('#jugadoresBox').classList.toggle('hidden',pago!=='dividido');calc()}
+  function calc(){const r=+$('#raq').value;$('#precio').textContent=money(PRECIO);$('#total').textContent=money(PRECIO+r*80)}
+  function startTimer(){clearInterval(timerInt);let s=900;const t=$('#timer');t.textContent='15:00';timerInt=setInterval(()=>{s--;t.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s<=0)clearInterval(timerInt)},1000)}
+  $$('[data-pago]').forEach(b=>b.onclick=()=>{pago=b.dataset.pago;$$('[data-pago]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPlayers()});
+  $('#nombre').oninput=renderPlayers; $('#raq').onchange=calc;
+  $('#cancelar').onclick=()=>{sel=null;hideAll();renderSlots()};
+  $('#confirmar').onclick=()=>{if(!sel)return;const r=+$('#raq').value;
+    ocupado[key(dia,sel.h,sel.c)]={quien:$('#nombre').value||'Usted',pago:pago==='dividido'?'1 de 4 pagaron':'Pagado',hold:pago==='dividido'};
+    if(dia===0)reservasHoy.push({h:sel.h,c:sel.c,q:$('#nombre').value||'Usted',p:pago==='dividido'?'1 de 4 pagaron':'Pagado',m:pago==='dividido'?200+r*80:800+r*80});
+    $('#confMsg').textContent=`Hola ${$('#nombre').value||''} 👋\nCancha ${sel.c} · ${dia===0?'hoy':fmtDia(dias[dia])} · ${sel.h}\n${pago==='dividido'?'Su parte: '+money(200)+' ✅\nYa enviamos su link de pago a los otros 3 jugadores. La cancha queda apartada 15 min.':'Total pagado: '+money(800+r*80)+' ✅'}${r?'\nRaquetas rentadas: '+r+' (se entregan en recepción)':''}\nLe recordamos 2 horas antes.`;
+    hideAll();$('#listo').classList.remove('hidden');sel=null;renderSlots();toast('Cancha apartada. Nadie más puede tomarla.')};
+  $('#unirseEspera').onclick=()=>{espera++;toast('Listo: le avisamos por WhatsApp si se libera');$('#espera').classList.add('hidden')};
+
+  function renderClub(){$('#kRes').textContent=reservasHoy.length;$('#kPend').textContent=reservasHoy.filter(r=>r.p!=='Pagado').length;$('#kIng').textContent=money(reservasHoy.reduce((a,r)=>a+r.m,0));$('#kEsp').textContent=espera;
+    $('#tRes').innerHTML=reservasHoy.slice().sort((a,b)=>a.h.localeCompare(b.h)||a.c-b.c).map((r,i)=>`<tr><td>${r.h}</td><td>${r.c}</td><td>${r.q}</td><td><span class="pill ${r.p==='Pagado'?'':'warn'}">${r.p}</span></td><td>${r.p!=='Pagado'?`<button class="btn sm sec" data-rec="${i}">Recordar pago</button>`:''}</td></tr>`).join('');
+    $$('[data-rec]').forEach(b=>b.onclick=()=>toast('Recordatorio enviado por WhatsApp a quienes faltan'));
+    $('#tMem').innerHTML=[['Laura G.','Mensual 8 horas','Hora extra $350','Avisado ✔'],['Club Empresas Mx','Corporativo','Torneo $1,200','Avisado ✔'],['Pablo S.','Mensual 4 horas','Renta raqueta $80','Se avisa antes de cobrar']].map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td><span class="pill ${m[3].startsWith('Se')?'warn':''}">${m[3]}</span></td></tr>`).join('')}
+
+  const raquetas=[{r:'Bullpadel #04',j:'Sofía L.',d:'19:00',c:80},{r:'Head #11',j:'Diego P.',d:'20:00',c:80},{r:'Nox #02',j:'Fer M.',d:'20:00',c:80}];
+  function renderRaq(){$('#tRaq').innerHTML=raquetas.map((x,i)=>`<tr><td>${x.r}</td><td>${x.j}</td><td>${x.d}</td><td>${money(x.c)}</td><td><button class="btn sm sec" data-dev="${i}">Devuelta</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Todas las raquetas están en recepción.</td></tr>';
+    $$('[data-dev]').forEach(b=>b.onclick=()=>{raquetas.splice(+b.dataset.dev,1);renderRaq();toast('Raqueta registrada como devuelta')})}
+  const pel=[{n:'Cajas de pelotas nuevas',v:6,min:4},{n:'Pelotas en canchas',v:9,min:12}];
+  function renderPel(){$('#pelotas').innerHTML=pel.map((p,i)=>`<div class="kpi" style="flex:1;min-width:200px"><div class="n">${p.v}</div><div class="l">${p.n} · mínimo ${p.min}</div>${p.v<p.min?'<span class="pill bad" style="margin-top:6px">Reponer hoy</span>':'<span class="pill" style="margin-top:6px">Suficiente</span>'} <button class="btn sm sec" data-p="${i}" style="margin-top:8px">+ Reponer</button></div>`).join('');
+    $$('[data-p]').forEach(b=>b.onclick=()=>{pel[+b.dataset.p].v+=3;renderPel()})}
+  const inc=[{c:'Cancha 3',f:'Se moja cuando llueve (filtración en techo)',r:'Mantenimiento – Luis',d:'Viernes',e:'En proceso'},{c:'Cancha 2',f:'Arena mal distribuida',r:'Mantenimiento – Luis',d:'Mañana',e:'Pendiente'}];
+  function renderInc(){$('#tInc').innerHTML=inc.map((x,i)=>`<tr><td>${x.c}</td><td>${x.f}</td><td>${x.r}</td><td>${x.d}</td><td><button class="pill ${x.e==='Resuelta'?'':x.e==='En proceso'?'warn':'bad'}" style="border:0;cursor:pointer" data-i="${i}">${x.e}</button></td></tr>`).join('');
+    $$('[data-i]').forEach(b=>b.onclick=()=>{const x=inc[+b.dataset.i];x.e=x.e==='Pendiente'?'En proceso':x.e==='En proceso'?'Resuelta':'Pendiente';renderInc()})}
+  $('#iAdd').onclick=()=>{const d=$('#iDesc').value.trim();if(!d){toast('Escriba qué pasa');return}inc.unshift({c:$('#iCancha').value,f:d,r:$('#iResp').value,d:'En 48 h',e:'Pendiente'});$('#iDesc').value='';renderInc();toast('Incidencia registrada y asignada')};
+
+  renderDias();renderSlots();renderRaq();renderPel();renderInc();
+})();
+</script>
+</body>
+</html>

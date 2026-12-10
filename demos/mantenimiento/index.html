@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Eco Servicios · Órdenes de servicio con fotos y reporte al cliente</title>
+<meta name="description" content="Demo de Eco Solutions para empresas de mantenimiento, limpieza, impermeabilización y servicios: órdenes de servicio, fotos de antes y después, reporte al cliente y opiniones.">
+<link rel="stylesheet" href="../assets/eco.css">
+<style>
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foto{border:2px dashed #cfd4cc;border-radius:12px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--gris);cursor:pointer;overflow:hidden;position:relative;background:#fafbf9}
+.foto img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.foto input{display:none}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linea);font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--bosque)}
+.rep{border:1px solid var(--linea);border-radius:14px;padding:16px;background:#fff}
+.rep h3{margin:0 0 2px;font-size:17px}
+.stars{font-size:26px;color:var(--dorado);letter-spacing:4px;cursor:pointer}
+.ord{cursor:pointer}
+.ord:hover td{background:#fafbf9}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 5C14 5 6 11 6 21c0 2 .4 4 1 6 2-7 7-12 14-15-6 4-10 9-12 15 12 1 19-8 17-22z" fill="#c9a227"/></svg>
+  <div><h1>Eco Servicios</h1><div class="sub">Órdenes de servicio, fotos y reportes</div></div>
+  <span class="badge">DEMO</span>
+</header>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-v="ordenes">Órdenes</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="trabajo">En sitio (técnico)</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="reporte">Reporte al cliente</button>
+</nav>
+<main>
+  <div class="intro"><b>Así se vería su empresa con Eco.</b> Datos de ejemplo, nada se guarda. Abra una orden, suba fotos de antes y después desde el celular y vea el reporte que recibe su cliente.</div>
+
+  <section data-view="ordenes">
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="kA">0</div><div class="l">Órdenes abiertas</div></div>
+      <div class="kpi"><div class="n" id="kH">0</div><div class="l">Para hoy</div></div>
+      <div class="kpi"><div class="n" id="kV">0</div><div class="l">Vencidas</div></div>
+      <div class="kpi"><div class="n" id="kO">0</div><div class="l">Opiniones nuevas</div></div>
+    </div>
+    <div class="card">
+      <h2>Nueva orden</h2>
+      <div class="grid2">
+        <div><label for="nC">Cliente</label><input id="nC" placeholder="Ej. Condominio Lomas 120"></div>
+        <div><label for="nS">Servicio</label><select id="nS"><option>Impermeabilización de azotea</option><option>Mantenimiento general</option><option>Limpieza profunda</option><option>Pintura de fachada</option><option>Revisión eléctrica</option></select></div>
+        <div><label for="nT">Técnico</label><select id="nT"><option>Luis H.</option><option>Ricardo M.</option><option>Equipo 2</option></select></div>
+        <div><label for="nF">Fecha</label><select id="nF"><option>Hoy</option><option>Mañana</option><option>Esta semana</option></select></div>
+      </div>
+      <button class="btn" style="margin-top:12px" id="nAdd">Crear orden y avisar al cliente</button>
+    </div>
+    <div class="card">
+      <h2>Órdenes de servicio</h2>
+      <p class="hint">Toque una orden para trabajarla en sitio.</p>
+      <div class="scroll"><table><thead><tr><th>Folio</th><th>Cliente</th><th>Servicio</th><th>Técnico</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="tO"></tbody></table></div>
+    </div>
+  </section>
+
+  <section data-view="trabajo" class="hidden">
+    <div class="card">
+      <h2 id="wT"></h2>
+      <p class="hint" id="wS"></p>
+      <label>Fotos (desde el celular)</label>
+      <div class="fotos">
+        <label class="foto" id="fA">Antes<br>toque para subir<input type="file" accept="image/*" data-f="antes"></label>
+        <label class="foto" id="fD">Después<br>toque para subir<input type="file" accept="image/*" data-f="despues"></label>
+      </div>
+      <div style="margin-top:14px"><label>Lista de verificación</label><div id="chk"></div></div>
+      <div style="margin-top:12px"><label for="wN">Notas para el cliente</label><textarea id="wN">Se limpió la superficie y se aplicó sellador antes del impermeabilizante. Garantía de 3 años.</textarea></div>
+      <button class="btn" style="margin-top:12px;width:100%" id="wFin">Terminar y enviar reporte al cliente</button>
+    </div>
+  </section>
+
+  <section data-view="reporte" class="hidden">
+    <div class="rep" id="rep"></div>
+  </section>
+
+  <p class="foot">Demo hecha por <a href="https://tenochdominguez.github.io/Eco-Solutions/">Eco Solutions</a> · Tenoch Domínguez · <a href="mailto:ecotenoch@gmail.com">ecotenoch@gmail.com</a><br>Se adapta a sus servicios, cuadrillas, garantías y forma de cobrar.</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const CHK={'Impermeabilización de azotea':['Limpieza profunda de la superficie','Reparación de grietas','Sellador aplicado','Impermeabilizante, 2 capas','Prueba de escurrimiento'],
+    'Mantenimiento general':['Revisión de instalaciones','Reparaciones menores','Limpieza del área','Lista de pendientes para el cliente'],
+    'Limpieza profunda':['Áreas comunes','Baños','Vidrios','Retiro de basura'],
+    'Pintura de fachada':['Resane de grietas','Sellador','Pintura, 2 manos','Limpieza final'],
+    'Revisión eléctrica':['Centro de carga','Contactos y apagadores','Tierra física','Reporte de riesgos']};
+  let folio=1042;
+  const ords=[
+    {f:1039,c:'Condominio Lomas 120',s:'Impermeabilización de azotea',t:'Luis H.',d:'Hoy',e:'En sitio',done:[0,1],fotos:{},nota:'',op:0},
+    {f:1040,c:'Plaza Coapa Local 8',s:'Mantenimiento general',t:'Ricardo M.',d:'Ayer',e:'Vencida',done:[],fotos:{},nota:'',op:0},
+    {f:1041,c:'Oficinas Insurgentes 501',s:'Limpieza profunda',t:'Equipo 2',d:'Mañana',e:'Programada',done:[],fotos:{},nota:'',op:0},
+    {f:1037,c:'Casa Familia Ortiz',s:'Pintura de fachada',t:'Luis H.',d:'Lunes',e:'Terminada',done:[0,1,2,3],fotos:{},nota:'Fachada terminada.',op:5}];
+  let cur=ords[0];
+  const pill=e=>`<span class="pill ${e==='Terminada'?'':e==='Vencida'?'bad':e==='En sitio'?'warn':'gray'}">${e}</span>`;
+  function show(v){$$('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));$$('[data-view]').forEach(s=>s.classList.toggle('hidden',s.dataset.view!==v));window.scrollTo(0,0)}
+  $$('.tab').forEach(t=>t.onclick=()=>{show(t.dataset.v);if(t.dataset.v==='trabajo')renderWork();if(t.dataset.v==='reporte')renderRep();if(t.dataset.v==='ordenes')renderO()});
+  function renderO(){const ab=ords.filter(o=>o.e!=='Terminada');$('#kA').textContent=ab.length;$('#kH').textContent=ords.filter(o=>o.d==='Hoy'&&o.e!=='Terminada').length;$('#kV').textContent=ords.filter(o=>o.e==='Vencida').length;$('#kO').textContent=ords.filter(o=>o.op).length;
+    $('#tO').innerHTML=ords.map((o,i)=>`<tr class="ord" data-o="${i}"><td>#${o.f}</td><td>${esc(o.c)}</td><td>${o.s}</td><td>${o.t}</td><td>${o.d}</td><td>${pill(o.e)}</td></tr>`).join('');
+    $$('[data-o]').forEach(r=>r.onclick=()=>{cur=ords[+r.dataset.o];if(cur.e==='Terminada'){show('reporte');renderRep()}else{if(cur.e!=='Vencida')cur.e='En sitio';show('trabajo');renderWork()}})}
+  $('#nAdd').onclick=()=>{const c=$('#nC').value.trim();if(!c){toast('Escriba el cliente');return}ords.unshift({f:++folio,c,s:$('#nS').value,t:$('#nT').value,d:$('#nF').value,e:'Programada',done:[],fotos:{},nota:'',op:0});$('#nC').value='';renderO();toast('Orden creada. El cliente recibe la fecha y el técnico asignado por WhatsApp.')};
+  function setFoto(el,src,label){el.querySelectorAll('img').forEach(i=>i.remove());if(src){const im=document.createElement('img');im.src=src;im.alt=label;el.appendChild(im)}}
+  function renderWork(){$('#wT').textContent=`Orden #${cur.f} · ${cur.c}`;$('#wS').textContent=`${cur.s} · Técnico: ${cur.t} · ${cur.d}`;
+    setFoto($('#fA'),cur.fotos.antes,'Antes');setFoto($('#fD'),cur.fotos.despues,'Después');
+    $('#chk').innerHTML=(CHK[cur.s]||[]).map((t,i)=>`<label class="chk"><input type="checkbox" data-c="${i}" ${cur.done.includes(i)?'checked':''}> ${t}</label>`).join('');
+    $$('[data-c]').forEach(c=>c.onchange=()=>{const i=+c.dataset.c;cur.done=c.checked?[...cur.done,i]:cur.done.filter(x=>x!==i)});
+    if(cur.nota)$('#wN').value=cur.nota}
+  $$('input[type=file]').forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{cur.fotos[inp.dataset.f]=r.result;renderWork()};r.readAsDataURL(f)});
+  $('#wFin').onclick=()=>{const tot=(CHK[cur.s]||[]).length;if(cur.done.length<tot){toast(`Faltan ${tot-cur.done.length} puntos de la lista`);return}cur.e='Terminada';cur.nota=$('#wN').value;show('reporte');renderRep();toast('Reporte enviado al cliente por WhatsApp y correo')};
+  function img(src,l){return src?`<img src="${src}" alt="${l}" style="width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover">`:`<div class="foto" style="cursor:default">${l}<br>(foto del técnico)</div>`}
+  function renderRep(){const o=cur;const items=(CHK[o.s]||[]);
+    $('#rep').innerHTML=`<div class="row" style="justify-content:space-between"><div><h3>Reporte de servicio #${o.f}</h3><div class="muted">${esc(o.c)} · ${o.s} · Técnico: ${o.t}</div></div>${pill(o.e)}</div>
+      <div class="fotos" style="margin:14px 0"><div><div class="muted" style="margin-bottom:4px">Antes</div>${img(o.fotos.antes,'Antes')}</div><div><div class="muted" style="margin-bottom:4px">Después</div>${img(o.fotos.despues,'Después')}</div></div>
+      <label>Trabajo realizado</label>${items.map((t,i)=>`<div class="chk">${o.done.includes(i)?'✅':'⬜'} ${t}</div>`).join('')}
+      <div style="margin-top:12px"><label>Notas del técnico</label><p style="margin:0">${esc(o.nota||'—')}</p></div>
+      <div class="card" style="margin-top:16px;background:var(--bosque-claro);box-shadow:none"><h2>¿Cómo le pareció el servicio?</h2><p class="hint">Su opinión nos ayuda. Al tocar las estrellas se abre Google para dejarla.</p><div class="stars" id="st">${'★'.repeat(o.op||0)}${'☆'.repeat(5-(o.op||0))}</div></div>`;
+    $('#st').onclick=e=>{const r=e.target.getBoundingClientRect();const n=Math.min(5,Math.max(1,Math.ceil((e.clientX-r.left)/(r.width/5))));o.op=n;renderRep();toast(n>=4?'¡Gracias! Se abriría Google para publicar la opinión':'Gracias. Gerencia recibe su comentario para atenderlo')}}
+  renderO();
+})();
+</script>
+</body>
+</html>
