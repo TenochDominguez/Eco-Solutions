@@ -394,6 +394,18 @@ body.t-col .roles{display:none}
 .nm{text-align:left;display:block}
 .nm:hover b{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Cámara real */
+.cam-live{position:relative;width:min(100%,280px);aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#0B1F3A}
+.cam-live video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam-oval{position:absolute;inset:10% 14%;border:3px solid rgba(91,240,185,.85);border-radius:50%/44%;box-shadow:0 0 0 999px rgba(11,31,58,.35);pointer-events:none}
+.steps{display:grid;gap:8px;justify-items:start}
+.dotw{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.thumb-img{width:66px;height:88px;border-radius:12px;object-fit:cover;flex-shrink:0}
+.proof a{color:var(--blue);font-weight:700}
+.dphotos{display:flex;gap:10px;margin-top:4px}
+.dphotos figure{margin:0;text-align:center}
+.dphotos img{width:84px;height:112px;object-fit:cover;border-radius:12px;display:block}
+.dphotos figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
 /* Modal */
 .modal{position:fixed;inset:0;background:rgba(8,18,36,.55);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .modal[hidden]{display:none}
@@ -715,7 +727,7 @@ function vacInfo(emp){
 /* ---------- UI helpers ---------- */
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span class="tic">${I(err?'alert':'check',14,2.6)}</span><span>${msg}</span>`;document.getElementById('toasts').appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300)},3200)}
 function openModal(html){document.getElementById('sheet').innerHTML=html;document.getElementById('modal').hidden=false}
-function closeModal(){document.getElementById('modal').hidden=true;document.getElementById('sheet').innerHTML=''}
+function closeModal(){stopCam();document.getElementById('modal').hidden=true;document.getElementById('sheet').innerHTML=''}
 const modalOpen=()=>!document.getElementById('modal').hidden;
 
 function renderLogo(){const s=document.getElementById('logoSlot');if(state.logo){s.innerHTML=`<img src="${state.logo}" alt="Logo de la empresa">`;s.classList.add('has')}else{s.innerHTML='TU<br>LOGO';s.classList.remove('has')}}
@@ -746,6 +758,7 @@ function getFace(){try{return JSON.parse(localStorage.getItem(FKEY))}catch(e){re
 function setFace(v){try{v?localStorage.setItem(FKEY,JSON.stringify(v)):localStorage.removeItem(FKEY)}catch(e){}}
 const b64=buf=>btoa(String.fromCharCode.apply(null,new Uint8Array(buf)));
 const unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+let BIO=false;
 async function canRealBio(){try{return !!(window.PublicKeyCredential&&window.isSecureContext&&location.protocol==='https:'&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
 function viewLogin(){
   const p=ui.loginPortal||'colaborador',jefe=p==='jefe',f=getFace();
@@ -782,10 +795,12 @@ function askFace(){
   openModal(`<div class="fid-ask"><div class="fid-ic">${I('faceid',40,1.7)}</div><h3>¿Quieres entrar con Face ID?</h3><p>La próxima vez entras a Eco RH con tu rostro, sin escribir tu contraseña.</p></div>
     <div class="row-btns"><button class="btn btn-o" data-a="closeModal">Ahora no</button><button class="btn btn-n" data-a="faceEnroll">Usar Face ID</button></div>`);
 }
+const pkCreate=()=>navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Eco RH'},user:{id:new TextEncoder().encode('tester-demo'),name:'tester',displayName:'Tester Demo'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},attestation:'none',timeout:60000}});
+const pkGet=id=>navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});
 async function enrollFace(){
-  if(await canRealBio()){
+  if(BIO){
     try{
-      const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Eco RH'},user:{id:new TextEncoder().encode('tester-demo'),name:'tester',displayName:'Tester Demo'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},attestation:'none',timeout:60000}});
+      const c=await pkCreate();
       setFace({id:b64(c.rawId),real:true,at:Date.now()});closeModal();toast('Face ID activado. La próxima vez entra con tu rostro.');return;
     }catch(e){if(e&&e.name==='NotAllowedError'){closeModal();toast('Face ID no se activó. Puedes activarlo la próxima vez que entres.',true);return}}
   }
@@ -793,8 +808,8 @@ async function enrollFace(){
 }
 async function faceLogin(){
   const f=getFace(),portal=ui.loginPortal||'colaborador';if(!f)return;
-  if(f.real&&f.id&&await canRealBio()){
-    try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(f.id)}],userVerification:'required',timeout:60000}});doLogin(portal,'faceid');return}
+  if(f.real&&f.id&&BIO){
+    try{await pkGet(f.id);doLogin(portal,'faceid');return}
     catch(e){toast('No se pudo verificar tu rostro. Entra con tu contraseña.',true);return}
   }
   await faceAnim('Verificando Face ID');closeModal();doLogin(portal,'faceid');
@@ -1016,7 +1031,7 @@ function viewProfile(emp){
   let detail='';
   if(ui.pDay&&ui.pDay.slice(0,7)===`${Y}-${pad(M+1)}`){
     const k=ui.pDay,s=dayStatus(emp,k),r=s.rec||{};let body='';
-    if(r.entrada)body=`<div class="kv2"><span>Entrada <b>${fT(r.entrada)}</b></span><span>Comida <b>${r.comidaIni?`${fT(r.comidaIni)}–${r.comidaFin?fT(r.comidaFin):'…'}`:'—'}</b></span><span>Salida <b>${r.salida?fT(r.salida):'en curso'}</b></span><span>Trabajó <b>${fHM(workedMs(r,Date.now())/60000)}</b></span></div><div class="small muted">${I('pin',13)} ${esc(r.ubicacion||UBIC.sede)} · foto verificada</div>`;
+    if(r.entrada)body=`<div class="kv2"><span>Entrada <b>${fT(r.entrada)}</b></span><span>Comida <b>${r.comidaIni?`${fT(r.comidaIni)}–${r.comidaFin?fT(r.comidaFin):'…'}`:'—'}</b></span><span>Salida <b>${r.salida?fT(r.salida):'en curso'}</b></span><span>Trabajó <b>${fHM(workedMs(r,Date.now())/60000)}</b></span></div><div class="small muted">${I('pin',13)} ${r.chkIn&&r.chkIn.geo?`${r.chkIn.geo.lat.toFixed(5)}, ${r.chkIn.geo.lng.toFixed(5)} (±${r.chkIn.geo.acc} m)`:esc(r.ubicacion||UBIC.sede)} · ${r.chkIn&&r.chkIn.bio==='real'?'verificado con Face ID':'foto verificada'}</div>${(r.chkIn&&r.chkIn.foto)||(r.chkOut&&r.chkOut.foto)?`<div class="dphotos">${r.chkIn&&r.chkIn.foto?`<figure><img src="${r.chkIn.foto}" alt="Foto de entrada"><figcaption>Entrada ${fT(r.entrada)}</figcaption></figure>`:''}${r.chkOut&&r.chkOut.foto?`<figure><img src="${r.chkOut.foto}" alt="Foto de salida"><figcaption>Salida ${fT(r.salida)}</figcaption></figure>`:''}</div>`:''}`;
     else if(s.code==='vac'){const rq=state.requests.find(q=>q.empId===emp.id&&q.estado==='Aprobada'&&q.inicio<=k&&k<=q.fin);body=rq?`<div class="kv2"><span>Periodo <b>${fDs(rq.inicio)} – ${fD(rq.fin)}</b></span><span><b>${plural(rq.dias,'día hábil','días hábiles')}</b></span></div>${rq.comentario?`<div class="small muted">“${esc(rq.comentario)}”</div>`:''}`:''}
     else if(s.code==='falta'||s.code==='fj')body=`<div class="small muted">No registró entrada (hora ${t.inicio} + ${state.config.tolerancia} min).${r.justificacion?` Justificación ${r.justificacion.estado.toLowerCase()}: ${esc(r.justificacion.motivo)}`:''}</div>`;
     else if(s.code==='desc')body=`<div class="small muted">Día de descanso semanal asignado.</div>`;
@@ -1143,32 +1158,87 @@ function downloadCSV(){
   toast(`Reporte descargado · ${plural(rows.length,'registro','registros')}`);
 }
 
-/* ---------- Checador ---------- */
-function doCheck(tipo){
+/* ---------- Checador: biometría + cámara + ubicación ---------- */
+let STREAM=null;
+function stopCam(){if(STREAM){try{STREAM.getTracks().forEach(t=>t.stop())}catch(e){}STREAM=null}}
+function stepModal(title,steps,body){
+  openModal(`<div class="cam"><h3>${title}</h3>${body||''}<div class="steps">${steps.map(x=>`<div class="cam-step ${x[1]==='ok'?'done':''}">${x[1]==='ok'?I('check',16,2.6):x[1]==='run'?'<span class="spin"></span>':'<span class="dotw"></span>'} ${x[0]}</div>`).join('')}</div></div>`);
+}
+async function bioVerify(tipo){
+  const f=getFace();
+  if(BIO){
+    try{
+      if(f&&f.real&&f.id)await pkGet(f.id);
+      else{const c=await pkCreate();setFace({id:b64(c.rawId),real:true,at:Date.now()})}
+      return 'real';
+    }catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='AbortError'))return null}
+  }
+  await faceAnim(tipo==='entrada'?'Confirma que eres tú':'Confirma tu salida');
+  if(!f)setFace({real:false,at:Date.now()});
+  return 'sim';
+}
+function takePhoto(tipo){
+  return new Promise(async resolve=>{
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){resolve(null);return}
+    openModal(`<div class="cam"><h3>Foto de ${tipo}</h3>
+      <div class="cam-live"><video id="camV" playsinline muted autoplay></video><div class="cam-oval"></div></div>
+      <p class="muted small" id="camMsg" role="status">Abriendo la cámara…</p>
+      <div class="row-btns" style="width:100%;margin-top:0"><button class="btn btn-o" id="camSkip">Continuar sin foto</button><button class="btn btn-g" id="camShot" disabled>${I('camera',16)} Tomar foto</button></div></div>`);
+    document.getElementById('camSkip').onclick=()=>{stopCam();resolve(null)};
+    try{STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false})}
+    catch(e){resolve(null);return}
+    const v=document.getElementById('camV'),msg=document.getElementById('camMsg'),shot=document.getElementById('camShot');
+    if(!v){stopCam();resolve(null);return}
+    v.srcObject=STREAM;try{await v.play()}catch(e){}
+    msg.textContent='Centra tu rostro en el óvalo y toma la foto';shot.disabled=false;
+    shot.onclick=()=>{
+      const vw=v.videoWidth||640,vh=v.videoHeight||480,sw=Math.min(vw,vh*.75),sh=sw/.75;
+      const c=document.createElement('canvas');c.width=300;c.height=400;const x=c.getContext('2d');
+      x.translate(300,0);x.scale(-1,1);x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,300,400);
+      const data=c.toDataURL('image/jpeg',.72);stopCam();resolve(data);
+    };
+  });
+}
+function getLoc(){
+  return new Promise(r=>{
+    if(!navigator.geolocation){r(null);return}
+    let done=false;const fin=v=>{if(!done){done=true;r(v)}};
+    setTimeout(()=>fin(null),9000);
+    navigator.geolocation.getCurrentPosition(p=>fin({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),()=>fin(null),{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
+  });
+}
+async function doCheck(tipo){
   const emp=empById(state.workerId);
-  openModal(`<div class="cam"><h3>${tipo==='entrada'?'Registrando entrada':'Registrando salida'}</h3>
-    <div class="cam-frame"><div class="face">${ini(emp.nombre)}</div><div class="scan"></div></div>
-    <div class="cam-step" id="st1"><span class="spin"></span> Tomando foto…</div>
-    <div class="cam-step" id="st2"><span class="spin"></span> Verificando ubicación…</div></div>`);
-  setTimeout(()=>{const s=document.getElementById('st1');if(s){s.classList.add('done');s.innerHTML=`${I('check',16,2.6)} Foto capturada`}},700);
-  setTimeout(()=>{
-    const s=document.getElementById('st2');if(s){s.classList.add('done');s.innerHTML=`${I('check',16,2.6)} Ubicación verificada`}
-    const now=Date.now(),tk=todayKey(),rec=ensureRec(tk,emp.id);
-    if(tipo==='entrada'){rec.entrada=now;rec.ubicacion=UBIC.sede;rec.foto=true}
-    else{if(rec.comidaIni&&!rec.comidaFin)rec.comidaFin=now;rec.salida=now}
-    save();
-    const st=dayStatus(emp,tk);
-    setTimeout(()=>{
-      openModal(`<div class="ok-ic">${I('check',30,3)}</div><h3 class="center">${tipo==='entrada'?'Entrada registrada':'Salida registrada'}</h3>
-        <div class="ok-time">${fTs(now)}</div><div class="center muted small" >${fDlong(tk)}</div>
-        <div class="proof"><div class="thumb">${ini(emp.nombre)}</div><div><b>${I('camera',14)} Foto verificada</b><small>Coincide con el expediente de ${esc(emp.nombre.split(' ')[0])}</small>
-        <b>${I('pin',14)} Ubicación</b><small>${UBIC.sede}<br>${UBIC.coords} · precisión ${UBIC.prec}</small></div></div>
-        ${tipo==='entrada'?`<div class="center">${chip(st)}</div>${st.code==='ret'?`<div class="note warn" style="margin-top:12px">${I('alert',16)}<span>Llegaste ${fLate(st.late)} después de tu hora de entrada (${turnoOf(emp).inicio}).</span></div>`:''}`
-        :`<div class="note ok">${I('clock',16)}<span>Jornada de <b>${fT(rec.entrada)}</b> a <b>${fT(rec.salida)}</b> · <b>${fHM(workedMs(rec)/60000)}</b> trabajadas (descontando ${comidaMin(rec)} min de comida).</span></div>`}
-        <button class="btn btn-n btn-block" style="margin-top:16px" data-a="closeModal">Listo</button>`);
-      render();
-    },450);
-  },1500);
+  // 1. Biometría del teléfono (Face ID / huella)
+  const bio=await bioVerify(tipo);
+  if(!bio){
+    openModal(`<div class="fid-ask"><div class="fid-ic">${I('faceid',40,1.7)}</div><h3>No se pudo confirmar tu identidad</h3><p>Para checar ${tipo==='entrada'?'tu entrada':'tu salida'} necesitamos verificar que eres tú con Face ID o la huella del teléfono.</p></div>
+      <div class="row-btns"><button class="btn btn-o" data-a="bioReset" data-t="${tipo}">Registrar de nuevo</button><button class="btn btn-n" data-a="${tipo==='entrada'?'checkIn':'checkOut'}">Intentar de nuevo</button></div>`);
+    return;
+  }
+  // 2. Foto con la cámara
+  const foto=await takePhoto(tipo);
+  // 3. Ubicación
+  stepModal(tipo==='entrada'?'Registrando entrada':'Registrando salida',[[bio==='real'?'Identidad verificada con Face ID':'Identidad verificada','ok'],[foto?'Foto tomada':'Sin foto','ok'],['Obteniendo tu ubicación…','run']]);
+  const geo=await getLoc();
+  const now=Date.now(),tk=todayKey(),rec=ensureRec(tk,emp.id);
+  const ev={bio,foto,geo};
+  if(tipo==='entrada'){rec.entrada=now;rec.ubicacion=UBIC.sede;rec.foto=true;rec.chkIn=ev}
+  else{if(rec.comidaIni&&!rec.comidaFin)rec.comidaFin=now;rec.salida=now;rec.chkOut=ev}
+  save();
+  const st=dayStatus(emp,tk);
+  const thumb=foto?`<img class="thumb-img" src="${foto}" alt="Foto tomada al checar">`:`<div class="thumb">${ini(emp.nombre)}</div>`;
+  const loc=geo?`Tu ubicación actual<br>${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)} · precisión ±${geo.acc} m<br><a href="https://maps.google.com/?q=${geo.lat},${geo.lng}" target="_blank" rel="noopener">Ver en el mapa</a>`:`${UBIC.sede}<br>${UBIC.coords} · precisión ${UBIC.prec} (ubicación de ejemplo)`;
+  openModal(`<div class="ok-ic">${I('check',30,3)}</div><h3 class="center">${tipo==='entrada'?'Entrada registrada':'Salida registrada'}</h3>
+    <div class="ok-time">${fTs(now)}</div><div class="center muted small">${fDlong(tk)}</div>
+    <div class="proof">${thumb}<div>
+      <b>${I('faceid',14)} ${bio==='real'?'Verificado con Face ID':'Identidad verificada'}</b><small>${esc(emp.nombre)}</small>
+      <b>${I('camera',14)} ${foto?'Foto guardada':'Sin foto'}</b><small>${foto?'Queda en el registro del día':'La cámara no estuvo disponible'}</small>
+      <b>${I('pin',14)} Ubicación</b><small>${loc}</small></div></div>
+    ${tipo==='entrada'?`<div class="center">${chip(st)}</div>${st.code==='ret'?`<div class="note warn" style="margin-top:12px">${I('alert',16)}<span>Llegaste ${fLate(st.late)} después de tu hora de entrada (${turnoOf(emp).inicio}).</span></div>`:''}`
+    :`<div class="note ok">${I('clock',16)}<span>Jornada de <b>${fT(rec.entrada)}</b> a <b>${fT(rec.salida)}</b> · <b>${fHM(workedMs(rec)/60000)}</b> trabajadas (descontando ${comidaMin(rec)} min de comida).</span></div>`}
+    <button class="btn btn-n btn-block" style="margin-top:16px" data-a="closeModal">Listo</button>`);
+  render();
 }
 
 function justifyModal(k){
@@ -1234,6 +1304,7 @@ document.addEventListener('click',ev=>{
     case 'lgPortal':{const u=document.getElementById('lgUser');ui.lgUser=u?u.value:'';ui.loginPortal=b.dataset.p;render();break}
     case 'togglePw':{const pw=document.getElementById('lgPass'),show=pw.type==='password';pw.type=show?'text':'password';b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');b.innerHTML=I(show?'eyeOff':'eye',19);break}
     case 'faceLogin':faceLogin();break;
+    case 'bioReset':setFace(null);doCheck(b.dataset.t);break;
     case 'faceEnroll':enrollFace();break;
     case 'faceRemove':setFace(null);render();toast('Face ID quitado de este dispositivo');break;
     case 'logout':state.session=null;ui.profileId=null;closeModal();save();render();window.scrollTo(0,0);toast('Sesión cerrada');break;
@@ -1282,6 +1353,7 @@ setInterval(()=>{
   render();
 },30000);
 
+canRealBio().then(v=>{BIO=v});
 load();save();render();
 })();
 </script>
