@@ -413,6 +413,37 @@ body.t-col .roles{display:none}
 .blocked p{font-size:13.5px;margin-top:4px;line-height:1.5}
 .bl-ic{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--red);display:grid;place-items:center;flex-shrink:0}
 .over{display:flex;gap:8px;align-items:flex-start;margin-top:8px;background:var(--red-l);color:#8E1F1F;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
+/* Panel interactivo */
+button.kpi{text-align:left;width:100%;cursor:pointer;transition:transform .1s,box-shadow .15s}
+button.kpi:hover{box-shadow:0 2px 4px rgba(11,31,58,.06),0 12px 28px rgba(11,31,58,.1)}
+button.kpi:active{transform:scale(.98)}
+.kpi-more{font-size:12px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:2px}
+.kpi.dark .kpi-more{color:rgba(255,255,255,.7)}
+.sheet.wide{max-width:600px}
+.ks-h{display:flex;align-items:center;gap:11px;position:sticky;top:-22px;background:#fff;padding:4px 0 12px;margin-top:-4px;z-index:2;border-bottom:1px solid var(--line)}
+.ks-h .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
+.ks-h .grow{flex:1;min-width:0}
+.ks-h h3{margin:0;font-size:17px}
+.ks-n{font-size:26px;font-weight:800;color:var(--navy)}
+.ks-x{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex-shrink:0}
+.ks-g{font-size:13px;font-weight:800;color:var(--navy);margin:14px 0 2px}
+.kr{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.kr:last-child{border-bottom:none}
+.kr-ph{width:54px;height:72px;border-radius:12px;object-fit:cover;flex-shrink:0}
+.ph-ini{display:grid;place-items:center;background:linear-gradient(160deg,#1D3D6B,#0B1F3A);color:#fff;font-weight:800;font-size:15px}
+.kr-b{flex:1;min-width:0;display:grid;gap:4px}
+.kr-t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.kr-t b{font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr-b>small{font-size:12px}
+.kr-l{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kr-l svg{color:var(--muted)}
+.kr-l a,.evc a{color:var(--blue);font-weight:700}
+.late{color:var(--amber);font-weight:700}
+.kr-j{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:12.5px;display:grid;gap:3px}
+.kr-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
+.fidb{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--green-d);background:var(--green-l);border-radius:99px;padding:2px 8px}
+.evc{display:inline-flex;align-items:center;gap:8px;text-align:left;font-size:12.5px;line-height:1.35}
+.ev-ph{width:34px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;font-size:11px}
 /* Modal */
 .modal{position:fixed;inset:0;background:rgba(8,18,36,.55);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .modal[hidden]{display:none}
@@ -734,7 +765,7 @@ function vacInfo(emp){
 /* ---------- UI helpers ---------- */
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=`<span class="tic">${I(err?'alert':'check',14,2.6)}</span><span>${msg}</span>`;document.getElementById('toasts').appendChild(t);setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300)},3200)}
 function openModal(html){document.getElementById('sheet').innerHTML=html;document.getElementById('modal').hidden=false}
-function closeModal(){stopCam();document.getElementById('modal').hidden=true;document.getElementById('sheet').innerHTML=''}
+function closeModal(){stopCam();ui.kpiOpen=null;const sh=document.getElementById('sheet');sh.classList.remove('wide');document.getElementById('modal').hidden=true;sh.innerHTML=''}
 const modalOpen=()=>!document.getElementById('modal').hidden;
 
 function renderLogo(){const s=document.getElementById('logoSlot');if(state.logo){s.innerHTML=`<img src="${state.logo}" alt="Logo de la empresa">`;s.classList.add('has')}else{s.innerHTML='TU<br>LOGO';s.classList.remove('has')}}
@@ -755,6 +786,7 @@ function render(){
   v.innerHTML=state.role==='admin'?viewAdmin():state.role==='jefe'?viewJefe():viewWorker();
   if(state.role==='trabajador')updateCalc();
   window.scrollTo(0,y);
+  if(ui.kpiOpen&&modalOpen()&&state.role==='admin')document.getElementById('sheet').innerHTML=kpiSheet(ui.kpiOpen);
   tick();
 }
 
@@ -1079,6 +1111,75 @@ function viewProfile(emp){
   return `<div class="prof"><button class="pback" data-a="pBack">${I('chevL',18,2.4)} Mi equipo</button>${head}${resumen}${cal}${solicitudes}</div>`;
 }
 
+/* ---------- Panel interactivo: detalle de cada indicador ---------- */
+function geoOf(r){return r&&r.chkIn&&r.chkIn.geo?r.chkIn.geo:null}
+function locHtml(r,short){
+  const g=geoOf(r);
+  if(g)return `<a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank" rel="noopener">${g.lat.toFixed(4)}, ${g.lng.toFixed(4)}</a>${short?'':` <span class="muted">· ±${g.acc} m · GPS del teléfono</span>`}`;
+  return `${esc(r&&r.ubicacion||UBIC.sede)}${short?'':' <span class="muted">· ubicación de ejemplo</span>'}`;
+}
+function photoHtml(e,r,cls){
+  const f=r&&r.chkIn&&r.chkIn.foto;
+  return f?`<img class="${cls}" src="${f}" alt="Foto de entrada de ${esc(e.nombre)}">`:`<span class="${cls} ph-ini" aria-label="Sin foto real (registro de ejemplo)">${ini(e.nombre)}</span>`;
+}
+function evCell(e,r){
+  if(!r||!r.entrada)return '<span class="muted">—</span>';
+  return `<span class="evc">${photoHtml(e,r,'ev-ph')}<span>${locHtml(r,true)}${r.chkIn&&r.chkIn.bio==='real'?`<br><span class="fidb">${I('faceid',12)} Face ID</span>`:''}</span></span>`;
+}
+function csvEv(r){
+  if(!r||!r.entrada)return['','','','',''];
+  const g=geoOf(r),ev=r.chkIn||{};
+  return[ev.bio==='real'?'Face ID':ev.bio==='sim'?'Biometría (simulada)':'Registro de ejemplo',ev.foto?'Sí':(r.foto?'Ejemplo':'No'),g?'GPS del teléfono':(r.ubicacion||UBIC.sede),g?`${g.lat.toFixed(6)}, ${g.lng.toFixed(6)} (±${g.acc} m)`:UBIC.coords,g?`https://maps.google.com/?q=${g.lat},${g.lng}`:''];
+}
+function kRow(e,s,body,extra){
+  return `<div class="kr">${photoHtml(e,s.rec,'kr-ph')}<div class="kr-b"><div class="kr-t"><b>${esc(e.nombre)}</b>${chip(s)}</div><small class="muted">${esc(e.puesto)} · ${esc(e.area)} · ${e.turno} ${turnoOf(e).inicio}–${turnoOf(e).fin}</small>${body||''}
+    <div class="kr-a">${extra||''}<button class="btn btn-o btn-sm" data-a="openProfile" data-id="${e.id}">Ver expediente ${I('chev',13,2.6)}</button></div></div></div>`;
+}
+function attBody(r,s){
+  return `<div class="kr-l">${I('login',14)} Entrada <b>${fT(r.entrada)}</b>${s.code==='ret'?` <span class="late">${fLate(s.late)} tarde</span>`:''} · Salida <b>${r.salida?fT(r.salida):'en curso'}</b> · <b>${fHM(workedMs(r,Date.now())/60000)}</b></div>
+    <div class="kr-l">${I('pin',14)} ${locHtml(r)}</div>
+    <div class="kr-l">${r.chkIn&&r.chkIn.bio==='real'?`<span class="fidb">${I('faceid',12)} Verificado con Face ID</span>`:`<span class="muted small">${I('camera',13)} ${r.chkIn&&r.chkIn.foto?'Foto tomada al checar':'Registro de ejemplo'}</span>`}</div>`;
+}
+function kpiSheet(k){
+  const tk=todayKey(),all=state.employees.map(e=>({e,s:dayStatus(e,tk)}));
+  const head=(ic,cls,t,n,sub)=>`<div class="ks-h"><div class="ic ${cls}">${I(ic,18)}</div><div class="grow"><h3>${t}</h3><small class="muted">${sub}</small></div><span class="ks-n">${n}</span><button class="ks-x" data-a="closeModal" aria-label="Cerrar">${I('x',18)}</button></div>`;
+  const empty=t=>`<div class="empty">${t}</div>`;
+  const day=fDlong(tk);
+  if(k==='activos'){
+    const by=AREAS.map(a=>`${a} ${all.filter(x=>x.e.area===a).length}`).join(' · ');
+    return head('users','i-n','Trabajadores activos',all.length,by)+`<div class="ks-l">${AREAS.map(a=>`<div class="ks-g">${a}</div>`+all.filter(x=>x.e.area===a).map(({e,s})=>{const v=vacInfo(e);return kRow(e,s,`<div class="kr-l">${I('sun',14)} Vacaciones: <b>${v.saldo} de ${v.corr} días</b> disponibles · ${antigTxt(v.a)}</div>`)}).join('')).join('')}</div>`;
+  }
+  if(k==='presentes'||k==='retardos'){
+    const L=all.filter(x=>k==='presentes'?['pres','ret'].includes(x.s.code):x.s.code==='ret').sort((a,b)=>a.s.rec.entrada-b.s.rec.entrada);
+    return head(k==='presentes'?'check':'clock',k==='presentes'?'i-g':'i-a',k==='presentes'?'Presentes hoy':'Retardos hoy',L.length,`${day} · tolerancia ${state.config.tolerancia} min`)+
+      `<div class="ks-l">${L.length?L.map(({e,s})=>kRow(e,s,attBody(s.rec,s))).join(''):empty(k==='presentes'?'Nadie ha checado entrada todavía hoy.':'Nadie ha llegado tarde hoy.')}</div>`;
+  }
+  if(k==='faltas'){
+    const L=all.filter(x=>x.s.code==='falta'||x.s.code==='fj');
+    return head('x','i-r','Faltas hoy',all.filter(x=>x.s.code==='falta').length,`${day} · sin entrada después de su hora más ${state.config.tolerancia} min`)+
+      `<div class="ks-l">${L.length?L.map(({e,s})=>{const r=s.rec||{},j=r.justificacion;
+        const body=`<div class="kr-l">${I('clock',14)} Debía entrar a las <b>${turnoOf(e).inicio}</b> y no checó</div>${j?`<div class="kr-j"><b>Justificación ${j.estado==='Pendiente'?'por revisar':j.estado.toLowerCase()}</b><span>${esc(j.motivo)}</span>${j.archivo?`<span class="muted">${I('file',13)} ${esc(j.archivo)}</span>`:''}</div>`:`<div class="kr-l muted">Sin justificación enviada</div>`}`;
+        const acts=j&&j.estado==='Pendiente'?`<button class="btn btn-r btn-sm" data-a="justNo" data-k="${tk}" data-id="${e.id}">Rechazar</button><button class="btn btn-g btn-sm" data-a="justOk" data-k="${tk}" data-id="${e.id}">Aprobar</button>`:'';
+        return kRow(e,s,body,acts)}).join(''):empty('Nadie ha faltado hoy.')}</div>`;
+  }
+  if(k==='vacaciones'){
+    const L=all.filter(x=>x.s.code==='vac');
+    return head('sun','i-b','De vacaciones hoy',L.length,day)+`<div class="ks-l">${L.length?L.map(({e,s})=>{
+      const r=state.requests.find(q=>q.empId===e.id&&q.estado==='Aprobada'&&q.inicio<=tk&&tk<=q.fin),v=vacInfo(e);
+      let back=r?addDays(pk(r.fin),1):null,g=0;while(back&&(e.descansos.includes(back.getDay())||isFest(dk(back)))&&g++<10)back=addDays(back,1);
+      return kRow(e,s,`${r?`<div class="kr-l">${I('cal',14)} Del <b>${fDs(r.inicio)}</b> al <b>${fD(r.fin)}</b> · ${plural(r.dias,'día hábil','días hábiles')}</div><div class="kr-l">${I('login',14)} Regresa el <b>${fDlong(dk(back))}</b></div>`:''}<div class="kr-l">${I('sun',14)} Le quedan <b>${v.saldo} de ${v.corr} días</b></div>`)}).join(''):empty('Nadie está de vacaciones hoy.')}</div>`;
+  }
+  if(k==='pendientes'){
+    const L=state.requests.filter(r=>r.estado==='Pendiente').sort((a,b)=>a.inicio.localeCompare(b.inicio));
+    return head('inbox','i-n','Solicitudes pendientes',L.length,'Vacaciones esperando tu respuesta')+`<div class="ks-l">${L.length?L.map(r=>{
+      const e=empById(r.empId),s=dayStatus(e,tk),v=vacInfo(e),ok=r.dias<=v.saldo;
+      return kRow(e,s,`<div class="kr-l">${I('cal',14)} Del <b>${fDs(r.inicio)}</b> al <b>${fD(r.fin)}</b> · <b>${plural(r.dias,'día','días')}</b></div>${r.comentario?`<div class="kr-l muted">“${esc(r.comentario)}”</div>`:''}<div class="kr-l">${I('sun',14)} Saldo <b>${v.saldo} días</b> → quedaría en <b style="color:${ok?'var(--green-d)':'var(--red)'}">${v.saldo-r.dias}</b>${ok?'':' · excede su saldo'}</div>`,
+        `<button class="btn btn-r btn-sm" data-a="reject" data-id="${r.id}">Rechazar</button><button class="btn btn-g btn-sm" data-a="approve" data-id="${r.id}" ${ok?'':'disabled'}>Aprobar</button>`)}).join(''):empty('No hay solicitudes por revisar.')}</div>`;
+  }
+  return '';
+}
+function openKpi(k){openModal(kpiSheet(k));ui.kpiOpen=k;document.getElementById('sheet').classList.add('wide')}
+
 /* ---------- Vista Admin ---------- */
 function attRows(k){
   return state.employees.map(e=>({e,s:dayStatus(e,k)})).filter(x=>x.s.code!=='na')
@@ -1089,7 +1190,7 @@ function viewAdmin(){
   const tk=todayKey(),all=state.employees.map(e=>({e,s:dayStatus(e,tk)}));
   const c=codes=>all.filter(x=>codes.includes(x.s.code)).length;
   const pendN=state.requests.filter(r=>r.estado==='Pendiente').length;
-  const kpi=(cls,ic,v,l,dark)=>`<div class="kpi ${dark?'dark':''}"><div class="ic ${cls}">${I(ic,18)}</div><div class="v">${v}</div><small>${l}</small></div>`;
+  const kpi=(cls,ic,v,l,dark,key)=>`<button class="kpi ${dark?'dark':''}" data-a="kpi" data-k="${key}" aria-label="${l}: ${v}. Ver detalle"><div class="ic ${cls}">${I(ic,18)}</div><div class="v">${v}</div><small>${l}</small><span class="kpi-more">Ver detalle ${I('chev',13,2.6)}</span></button>`;
   // Alertas
   const alerts=[];
   all.forEach(({e,s})=>{
@@ -1111,7 +1212,8 @@ function viewAdmin(){
     <td data-label="Comida">${r.comidaIni?`${fT(r.comidaIni)}–${r.comidaFin?fT(r.comidaFin):'…'} <span class="muted">(${comidaMin(r)}m)</span>`:'—'}</td>
     <td data-label="Salida"><b>${r.entrada?(r.salida?fT(r.salida):'<span class="muted">en curso</span>'):'—'}</b></td>
     <td data-label="Horas trabajadas"><b>${r.entrada?fHM(workedMs(r,Date.now())/60000):'—'}</b></td>
-    <td data-label="Estado">${chip(s)}</td></tr>`}).join(''):`<tr><td class="main" colspan="8"><div class="empty">Sin registros con esos filtros.</div></td></tr>`;
+    <td data-label="Estado">${chip(s)}</td>
+    <td data-label="Foto y ubicación">${evCell(e,r)}</td></tr>`}).join(''):`<tr><td class="main" colspan="9"><div class="empty">Sin registros con esos filtros.</div></td></tr>`;
   // Vacaciones
   const vrows=state.employees.map(e=>({e,v:vacInfo(e)}));
   const sc=ui.sort.col,dir=ui.sort.dir;
@@ -1132,12 +1234,12 @@ function viewAdmin(){
     <label class="field">Comida (min)<input type="number" min="0" max="120" step="5" class="inp" data-cfg="comida" data-t="${n}" value="${t.comida}"></label></div>`).join('');
   const fest=state.config.festivos.filter(f=>f.fecha>=dk(addDays(today0(),-31))).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   return `<div class="kpis">
-    ${kpi('','users',state.employees.length,'Trabajadores activos',true)}
-    ${kpi('i-g','check',c(['pres','ret']),'Presentes hoy')}
-    ${kpi('i-a','clock',c(['ret']),'Retardos hoy')}
-    ${kpi('i-r','x',c(['falta']),'Faltas hoy')}
-    ${kpi('i-b','sun',c(['vac']),'De vacaciones hoy')}
-    ${kpi('i-n','inbox',pendN,'Solicitudes pendientes')}</div>
+    ${kpi('','users',state.employees.length,'Trabajadores activos',true,'activos')}
+    ${kpi('i-g','check',c(['pres','ret']),'Presentes hoy',false,'presentes')}
+    ${kpi('i-a','clock',c(['ret']),'Retardos hoy',false,'retardos')}
+    ${kpi('i-r','x',c(['falta']),'Faltas hoy',false,'faltas')}
+    ${kpi('i-b','sun',c(['vac']),'De vacaciones hoy',false,'vacaciones')}
+    ${kpi('i-n','inbox',pendN,'Solicitudes pendientes',false,'pendientes')}</div>
   <div class="a-grid" style="margin-top:14px">
     <section class="card"><h3>${I('alert',18)} Alertas <span class="count">${alerts.length}</span></h3>${alertHtml}</section>
     <section class="card"><h3>${I('sliders',18)} Configuración</h3>
@@ -1153,7 +1255,7 @@ function viewAdmin(){
     <label class="field">Área<select class="inp" id="fArea"><option>Todas</option>${AREAS.map(a=>`<option ${ui.fArea===a?'selected':''}>${a}</option>`).join('')}</select></label>
     <label class="field">Estado<select class="inp" id="fEstado">${[['Todos','Todos'],['pres','Presente'],['ret','Retardo'],['falta','Falta'],['vac','Vacaciones'],['desc','Descanso'],['pend','Por entrar']].map(o=>`<option value="${o[0]}" ${ui.fEstado===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
     <button class="btn btn-n csv" data-a="csv">${I('download',16)} Descargar CSV</button></div>
-  <div class="tbl-wrap"><table class="rtable"><thead><tr><th>Empleado</th><th>Área</th><th>Horario</th><th>Entrada</th><th>Comida</th><th>Salida</th><th>Horas</th><th>Estado</th></tr></thead><tbody>${att}</tbody></table></div>
+  <div class="tbl-wrap"><table class="rtable"><thead><tr><th>Empleado</th><th>Área</th><th>Horario</th><th>Entrada</th><th>Comida</th><th>Salida</th><th>Horas</th><th>Estado</th><th>Foto y ubicación</th></tr></thead><tbody>${att}</tbody></table></div>
   <div class="sec-t"><h2>${I('sun',18)} Vacaciones por empleado</h2><span class="small muted">Cálculo según art. 76 LFT</span></div>
   <div class="sort-m">${[['saldo','Saldo'],['antig','Antigüedad'],['corr','Corresponden'],['tomados','Tomados'],['nombre','Nombre']].map(o=>`<button data-a="sort" data-col="${o[0]}" class="${sc===o[0]?'on':''}">${o[1]} ${sc===o[0]?(dir<0?'↓':'↑'):''}</button>`).join('')}</div>
   <div class="tbl-wrap"><table class="rtable"><thead><tr>${th('nombre','Empleado')}<th>Ingreso</th>${th('antig','Antigüedad')}<th>Próx. aniversario</th>${th('corr','Corresp.','num')}${th('tomados','Tomados','num')}<th class="num">A futuro</th><th class="num">En revisión</th>${th('saldo','Saldo')}</tr></thead><tbody>${vac}</tbody></table></div>`;
@@ -1162,9 +1264,9 @@ function viewAdmin(){
 function downloadCSV(){
   const k=ui.fFecha||todayKey(),rows=attRows(k),now=Date.now();
   const q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
-  const head=['Fecha','No. empleado','Nombre','Área','Puesto','Turno','Horario','Entrada','Inicio comida','Fin comida','Salida','Minutos de comida','Horas trabajadas','Estado','Minutos de retardo','Justificación'];
+  const head=['Fecha','No. empleado','Nombre','Área','Puesto','Turno','Horario','Entrada','Inicio comida','Fin comida','Salida','Minutos de comida','Horas trabajadas','Estado','Minutos de retardo','Justificación','Verificación','Foto de entrada','Ubicación de entrada','Coordenadas de entrada','Mapa'];
   const lines=[head.map(q).join(',')];
-  rows.forEach(({e,s})=>{const r=s.rec||{},t=turnoOf(e);lines.push([k,e.num,e.nombre,e.area,e.puesto,e.turno,`${t.inicio}-${t.fin}`,r.entrada?fT(r.entrada):'',r.comidaIni?fT(r.comidaIni):'',r.comidaFin?fT(r.comidaFin):'',r.salida?fT(r.salida):(r.entrada?'En curso':''),r.entrada?comidaMin(r,now):'',r.entrada?(workedMs(r,now)/3600000).toFixed(2):'',ST[s.code][0],s.code==='ret'?s.late:'',r.justificacion?`${r.justificacion.estado}: ${r.justificacion.motivo}`:''].map(q).join(','))});
+  rows.forEach(({e,s})=>{const r=s.rec||{},t=turnoOf(e);lines.push([k,e.num,e.nombre,e.area,e.puesto,e.turno,`${t.inicio}-${t.fin}`,r.entrada?fT(r.entrada):'',r.comidaIni?fT(r.comidaIni):'',r.comidaFin?fT(r.comidaFin):'',r.salida?fT(r.salida):(r.entrada?'En curso':''),r.entrada?comidaMin(r,now):'',r.entrada?(workedMs(r,now)/3600000).toFixed(2):'',ST[s.code][0],s.code==='ret'?s.late:'',r.justificacion?`${r.justificacion.estado}: ${r.justificacion.motivo}`:'',...csvEv(r)].map(q).join(','))});
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`reporte_asistencia_${k}.csv`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
@@ -1316,6 +1418,7 @@ document.addEventListener('click',ev=>{
     case 'pDay':ui.pDay=ui.pDay===b.dataset.k?null:b.dataset.k;render();break;
     case 'pGoto':{const d=pk(b.dataset.k);ui.pMonth=[d.getFullYear(),d.getMonth()];ui.pDay=b.dataset.k;ui.pOpen='vac';render();const c=document.querySelector('.cal');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});break}
     case 'csv':downloadCSV();break;
+    case 'kpi':openKpi(b.dataset.k);break;
     case 'lgPortal':{const u=document.getElementById('lgUser');ui.lgUser=u?u.value:'';ui.loginPortal=b.dataset.p;render();break}
     case 'togglePw':{const pw=document.getElementById('lgPass'),show=pw.type==='password';pw.type=show?'text':'password';b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');b.innerHTML=I(show?'eyeOff':'eye',19);break}
     case 'faceLogin':faceLogin();break;
@@ -1323,7 +1426,7 @@ document.addEventListener('click',ev=>{
     case 'faceEnroll':enrollFace();break;
     case 'faceRemove':setFace(null);render();toast('Face ID quitado de este dispositivo');break;
     case 'logout':state.session=null;ui.profileId=null;closeModal();save();render();window.scrollTo(0,0);toast('Sesión cerrada');break;
-    case 'openProfile':state.role='jefe';ui.profileId=b.dataset.id;ui.pMonth=null;ui.pOpen=null;ui.pDay=null;save();render();window.scrollTo(0,0);break;
+    case 'openProfile':if(modalOpen())closeModal();state.role='jefe';ui.profileId=b.dataset.id;ui.pMonth=null;ui.pOpen=null;ui.pDay=null;save();render();window.scrollTo(0,0);break;
     case 'addFest':{
       const f=document.getElementById('fFecha').value,n=document.getElementById('fNombre').value.trim()||'Día festivo';
       if(!f){toast('Elige una fecha',true);return}
