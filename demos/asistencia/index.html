@@ -516,6 +516,7 @@ body.has-nav .appnav{display:flex}
 .sec-title p{font-size:13px;color:var(--muted)}
 
 /* Conexión */
+@media(max-width:600px){.net-btn .hide-sm{display:none}}
 .net-btn.off{background:#FFE4E4;color:#8E1F1F;border-color:#F5B5B5}
 body.t-jefe .net-btn.off{background:#5A1F28;color:#FFD2D2;border-color:#9B3B47}
 .netbar{display:none;align-items:center;gap:10px;font-size:13px;font-weight:600;padding:10px 14px;margin:0 auto;max-width:1180px}
@@ -1802,7 +1803,7 @@ function viewAdmin(){
     <td class="main"><button class="nm" data-a="openProfile" data-id="${e.id}"><b>${esc(e.nombre)}</b></button><small>#${e.num} · ${esc(e.puesto)}</small></td>
     <td data-label="Área">${e.area}</td><td data-label="Horario">${t.inicio}–${t.fin}</td>
     <td data-label="Entrada"><b>${fT(r.entrada)}</b></td>
-    <td data-label="Comida">${r.comidaIni?`${fT(r.comidaIni)}–${r.comidaFin?fT(r.comidaFin):'…'} <span class="muted">(${comidaMin(r)}m)</span>`:'—'}</td>
+    <td data-label="Comida">${r.comidaIni?`<span>${fT(r.comidaIni)}–${r.comidaFin?fT(r.comidaFin):'…'} <span class="muted">(${comidaMin(r)}m)</span></span>`:'—'}</td>
     <td data-label="Salida"><b>${r.entrada?(r.salida?fT(r.salida):'<span class="muted">en curso</span>'):'—'}</b></td>
     <td data-label="Horas trabajadas"><b>${r.entrada?fHM(workedMs(r,Date.now())/60000):'—'}</b>${extraMin(e,r)?`<span class="he-tag ${r.he&&r.he.estado==='Aprobada'?'ok':''}" title="Horas extra">+${fHM(extraMin(e,r))}</span>`:''}</td>
     <td data-label="Estado">${chip(s)}${r.pend?` <span class="pend-ic">${I('wifiOff',11)} por sincronizar</span>`:''}</td>
@@ -2126,7 +2127,7 @@ canRealBio().then(v=>{BIO=v});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
 /* Actualización automática: si hay una versión nueva publicada, se recarga sola */
-const APP_VERSION='2026-12-14-19';
+const APP_VERSION='2026-12-14-20';
 function checkUpdate(){
   if(!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{
