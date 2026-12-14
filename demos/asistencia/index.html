@@ -2,7 +2,10 @@
 <html lang="es-MX">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eco RH">
 <meta name="theme-color" content="#0B1F3A">
 <title>Eco RH · Asistencia y Vacaciones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +21,7 @@
   --blue:#2E6AD8;--blue-l:#E8F0FD;--teal:#0B8585;--teal-l:#E0F4F4;--slate-l:#EEF1F5;
   --r:18px;--shadow:0 1px 2px rgba(11,31,58,.05),0 6px 20px rgba(11,31,58,.06)
 }
-html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;overflow-x:hidden}
 .stack,.w-grid>*,.two>*,.field,.filters>*,.team>*,.req-grid>*,.a-grid>*{min-width:0}
 .tm .chip{flex-shrink:0}
 input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance:none;min-height:46px}
@@ -1190,7 +1193,7 @@ function viewAdmin(){
   const tk=todayKey(),all=state.employees.map(e=>({e,s:dayStatus(e,tk)}));
   const c=codes=>all.filter(x=>codes.includes(x.s.code)).length;
   const pendN=state.requests.filter(r=>r.estado==='Pendiente').length;
-  const kpi=(cls,ic,v,l,dark,key)=>`<button class="kpi ${dark?'dark':''}" data-a="kpi" data-k="${key}" aria-label="${l}: ${v}. Ver detalle"><div class="ic ${cls}">${I(ic,18)}</div><div class="v">${v}</div><small>${l}</small><span class="kpi-more">Ver detalle ${I('chev',13,2.6)}</span></button>`;
+  const kpi=(cls,ic,v,l,dark,key)=>`<button type="button" class="kpi ${dark?'dark':''}" data-a="kpi" data-k="${key}" aria-label="${l}: ${v}. Ver detalle"><div class="ic ${cls}">${I(ic,18)}</div><div class="v">${v}</div><small>${l}</small><span class="kpi-more">Ver detalle ${I('chev',13,2.6)}</span></button>`;
   // Alertas
   const alerts=[];
   all.forEach(({e,s})=>{
@@ -1472,7 +1475,20 @@ setInterval(()=>{
 },30000);
 
 canRealBio().then(v=>{BIO=v});
-load();save();render();
+/* Sin zoom (pellizco ni doble toque) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
+/* Actualización automática: si hay una versión nueva publicada, se recarga sola */
+const APP_VERSION='2026-12-14-07';
+function checkUpdate(){
+  if(!/^https?:/.test(location.protocol))return;
+  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{
+    const m=h.match(/APP_VERSION='([^']+)'/);
+    if(m&&m[1]!==APP_VERSION&&!modalOpen()){toast('Actualizando a la versión más reciente…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),900)}
+  }).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+load();save();render();checkUpdate();
 })();
 </script>
 </body>
