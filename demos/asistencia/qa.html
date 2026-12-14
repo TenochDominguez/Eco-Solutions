@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><title>QA</title><script>
+const p=new URLSearchParams(location.search).get('p')||'colaborador';
+const s=JSON.parse(localStorage.getItem('ecoRH_demo_v3')||'null');
+if(s){s.session={portal:p,user:'Tester',at:Date.now(),via:'qa'};s.role=p==='jefe'?'admin':'trabajador';s.workerId='tester';localStorage.setItem('ecoRH_demo_v3',JSON.stringify(s));}
+location.replace('/TenochDominguez/Eco-Solutions/eco-rh-mejoras-presentacion/demos/asistencia/index.html');
+</script>
