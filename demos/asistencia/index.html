@@ -332,6 +332,68 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .preq .grow small{display:block;font-size:12.5px;color:var(--muted)}
 .preq .linkm{font-size:12px;font-weight:700;color:var(--blue);margin-top:4px;display:inline-flex;align-items:center;gap:3px}
 .preq .acts{display:flex;gap:6px;margin-top:8px}
+/* ---------- Inicio de sesión ---------- */
+:focus-visible{outline:3px solid rgba(18,185,129,.6);outline-offset:2px}
+body.t-login .top,body.t-login main,body.t-login footer{display:none}
+.login{min-height:100vh;min-height:100dvh;background:radial-gradient(130% 70% at 50% 0%,#1D3D6B 0%,#0B1F3A 62%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(26px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+.login[hidden]{display:none}
+.lg-top{width:100%;max-width:420px;text-align:center;padding:4px 0 22px}
+.lg-brand{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}
+.lg-logo{width:42px;height:42px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.35);display:grid;place-items:center;font-size:8.5px;font-weight:700;line-height:1.1;text-align:center;color:rgba(255,255,255,.6);overflow:hidden}
+.lg-logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
+.lg-brand b{font-size:17px;font-weight:800;display:block}
+.lg-brand b span{color:var(--green)}
+.lg-brand small{font-size:12.5px;color:rgba(255,255,255,.62)}
+.lg-clock{font-size:clamp(58px,18vw,82px);font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1;margin-top:28px}
+.lg-date{color:rgba(255,255,255,.68);font-size:14.5px;margin-top:8px}
+.lg-card{width:100%;max-width:420px;background:#fff;color:var(--ink);border-radius:26px;padding:16px 18px 20px;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:5px solid var(--green)}
+.lg-card.jefe{border-top-color:#6E93D6}
+.lg-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.lg-seg button{border-radius:11px;font-weight:700;font-size:13.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
+.lg-seg button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,31,58,.14)}
+.lg-card h1{font-size:21px;font-weight:800;letter-spacing:-.015em;margin-top:6px;line-height:1.25}
+.lg-sub{font-size:13.5px;color:var(--muted);margin-top:-6px}
+.lg-face{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:16px;border:1.5px solid var(--line);text-align:left;min-height:60px;background:#fff}
+.lg-face:hover{border-color:var(--navy)}
+.lg-face .fi{width:42px;height:42px;border-radius:12px;background:var(--navy);color:#5BF0B9;display:grid;place-items:center}
+.lg-face b{display:block;font-size:15px}
+.lg-face small{font-size:12.5px;color:var(--muted)}
+.lg-or{font-size:12.5px;color:var(--muted);text-align:center}
+.pw{position:relative}
+.pw .inp{padding-right:50px}
+.pw-t{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;color:var(--muted);border-radius:10px}
+.lg-err{color:var(--red);font-size:13px;font-weight:600;display:flex;gap:6px;align-items:flex-start}
+.lg-err:empty{display:none}
+.inp[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 3px rgba(214,58,58,.12)}
+.lg-btn{padding:14px;font-size:15.5px;border-radius:14px;min-height:52px}
+.lg-card.jefe .lg-btn{background:var(--navy)}
+.lg-demo{font-size:12.5px;color:#1C4796;background:var(--blue-l);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.lg-rm{font-size:12.5px;color:var(--muted);text-decoration:underline;justify-self:center;min-height:32px}
+.lg-foot{margin-top:18px;font-size:12px;color:rgba(255,255,255,.45);text-align:center}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+/* Face ID */
+.fid,.fid-ask{text-align:center;display:grid;gap:8px;justify-items:center;padding:8px 0 2px}
+.fid-ring{width:112px;height:112px;border-radius:32px;display:grid;place-items:center;color:var(--navy);background:var(--bg);animation:fidp 1.1s ease-in-out infinite}
+.fid-ring.ok{color:var(--green-d);background:var(--green-l);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fidp{50%{box-shadow:0 0 0 12px rgba(18,185,129,.14)}}
+.fid-ic{width:78px;height:78px;border-radius:22px;background:var(--navy);color:#5BF0B9;display:grid;place-items:center;margin-bottom:4px}
+.fid-ask p,.fid p{font-size:14px;color:var(--muted);max-width:300px}
+/* Portales */
+.roles{grid-template-columns:1fr 1fr}
+.portal-tag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(18,185,129,.18);color:#5BF0B9;margin-right:6px}
+body.t-jefe .top{border-bottom:3px solid var(--green)}
+body.t-col .top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 6px 20px rgba(11,31,58,.05)}
+body.t-col .top-in{padding-bottom:12px}
+body.t-col .brand small{color:var(--muted)}
+body.t-col .logo-slot{border-color:#C6CEDA;color:var(--muted);background:var(--bg)}
+body.t-col .btn-reset{background:var(--bg);color:var(--ink);border-color:var(--line)}
+body.t-col .portal-tag{background:var(--green-l);color:var(--green-d)}
+body.t-col .roles{display:none}
+.btn-reset{min-height:40px}
+.nm{text-align:left;display:block}
+.nm:hover b{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* Modal */
 .modal{position:fixed;inset:0;background:rgba(8,18,36,.55);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .modal[hidden]{display:none}
@@ -381,15 +443,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 30px}
         <b>Eco RH <span>·</span> Asistencia y Vacaciones</b>
         <small id="todayLbl">Demo interactiva</small>
       </div>
-      <button class="btn-reset" data-a="reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reiniciar<span class="hide-sm"> demo</span></span></button>
+      <button class="btn-reset" data-a="reset" aria-label="Reiniciar demo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="hide-sm">Reiniciar</span></button>
+      <button class="btn-reset" data-a="logout" aria-label="Cerrar sesión"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="hide-sm">Salir</span></button>
     </div>
-    <nav class="roles">
-      <button data-role="admin">Admin / RH</button>
-      <button data-role="jefe">Jefe</button>
-      <button data-role="trabajador">Trabajador</button>
+    <nav class="roles" aria-label="Secciones del portal de jefes">
+      <button data-role="admin">Panel general</button>
+      <button data-role="jefe">Equipo y solicitudes</button>
     </nav>
   </div>
 </header>
+<div class="login" id="login" hidden></div>
 <main id="view"></main>
 <footer>Demo con datos de ejemplo · Los cambios se guardan en este navegador · Eco RH</footer>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -398,7 +461,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 30px}
 <script>
 (function(){
 'use strict';
-const LS='ecoRH_demo_v2';
+const LS='ecoRH_demo_v3';
 const HIST=240;
 const JEFES={'Operaciones':'Ing. Roberto Salinas','Ventas':'Lic. Patricia Navarro','Administración':'C.P. Alejandra Ortega'};
 const AREAS=Object.keys(JEFES);
@@ -433,6 +496,10 @@ const ICONS={
  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
  sort:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',
  chev:'<path d="m9 18 6-6-6-6"/>',
+ faceid:'<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9v1.5M15 9v1.5M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeOff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-6.4 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.4 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22"/>',
+ key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
  chevL:'<path d="m15 18-6-6 6-6"/>',
  down:'<path d="m6 9 6 6 6-6"/>'
 };
@@ -500,15 +567,19 @@ function seed(keep){
    ['e9','Valeria Ximena Cortés Ibarra','Asesora de Mostrador','Ventas','Matutino',8,1,12,0],
    ['e10','María Fernanda López Ruiz','Coordinadora de RH','Administración','Mixto',6,5,0,10],
    ['e11','Diana Paola Torres Vega','Auxiliar Contable','Administración','Mixto',1,1,9,0],
-   ['e12','Héctor Manuel Guzmán Silva','Analista de Compras','Administración','Mixto',16,2,15,8]
+   ['e12','Héctor Manuel Guzmán Silva','Analista de Compras','Administración','Mixto',16,2,15,8],
+   ['tester','Tester Demo','Colaborador de prueba','Operaciones','Flexible',3,4,6,5]
   ];
-  const defDesc={Matutino:[0],Mixto:[0,6],Vespertino:[0]};
+  // Turno de la cuenta de prueba: arranca poco después de la hora en que se carga la demo
+  {const hh=x=>`${pad(Math.floor(x/60))}:${pad(x%60)}`,nm=new Date(),m0=Math.min(Math.max(Math.ceil((nm.getHours()*60+nm.getMinutes()+20)/15)*15,360),1320);
+   config.turnos.Flexible={inicio:hh(m0),fin:hh(Math.min(m0+510,1439)),comida:30};}
+  const defDesc={Matutino:[0],Mixto:[0,6],Vespertino:[0],Flexible:[0]};
   const employees=defs.map((d,i)=>{
     let desc=d[0]==='e8'?[dow]:defDesc[d[4]].filter(x=>x!==dow);
     if(!desc.length)desc=[dow===0?1:0];
     return{id:d[0],num:String(1001+i),nombre:d[1],puesto:d[2],area:d[3],turno:d[4],ingreso:dk(addDays(addYM(T,-d[5],-d[6]),-d[7])),tomadosBase:d[8],descansos:desc};
   });
-  state={v:1,seedDay:tk,histStart:dk(addDays(T,-HIST)),config,employees,records:{},requests:[],role:keep.role||'admin',workerId:'e5',jefeArea:'Todas',logo:keep.logo||null};
+  state={v:1,seedDay:tk,histStart:dk(addDays(T,-HIST)),config,employees,records:{},requests:[],role:keep.role||'admin',workerId:'tester',jefeArea:'Todas',logo:keep.logo||null,session:keep.session||null};
   const E=id=>employees.find(e=>e.id===id);
   const mk=(id,emp,a,b,estado,com,extra)=>{const r=Object.assign({id,empId:emp,inicio:dk(addDays(T,a)),fin:dk(addDays(T,b)),estado,comentario:com,creada:now-86400000*(a>0?3:Math.abs(a)+6),resuelta:estado==='Pendiente'?null:now-86400000*2},extra||{});r.dias=workingKeys(E(emp),r.inicio,r.fin).length;return r};
   state.requests=[
@@ -583,7 +654,7 @@ function load(){
     const s=JSON.parse(localStorage.getItem(LS));
     if(s&&s.v===1&&s.employees){
       state=s;
-      if(s.seedDay!==todayKey())seed({config:s.config,logo:s.logo,role:s.role});
+      if(s.seedDay!==todayKey())seed({config:s.config,logo:s.logo,role:s.role,session:s.session});
       return;
     }
   }catch(e){}
@@ -650,8 +721,15 @@ const modalOpen=()=>!document.getElementById('modal').hidden;
 function renderLogo(){const s=document.getElementById('logoSlot');if(state.logo){s.innerHTML=`<img src="${state.logo}" alt="Logo de la empresa">`;s.classList.add('has')}else{s.innerHTML='TU<br>LOGO';s.classList.remove('has')}}
 
 function render(){
+  const lg=document.getElementById('login');
+  if(!state.session){document.body.className='t-login';lg.innerHTML=viewLogin();lg.hidden=false;document.getElementById('view').innerHTML='';tick();return}
+  lg.hidden=true;lg.innerHTML='';
+  const jefeP=state.session.portal==='jefe';
+  document.body.className=jefeP?'t-jefe':'t-col';
+  if(jefeP&&state.role==='trabajador')state.role='admin';
+  if(!jefeP){state.role='trabajador';state.workerId='tester'}
   document.querySelectorAll('.roles button').forEach(b=>b.classList.toggle('on',b.dataset.role===state.role));
-  document.getElementById('todayLbl').textContent=`Demo interactiva · ${fDlong(today0())}`;
+  document.getElementById('todayLbl').innerHTML=jefeP?`<span class="portal-tag">Portal de jefes</span>Sesión: ${esc(state.session.user)}`:`<span class="portal-tag">Mi portal</span>Hola, ${esc(state.session.user)}`;
   renderLogo();
   const v=document.getElementById('view');
   const y=window.scrollY;
@@ -659,6 +737,80 @@ function render(){
   if(state.role==='trabajador')updateCalc();
   window.scrollTo(0,y);
   tick();
+}
+
+/* ---------- Inicio de sesión y Face ID ---------- */
+const FKEY='ecoRH_faceid';
+const DEMO_USER='tester',DEMO_PASS='tester2026';
+function getFace(){try{return JSON.parse(localStorage.getItem(FKEY))}catch(e){return null}}
+function setFace(v){try{v?localStorage.setItem(FKEY,JSON.stringify(v)):localStorage.removeItem(FKEY)}catch(e){}}
+const b64=buf=>btoa(String.fromCharCode.apply(null,new Uint8Array(buf)));
+const unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function canRealBio(){try{return !!(window.PublicKeyCredential&&window.isSecureContext&&location.protocol==='https:'&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+function viewLogin(){
+  const p=ui.loginPortal||'colaborador',jefe=p==='jefe',f=getFace();
+  const logo=state.logo?`<img src="${state.logo}" alt="Logo de la empresa">`:'TU<br>LOGO';
+  return `<div class="lg-top"><div class="lg-brand"><span class="lg-logo">${logo}</span><div><b>Eco RH <span>·</span> Asistencia</b><small>y Vacaciones</small></div></div>
+    <div class="lg-clock" data-clock>--:--:--</div><div class="lg-date">${fDlong(today0())} de ${today0().getFullYear()}</div></div>
+  <form class="lg-card ${jefe?'jefe':''}" id="lgForm" novalidate>
+    <div class="lg-seg" role="tablist" aria-label="Tipo de acceso">
+      <button type="button" role="tab" aria-selected="${!jefe}" data-a="lgPortal" data-p="colaborador">${I('users',16)} Colaborador</button>
+      <button type="button" role="tab" aria-selected="${jefe}" data-a="lgPortal" data-p="jefe">${I('shield',16)} Jefe</button></div>
+    <h1>${jefe?'Entra al portal de jefes':'Entra a tu portal'}</h1>
+    <p class="lg-sub">${jefe?'Asistencia de todo el equipo, solicitudes de vacaciones, faltas y expedientes.':'Checa tu entrada y salida, y consulta tus vacaciones.'}</p>
+    ${f?`<button type="button" class="lg-face" data-a="faceLogin"><span class="fi">${I('faceid',24,1.8)}</span><span><b>Entrar con Face ID</b><small>Tester Demo</small></span></button><div class="lg-or">o entra con tu contraseña</div>`:''}
+    <label class="field">Usuario<input class="inp" id="lgUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="lgErr" value="${esc(ui.lgUser||'')}"></label>
+    <label class="field">Contraseña<span class="pw"><input class="inp" id="lgPass" name="password" type="password" autocomplete="current-password" aria-describedby="lgErr"><button type="button" class="pw-t" data-a="togglePw" aria-label="Mostrar contraseña">${I('eye',19)}</button></span></label>
+    <p class="lg-err" id="lgErr" role="alert"></p>
+    <button type="submit" class="btn btn-g btn-block lg-btn">Entrar</button>
+    <div class="lg-demo">${I('key',16)}<span>Cuenta de demostración: usuario <b>Tester</b>, contraseña <b>tester2026</b>. Funciona en los dos portales.</span></div>
+    ${f?`<button type="button" class="lg-rm" data-a="faceRemove">Quitar Face ID de este dispositivo</button>`:''}
+  </form>
+  <p class="lg-foot">Demo con datos de ejemplo · Eco RH</p>`;
+}
+function doLogin(portal,via,quiet){
+  state.session={portal,user:'Tester',at:Date.now(),via};
+  state.role=portal==='jefe'?'admin':'trabajador';state.workerId='tester';ui.profileId=null;ui.lgUser='';
+  save();render();window.scrollTo(0,0);
+  if(!quiet)toast(portal==='jefe'?'Bienvenido al portal de jefes':'Hola, Tester. Ya puedes checar tu entrada.');
+}
+function faceAnim(title){
+  openModal(`<div class="fid"><div class="fid-ring" id="fidRing">${I('faceid',58,1.6)}</div><h3>${title}</h3><p id="fidTxt">Mira a la pantalla</p></div>`);
+  return new Promise(r=>setTimeout(()=>{const g=document.getElementById('fidRing');if(g){g.classList.add('ok');g.innerHTML=I('check',50,2.4)}const t=document.getElementById('fidTxt');if(t)t.textContent='Rostro reconocido';setTimeout(r,700)},1600));
+}
+function askFace(){
+  openModal(`<div class="fid-ask"><div class="fid-ic">${I('faceid',40,1.7)}</div><h3>¿Quieres entrar con Face ID?</h3><p>La próxima vez entras a Eco RH con tu rostro, sin escribir tu contraseña.</p></div>
+    <div class="row-btns"><button class="btn btn-o" data-a="closeModal">Ahora no</button><button class="btn btn-n" data-a="faceEnroll">Usar Face ID</button></div>`);
+}
+async function enrollFace(){
+  if(await canRealBio()){
+    try{
+      const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Eco RH'},user:{id:new TextEncoder().encode('tester-demo'),name:'tester',displayName:'Tester Demo'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},attestation:'none',timeout:60000}});
+      setFace({id:b64(c.rawId),real:true,at:Date.now()});closeModal();toast('Face ID activado. La próxima vez entra con tu rostro.');return;
+    }catch(e){if(e&&e.name==='NotAllowedError'){closeModal();toast('Face ID no se activó. Puedes activarlo la próxima vez que entres.',true);return}}
+  }
+  await faceAnim('Registrando tu rostro');setFace({real:false,at:Date.now()});closeModal();toast('Face ID activado. La próxima vez entra con tu rostro.');
+}
+async function faceLogin(){
+  const f=getFace(),portal=ui.loginPortal||'colaborador';if(!f)return;
+  if(f.real&&f.id&&await canRealBio()){
+    try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(f.id)}],userVerification:'required',timeout:60000}});doLogin(portal,'faceid');return}
+    catch(e){toast('No se pudo verificar tu rostro. Entra con tu contraseña.',true);return}
+  }
+  await faceAnim('Verificando Face ID');closeModal();doLogin(portal,'faceid');
+}
+function submitLogin(){
+  const u=document.getElementById('lgUser'),pw=document.getElementById('lgPass'),err=document.getElementById('lgErr'),card=document.getElementById('lgForm');
+  const user=u.value.trim(),pass=pw.value;
+  u.removeAttribute('aria-invalid');pw.removeAttribute('aria-invalid');
+  let msg='';
+  if(!user){msg='Escribe tu usuario.';u.setAttribute('aria-invalid','true');u.focus()}
+  else if(!pass){msg='Escribe tu contraseña.';pw.setAttribute('aria-invalid','true');pw.focus()}
+  else if(user.toLowerCase()!==DEMO_USER||pass!==DEMO_PASS){msg='Usuario o contraseña incorrectos. Revisa mayúsculas en la contraseña e inténtalo de nuevo.';pw.setAttribute('aria-invalid','true');pw.select()}
+  if(msg){err.innerHTML=`${I('alert',15)}<span>${msg}</span>`;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');return}
+  const ask=!getFace();
+  doLogin(ui.loginPortal||'colaborador','password',ask);
+  if(ask)setTimeout(askFace,500);
 }
 
 /* ---------- Vista Trabajador ---------- */
@@ -729,7 +881,7 @@ function viewWorker(){
   const mine=state.requests.filter(r=>r.empId===emp.id).sort((a,b)=>b.creada-a.creada);
   const reqs=mine.length?mine.map(r=>`<div class="li"><div class="grow"><b>${fDs(r.inicio)} – ${fD(r.fin)}</b><small>${plural(r.dias,'día hábil','días hábiles')}${r.comentario?' · '+esc(r.comentario):''}${r.motivoRechazo?'<br>Motivo: '+esc(r.motivoRechazo):''}</small></div><div class="right">${reqChip(r)}${r.estado==='Pendiente'?`<button class="btn btn-o btn-sm" data-a="cancelReq" data-id="${r.id}">Cancelar</button>`:''}</div></div>`).join(''):'<div class="empty">Aún no tienes solicitudes.</div>';
 
-  return `<div class="as-bar"><span>Viendo como</span><select class="inp" id="workerSel">${state.employees.map(e=>`<option value="${e.id}" ${e.id===emp.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></div>
+  return `${state.session?'':`<div class="as-bar"><span>Viendo como</span><select class="inp" id="workerSel">${state.employees.map(e=>`<option value="${e.id}" ${e.id===emp.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></div>`}
   <div class="w-grid"><div class="stack">${hero}${vacCard}</div>
   <div class="stack">${form}<section class="card"><h3>${I('clock',18)} Mi asistencia · últimos 7 días</h3><div class="list">${hist}</div></section>
   <section class="card"><h3>${I('cal',18)} Mis solicitudes</h3><div class="list">${reqs}</div></section></div></div>`;
@@ -925,7 +1077,7 @@ function viewAdmin(){
   // Asistencia
   const fk=ui.fFecha||tk,rows=attRows(fk);
   const att=rows.length?rows.map(({e,s})=>{const r=s.rec||{},t=turnoOf(e);return `<tr>
-    <td class="main"><b>${esc(e.nombre)}</b><small>#${e.num} · ${esc(e.puesto)}</small></td>
+    <td class="main"><button class="nm" data-a="openProfile" data-id="${e.id}"><b>${esc(e.nombre)}</b></button><small>#${e.num} · ${esc(e.puesto)}</small></td>
     <td data-label="Área">${e.area}</td><td data-label="Horario">${t.inicio}–${t.fin}</td>
     <td data-label="Entrada"><b>${fT(r.entrada)}</b></td>
     <td data-label="Comida">${r.comidaIni?`${fT(r.comidaIni)}–${r.comidaFin?fT(r.comidaFin):'…'} <span class="muted">(${comidaMin(r)}m)</span>`:'—'}</td>
@@ -939,7 +1091,7 @@ function viewAdmin(){
   vrows.sort((a,b)=>{const A=key(a),B=key(b);return (typeof A==='string'?A.localeCompare(B):A-B)*dir});
   const th=(col,l,cls)=>`<th class="${cls||''}"><button data-a="sort" data-col="${col}" class="${sc===col?'on':''}">${l} ${sc===col?(dir<0?'↓':'↑'):''}</button></th>`;
   const vac=vrows.map(({e,v})=>{const warn=v.a.y>=1&&v.saldo>0&&v.diasVence<=60;return `<tr>
-    <td class="main"><b>${esc(e.nombre)}</b><small>${esc(e.area)} · ${esc(e.puesto)}</small></td>
+    <td class="main"><button class="nm" data-a="openProfile" data-id="${e.id}"><b>${esc(e.nombre)}</b></button><small>${esc(e.area)} · ${esc(e.puesto)}</small></td>
     <td data-label="Ingreso">${fD(v.ing)}</td><td data-label="Antigüedad">${antigTxt(v.a)}</td>
     <td data-label="Próx. aniversario">${fD(v.nextAniv)}</td>
     <td data-label="Corresponden" class="num"><b>${v.corr}</b>${v.a.y<1?' <span class="tag">12 al año</span>':''}</td>
@@ -1030,7 +1182,7 @@ function justifyModal(k){
 /* ---------- Eventos ---------- */
 document.addEventListener('click',ev=>{
   const rb=ev.target.closest('.roles button');
-  if(rb){state.role=rb.dataset.role;ui.profileId=null;save();window.scrollTo(0,0);render();return}
+  if(rb){if(!state.session||state.session.portal!=='jefe')return;state.role=rb.dataset.role;ui.profileId=null;save();window.scrollTo(0,0);render();return}
   if(ev.target.id==='modal'){closeModal();return}
   if(ev.target.closest('#logoSlot')){document.getElementById('logoFile').click();return}
   const b=ev.target.closest('[data-a]');if(!b)return;
@@ -1039,7 +1191,7 @@ document.addEventListener('click',ev=>{
     case 'reset':
       openModal(`<h3>¿Reiniciar la demo?</h3><p class="muted" style="margin:6px 0 4px">Se borrarán los registros, solicitudes y cambios de configuración, y se cargarán de nuevo los datos de ejemplo.</p>
         <div class="row-btns"><button class="btn btn-o" data-a="closeModal">Cancelar</button><button class="btn btn-n" data-a="confirmReset">Reiniciar</button></div>`);break;
-    case 'confirmReset':{const logo=state.logo;try{localStorage.removeItem(LS)}catch(e){}seed({logo});ui.fFecha=null;ui.fArea='Todas';ui.fEstado='Todos';save();closeModal();window.scrollTo(0,0);render();toast('Demo reiniciada con los datos originales');break}
+    case 'confirmReset':{const logo=state.logo,session=state.session,role=state.role;try{localStorage.removeItem(LS)}catch(e){}seed({logo,session,role});ui.fFecha=null;ui.fArea='Todas';ui.fEstado='Todos';save();closeModal();window.scrollTo(0,0);render();toast('Demo reiniciada con los datos originales');break}
     case 'closeModal':closeModal();render();break;
     case 'checkIn':doCheck('entrada');break;
     case 'checkOut':doCheck('salida');break;
@@ -1079,6 +1231,13 @@ document.addEventListener('click',ev=>{
     case 'pDay':ui.pDay=ui.pDay===b.dataset.k?null:b.dataset.k;render();break;
     case 'pGoto':{const d=pk(b.dataset.k);ui.pMonth=[d.getFullYear(),d.getMonth()];ui.pDay=b.dataset.k;ui.pOpen='vac';render();const c=document.querySelector('.cal');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});break}
     case 'csv':downloadCSV();break;
+    case 'lgPortal':{const u=document.getElementById('lgUser');ui.lgUser=u?u.value:'';ui.loginPortal=b.dataset.p;render();break}
+    case 'togglePw':{const pw=document.getElementById('lgPass'),show=pw.type==='password';pw.type=show?'text':'password';b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');b.innerHTML=I(show?'eyeOff':'eye',19);break}
+    case 'faceLogin':faceLogin();break;
+    case 'faceEnroll':enrollFace();break;
+    case 'faceRemove':setFace(null);render();toast('Face ID quitado de este dispositivo');break;
+    case 'logout':state.session=null;ui.profileId=null;closeModal();save();render();window.scrollTo(0,0);toast('Sesión cerrada');break;
+    case 'openProfile':state.role='jefe';ui.profileId=b.dataset.id;ui.pMonth=null;ui.pOpen=null;ui.pDay=null;save();render();window.scrollTo(0,0);break;
     case 'addFest':{
       const f=document.getElementById('fFecha').value,n=document.getElementById('fNombre').value.trim()||'Día festivo';
       if(!f){toast('Elige una fecha',true);return}
@@ -1103,6 +1262,7 @@ document.addEventListener('change',ev=>{
   }
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='rIni'||ev.target.id==='rFin')updateCalc()});
+document.addEventListener('submit',ev=>{if(ev.target.id==='lgForm'){ev.preventDefault();submitLogin()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&modalOpen())closeModal()});
 
 /* ---------- Reloj ---------- */
@@ -1114,7 +1274,8 @@ function tick(){
 }
 setInterval(tick,1000);
 setInterval(()=>{
-  if(state.seedDay!==todayKey()){seed({config:state.config,logo:state.logo,role:state.role});save();render();return}
+  if(state.seedDay!==todayKey()){seed({config:state.config,logo:state.logo,role:state.role,session:state.session});save();render();return}
+  if(!state.session)return;
   const ae=document.activeElement;
   if(modalOpen()||(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))return;
   if(state.role==='trabajador'&&document.getElementById('rIni')&&(document.getElementById('rIni').value||document.getElementById('rCom').value))return;
