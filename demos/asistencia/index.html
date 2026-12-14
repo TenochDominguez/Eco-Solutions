@@ -406,6 +406,13 @@ body.t-col .roles{display:none}
 .dphotos figure{margin:0;text-align:center}
 .dphotos img{width:84px;height:112px;object-fit:cover;border-radius:12px;display:block}
 .dphotos figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
+/* Saldo en la solicitud */
+.avail{display:flex;align-items:center;gap:8px;background:var(--green-l);color:#065C40;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.blocked{display:flex;gap:12px;background:var(--red-l);border-radius:14px;padding:14px;color:#7A1C1C}
+.blocked b{display:block;font-size:14.5px;color:#8E1F1F}
+.blocked p{font-size:13.5px;margin-top:4px;line-height:1.5}
+.bl-ic{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--red);display:grid;place-items:center;flex-shrink:0}
+.over{display:flex;gap:8px;align-items:flex-start;margin-top:8px;background:var(--red-l);color:#8E1F1F;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
 /* Modal */
 .modal{position:fixed;inset:0;background:rgba(8,18,36,.55);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .modal[hidden]{display:none}
@@ -876,7 +883,13 @@ function viewWorker(){
   }
   // Formulario
   const minD=dk(addDays(today0(),1));
-  const form=v.a.y<1?'':`<section class="card"><h3>${I('send',18)} Solicitar vacaciones</h3>
+  const dispF=v.saldo-v.pend;
+  const form=v.a.y<1?'':dispF<=0?`<section class="card"><h3>${I('send',18)} Solicitar vacaciones</h3>
+    <div class="blocked"><div class="bl-ic">${I('alert',22)}</div><div><b>${v.saldo<=0?'Ya no tienes días de vacaciones disponibles':'Todos tus días ya están en solicitudes en revisión'}</b>
+    <p>${v.saldo<=0?`Ya usaste o tienes programados los ${v.corr} días de este periodo. El <b>${fD(v.nextAniv)}</b> se renuevan y tendrás <b>${v.nextCorr} días</b>.`:`Tienes ${plural(v.saldo,'día','días')} de saldo y ${plural(v.pend,'día','días')} esperando respuesta de tu jefe. Si cancelas una solicitud, esos días vuelven a estar disponibles.`}</p></div></div>
+    <button class="btn btn-g btn-block" style="margin-top:12px" disabled>${I('send',16)} Enviar solicitud</button></section>`
+  :`<section class="card"><h3>${I('send',18)} Solicitar vacaciones</h3>
+    <div class="avail">${I('sun',18)}<span>Puedes pedir hasta <b>${plural(dispF,'día hábil','días hábiles')}</b></span></div>
     <div class="two"><label class="field">Fecha de inicio<input type="date" class="inp" id="rIni" min="${minD}"></label><label class="field">Fecha de fin<input type="date" class="inp" id="rFin" min="${minD}"></label></div>
     <label class="field" style="margin-top:10px">Comentario (opcional)<textarea class="inp" id="rCom" placeholder="Ej. viaje familiar" maxlength="160"></textarea></label>
     <div class="calc" id="rCalc"></div>
@@ -915,7 +928,7 @@ function updateCalc(){
   let msg=`<div><span class="n">${n}</span> <b>${n===1?'día hábil':'días hábiles'}</b> <span class="muted">de ${plural(nat,'día natural','días naturales')}${skip?` · se excluyen ${skip} de descanso o festivo`:''}</span></div>`;
   if(n===0)msg+=`<div style="color:var(--red);margin-top:6px">El periodo no incluye días laborables.</div>`;
   else if(overlap)msg+=`<div style="color:var(--red);margin-top:6px">Ya tienes una solicitud en esas fechas.</div>`;
-  else if(n>disp)msg+=`<div style="color:var(--red);margin-top:6px">Excede tu saldo disponible (${disp} días).</div>`;
+  else if(n>disp)msg+=`<div class="over">${I('alert',16)}<span><b>Esos días no están disponibles.</b> Solo tienes ${plural(disp,'día disponible','días disponibles')} y estás pidiendo ${n}. Quita ${plural(n-disp,'día','días')} a tus fechas para poder enviar la solicitud.</span></div>`;
   else{msg+=`<div style="color:var(--green-d);margin-top:6px">Te quedarían ${disp-n} días al aprobarse.</div>`;btn.disabled=false}
   box.innerHTML=msg;
 }
@@ -1275,7 +1288,9 @@ document.addEventListener('click',ev=>{
       save();closeModal();render();toast('Justificación enviada a tu jefe');break}
     case 'sendReq':{
       const ini_=document.getElementById('rIni').value,fin=document.getElementById('rFin').value,com=document.getElementById('rCom').value.trim();
-      const n=workingKeys(emp,ini_,fin).length;
+      const n=workingKeys(emp,ini_,fin).length,vi=vacInfo(emp),dsp=vi.saldo-vi.pend;
+      if(!ini_||!fin||n<=0){toast('Elige fechas con al menos un día laboral',true);return}
+      if(n>dsp){toast(`No se envió: solo tienes ${plural(dsp,'día disponible','días disponibles')}`,true);updateCalc();return}
       state.requests.push({id:'S'+Date.now(),empId:emp.id,inicio:ini_,fin,dias:n,estado:'Pendiente',comentario:com,creada:Date.now(),resuelta:null});
       save();render();toast(`Solicitud enviada · ${plural(n,'día hábil','días hábiles')} en revisión`);break}
     case 'cancelReq':state.requests=state.requests.filter(r=>r.id!==b.dataset.id);save();render();toast('Solicitud cancelada');break;
