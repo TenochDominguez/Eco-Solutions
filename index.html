@@ -132,7 +132,7 @@ h3{font-weight:700}
 
 /* apps */
 .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
-.chips{display:grid;grid-template-columns:repeat(4,auto);gap:4px;padding:5px;border-radius:999px}
+.chips{display:grid;grid-template-columns:repeat(5,auto);gap:4px;padding:5px;border-radius:999px}
 .chip{border:0;background:none;color:var(--soft);font:500 15px var(--text);min-height:44px;padding:0 15px;white-space:nowrap;border-radius:999px;cursor:pointer;transition:background .25s var(--ease),color .25s}
 .chip:hover{color:var(--forest)}
 .chip[aria-pressed=true]{background:var(--forest);color:var(--bg)}
@@ -153,6 +153,9 @@ h3{font-weight:700}
 .open:hover{transform:translateY(-2px);background:var(--forest2)}
 .open:active{transform:scale(.97)}
 .empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:40px}
+.alld{display:flex;justify-content:center;margin-top:26px}
+.alld a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid var(--forest);color:var(--forest);text-decoration:none;font:600 15px var(--display)}
+.alld a:hover{background:var(--forest);color:var(--bg)}
 
 /* proceso */
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:34px;counter-reset:st}
@@ -186,7 +189,7 @@ footer .tag{font:600 14px var(--display);color:var(--forest)}
 
 @media(max-width:900px){.what,.about{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.nav nav{display:none}}
 @media(max-width:600px){
-.chips{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:24px}.head{display:block}.head .chips{margin-top:18px}
+.chips{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:24px}.head{display:block}.head .chips{margin-top:18px}.chips .chip:last-child:nth-child(odd){grid-column:1/-1}
 .pbody{grid-template-columns:minmax(0,1fr)}.side{display:none}.kpi b{font-size:16px}.card{padding:20px}
 .brand b{font-size:17px}.brand svg{width:28px;height:28px}.btn{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
@@ -265,6 +268,7 @@ footer .tag{font:600 14px var(--display);color:var(--forest)}
       <div class="chips glass" role="group" id="chips"></div>
     </div>
     <div class="grid" id="grid"></div>
+    <div class="alld"><a href="demos/" data-i="allD">Ver todas las demos →</a></div>
   </div>
 </section>
 
@@ -305,6 +309,11 @@ footer .tag{font:600 14px var(--display);color:var(--forest)}
 <script>
 {
 const I={
+racket:'<ellipse cx="10" cy="9" rx="6" ry="7"/><path d="M13.5 14.5 20 21M7 7h0M10 7h0M13 7h0M8.5 10h0M11.5 10h0"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',
+wand:'<path d="M4 20 15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M12 3l.5 1.5M20 12l-1.5-.5"/>',
+foot:'<path d="M9 21c-3 0-4-3-4-6 0-4 2-7 4-7s3 3 3 6-1 7-3 7z"/><circle cx="13" cy="5" r="1.3"/><circle cx="16" cy="6.5" r="1.2"/><circle cx="18" cy="9" r="1.1"/>',
 grua:'<path d="M3 20h9M6 20V5l13 3M6 5l5 9M19 8v5"/><path d="M17 13h4v3h-4z"/>',
 gestor:'<path d="M4 20h16M7 17v-6M12 17V5M17 17v-9"/>',
 qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
@@ -341,8 +350,8 @@ kpis:[['Ingresos del mes','$84,200'],['Cotizaciones','23'],['Por cobrar','4']],
 feed:['Cotización #1042 enviada por WhatsApp','Recordatorio de pago enviado a Constructora Lira','Reporte semanal listo en tu correo','Inventario bajo: impermeabilizante 19 L','Cliente nuevo registrado desde Instagram','Factura #318 generada y enviada','Cita confirmada para mañana 10:00'],now:'ahora',
 svc:[['panel','Portales administrativos','Clientes, cotizaciones, pagos e inventario en un solo lugar.'],['bolt','Automatizaciones','Avisos, recordatorios, facturas y reportes que salen solos.'],['chart','Reportes en tiempo real','Ves cuánto entra, cuánto sale y qué está pendiente.'],['link','Integraciones','WhatsApp, redes sociales, correo y las herramientas que ya usas.'],['users','Apps para tus clientes','Reservas y citas, tarjetas de lealtad, menús QR y más.'],['lock','Accesos por roles','Cada persona de tu equipo ve solo lo que le toca.']],
 appsT:'Apps que ya están en línea',appsP:'Cada una se hizo para resolver un problema real. Ábrelas y pruébalas.',
-open:'Abrir app',live:'En línea',empty:'No hay apps en esta categoría.',filt:'Filtrar apps',
-f:{todas:'Todas',negocio:'Negocios',herramienta:'Herramientas',comunidad:'Comunidad'},
+open:'Abrir app',live:'En línea',try:'Probar demo',demo:'Demo con datos de ejemplo',allD:'Ver todas las demos →',empty:'No hay apps en esta categoría.',filt:'Filtrar apps',
+f:{todas:'Todas',demos:'Demos',negocio:'Negocios',herramienta:'Herramientas',comunidad:'Comunidad'},
 howT:'Cómo trabajamos',
 steps:[['Escuchamos tu operación','Vemos cómo trabaja tu negocio hoy: qué te quita tiempo, qué se pierde y qué números necesitas ver.'],['Construimos a tu medida','Programamos tu portal por etapas y desde la primera puedes probarlo con tu equipo y tus clientes.'],['Automatizamos y mejoramos','El portal queda en línea con su propio enlace y lo seguimos ajustando conforme crece tu negocio.']],
 aboutT:'De la obra al sistema.',
@@ -362,8 +371,8 @@ kpis:[['Revenue this month','$84,200'],['Quotes','23'],['Unpaid','4']],
 feed:['Quote #1042 sent by WhatsApp','Payment reminder sent to Lira Builders','Weekly report delivered to your inbox','Low stock: roof sealant 19 L','New client signed up from Instagram','Invoice #318 created and sent','Appointment confirmed for tomorrow 10:00'],now:'now',
 svc:[['panel','Admin portals','Clients, quotes, payments and inventory in one place.'],['bolt','Automations','Notices, reminders, invoices and reports that go out on their own.'],['chart','Live reports','See what comes in, what goes out and what\'s pending.'],['link','Integrations','WhatsApp, social media, email and the tools you already use.'],['users','Apps for your clients','Bookings, loyalty cards, QR menus and more.'],['lock','Role-based access','Each person on your team sees only what they need.']],
 appsT:'Apps already live',appsP:'Each one was built to solve a real problem. Open them and try them.',
-open:'Open app',live:'Live',empty:'No apps in this category.',filt:'Filter apps',
-f:{todas:'All',negocio:'Business',herramienta:'Tools',comunidad:'Community'},
+open:'Open app',live:'Live',try:'Try demo',demo:'Demo with sample data',allD:'See all demos →',empty:'No apps in this category.',filt:'Filter apps',
+f:{todas:'All',demos:'Demos',negocio:'Business',herramienta:'Tools',comunidad:'Community'},
 howT:'How we work',
 steps:[['We learn your operation','We see how your business works today: what wastes your time, what gets lost and which numbers you need to see.'],['We build it to fit','We program your portal in stages, and you can test the first one with your team and clients.'],['We automate and improve','The portal goes live with its own link, and we keep refining it as your business grows.']],
 aboutT:'From the job site to the system.',
@@ -383,6 +392,18 @@ const apps=[
 {n:'ECO Agencia Digital',k:'agency',cat:'negocio',g:'sage',url:'https://psychedelic-eco-digital-flow.base44.app',es:'Web, automatización e IA para empresas.',en:'Web, automation and AI for businesses.'},
 {n:'ECO WorkSpace',k:'cal',cat:'herramienta',g:'navy',url:'https://eco-work-space-copy-30db39df.base44.app',es:'Reservas, membresías y tarjeta de lealtad.',en:'Bookings, memberships and loyalty cards.'},
 {n:'TempoTalk',k:'timer',cat:'herramienta',g:'forest',url:'https://tempo-talk-copy-87fe2ab1.base44.app',es:'Semáforo de tiempo para discursos con iPhone y iPad.',en:'Speech timing light with iPhone and iPad.'}];
+
+/* demos con datos de ejemplo (carpeta demos/ de este mismo sitio) */
+const demos=[
+{n:'Eco RH · Asistencia y vacaciones',k:'users',g:'forest',url:'demos/asistencia/',es:'Checador con Face ID, foto y ubicación, retardos y faltas automáticas, vacaciones según la LFT y portales de colaborador y jefe.',en:'Clock-in with Face ID, photo and location, automatic late and absence tracking, vacation balance under Mexican labor law, and employee and manager portals.'},
+{n:'Eco Pádel',k:'racket',g:'sage',url:'demos/padel/',es:'Reservas sin empalmes, pago dividido entre 4, lista de espera, renta de raquetas y fallas por cancha.',en:'Bookings with no overlaps, split payment for 4, waitlist, racket rental and court issue tracking.'},
+{n:'Eco Agenda',k:'cal',g:'navy',url:'demos/citas/?giro=barberia',es:'Citas con precio a la vista para barberías, clínicas estéticas, fisioterapia y consultorios dentales.',en:'Appointments with clear prices for barbershops, aesthetic clinics, physical therapy and dental offices.'},
+{n:'Citas para tu negocio',k:'cal',g:'deep',url:'demos/citas-generica/',es:'Agenda que se adapta al tipo de negocio, con tutorial, recordatorios y panel del dueño.',en:'Booking app that adapts to the type of business, with a tutorial, reminders and an owner dashboard.'},
+{n:'Citas de podología',k:'foot',g:'copper',url:'demos/podologia/',es:'Citas para consultorio con panel del doctor, horarios y recordatorios a pacientes.',en:'Clinic appointments with a doctor dashboard, schedules and patient reminders.'},
+{n:'Eco Agenda con tu nombre',k:'leaf',g:'forest',url:'demos/personalizada/?negocio=Tu%20negocio&tipo=barberia',es:'Citas, tarjeta de sellos y panel del dueño con el nombre y el color de cada negocio.',en:'Appointments, stamp card and owner dashboard with each business\'s name and color.'},
+{n:'Chat de citas por WhatsApp',k:'chat',g:'forest',url:'demos/chat/',es:'Simulación de un WhatsApp que responde solo y agenda citas.',en:'Simulated WhatsApp chat that answers on its own and books appointments.'},
+{n:'Eco Servicios',k:'wrench',g:'stone',url:'demos/mantenimiento/',es:'Órdenes de servicio con fotos de antes y después, lista de verificación y reporte al cliente.',en:'Service orders with before and after photos, checklist and client report.'},
+{n:'Creador de demos',k:'wand',g:'ink',url:'demos/crear/',es:'Escribe el nombre de un negocio, elige su color y copia el enlace de su demo.',en:'Type a business name, pick its color and copy the link to its own demo.'}].map(d=>Object.assign({cat:'demos',demo:1},d));
 
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const store=(k,v)=>{try{v===undefined?v=localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){v=null}return v};
@@ -404,10 +425,10 @@ if(!still){const h=stage.parentElement;h.addEventListener('pointermove',e=>{cons
 
 /* apps */
 const chips=$('chips'),grid=$('grid');
-const card=a=>{const t=T[lang];return '<article class="card glass"><div class="top"><div class="icon" style="'+gs(a.g)+'">'+svg(a.k)+'</div><h3>'+esc(a.n)+'</h3></div><p>'+esc(a[lang])+'</p><div class="foot"><span class="live"><i></i>'+t.live+'</span><a class="open" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+t.open+' ↗</a></div></article>'};
+const card=a=>{const t=T[lang];return '<article class="card glass"><div class="top"><div class="icon" style="'+gs(a.g)+'">'+svg(a.k)+'</div><h3>'+esc(a.n)+'</h3></div><p>'+esc(a[lang])+'</p><div class="foot"><span class="live"><i></i>'+(a.demo?t.demo:t.live)+'</span><a class="open" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+(a.demo?t.try:t.open)+' ↗</a></div></article>'};
 const renderApps=()=>{const t=T[lang];chips.setAttribute('aria-label',t.filt);
 chips.innerHTML=Object.keys(t.f).map(k=>'<button class="chip" type="button" data-k="'+k+'" aria-pressed="'+(k===cur)+'">'+t.f[k]+'</button>').join('');
-const list=apps.filter(a=>cur==='todas'||a.cat===cur);
+const list=apps.concat(demos).filter(a=>cur==='todas'||a.cat===cur);
 grid.innerHTML=list.length?list.map(card).join(''):'<p class="empty">'+t.empty+'</p>';
 [...grid.children].forEach((c,i)=>c.style.animationDelay=(i*.05)+'s')};
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;renderApps()});
