@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eco Solutions · Pide tu sistema</title>
+<meta name="claude:search" content="Página de Eco Solutions para pedir un sistema administrativo automatizado. Muestra cuatro paquetes con precio desde (chats de WhatsApp, citas y reservas, carta QR y sistemas a la medida), un caso real y un formulario corto que arma la solicitud por WhatsApp. Diseño verde bosque, azul marino y cobre, tipo página de tarifas.">
+<meta name="description" content="Sistemas administrativos automatizados, a la medida de tu negocio. Ve los paquetes con precio y pide el tuyo por WhatsApp.">
+<meta name="theme-color" content="#123f28">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23123f28'/%3E%3Cg fill='none' stroke='%23e0a07a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' transform='translate(6 6) scale(.82)'%3E%3Cpath d='M14 46C10 30 22 12 54 8c4 20-8 44-40 38z'/%3E%3Cpath d='M14 46 54 8'/%3E%3Cpath d='M14 46c-3 3-5.5 7-7 12'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* Manual de identidad ECO: Montserrat en títulos, DM Sans en texto, la hoja como marca y el lema "Presencia digital que trabaja contigo". */
+@font-face{font-family:"Montserrat";font-weight:600;font-display:swap;src:url(../assets/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(../assets/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(../assets/fonts/montserrat-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(../assets/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(../assets/fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(../assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+.hero .eyebrow{margin:0 0 14px;font:600 13px/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--copperlt)}
+.story{max-width:760px}.story p{margin:12px 0 0;color:var(--soft)}
+</style>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#0d1714);--ink:light-dark(#1f2226,#ece8df);--soft:light-dark(#55524b,#b4b0a6);
+--card:light-dark(#ffffff,#15231e);--line:light-dark(rgba(18,63,40,.14),rgba(236,232,223,.14));
+--forest:#123f28;--forest2:#1f6b45;--navy:#0c264b;--copper:#c07a4f;--copperlt:#e0a07a;--copperdk:light-dark(#8a4b26,#e0a07a);
+--head:light-dark(#123f28,#e9f1ec);
+--display:"Montserrat",system-ui,sans-serif;--text:"DM Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(28px,4vw,44px);color:var(--head)}
+h3{font-size:20px}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+.band{padding:clamp(56px,8vw,104px) 0}
+.sub{color:var(--soft);max-width:38em;margin-top:12px}
+:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--forest) 96%,transparent);color:#f4f1ea}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:30px;height:30px;fill:none;stroke:var(--copperlt);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.brand b{font:800 18px var(--display);letter-spacing:.18em}
+.brand small{font:600 9px var(--display);letter-spacing:.38em;color:var(--copperlt);display:block}
+.nav nav{display:flex;gap:4px;align-items:center}
+.nav nav a{text-decoration:none;padding:10px 12px;border-radius:999px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;color:#d6dfd9}
+.nav nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav nav a.pill{background:var(--copperlt);color:#1f2226;font:600 15px var(--display);padding:0 18px}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;font:600 16px var(--display);text-decoration:none;border:0;cursor:pointer;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.btn:active{transform:scale(.97)}
+.btn.copper{background:var(--copperlt);color:#1f2226}
+.btn.line{background:transparent;color:#f4f1ea;border:1.5px solid rgba(244,241,234,.45)}
+.btn.forest{background:var(--forest);color:#f4f1ea}
+:root[data-theme=dark] .btn.forest{background:var(--forest2)}
+
+/* hero */
+.hero{background:linear-gradient(155deg,var(--forest) 0%,#0f3233 58%,var(--navy) 100%);color:#f4f1ea;padding:clamp(48px,7vw,96px) 0 clamp(56px,8vw,104px);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,60px);font-weight:800;color:#fff}
+.hero h1 span{color:var(--copperlt)}
+.hero .lede{color:#cdd8d1;font-size:clamp(17px,1.8vw,20px);margin-top:18px;max-width:32em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;color:#cdd8d1;font-size:15px}
+.facts b{display:block;font:700 22px var(--display);color:#fff}
+
+/* mock */
+.mock{position:relative;padding:8px 0 40px}
+.panel{background:#f7f5f0;color:#1f2226;border-radius:20px;box-shadow:0 30px 60px rgba(0,0,0,.35);overflow:hidden;font-size:14px}
+.panel .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #e6e1d7;font-weight:600}
+.panel .bar i{width:9px;height:9px;border-radius:50%;background:#d6cfc3}
+.panel .bar span{margin-left:6px}
+.panel .body{padding:16px;display:grid;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:#fff;border:1px solid #e6e1d7;border-radius:12px;padding:10px}
+.kpi small{display:block;color:#6b665d;font-size:12px}
+.kpi b{font:700 19px var(--display);color:#123f28}
+.kpi.c b{color:#8a4b26}
+.rows{display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6e1d7;border-radius:10px;padding:8px 12px}
+.row .d{width:9px;height:9px;border-radius:50%;flex:none;background:#1f6b45}
+.row .d.w{background:#c07a4f}
+.row span{flex:1}
+.row em{font-style:normal;font-size:12px;color:#6b665d}
+.phone{position:absolute;right:-6px;bottom:0;width:min(46%,210px);background:#0c264b;color:#fff;border-radius:22px;padding:14px;box-shadow:0 24px 48px rgba(0,0,0,.4);border:4px solid #1b3a66;font-size:13px}
+.phone b{font:700 13px var(--display);color:var(--copperlt);display:block;margin-bottom:6px}
+.phone p{background:rgba(255,255,255,.1);border-radius:12px 12px 12px 4px;padding:8px 10px;line-height:1.4}
+.phone p+p{margin-top:6px;background:#1f6b45;border-radius:12px 12px 4px 12px}
+.tag{font-size:12px;color:#9fb0a7;margin-top:10px}
+
+/* paquetes */
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px}
+.pkg{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.pkg.big{background:var(--forest);color:#f4f1ea;border-color:var(--forest)}
+.pkg .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--forest2) 14%,transparent)}
+.pkg.big .ic{background:rgba(224,160,122,.2)}
+.pkg .ic svg{width:24px;height:24px;fill:none;stroke:var(--forest2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] .pkg .ic svg{stroke:#7cc59b}
+.pkg.big .ic svg{stroke:var(--copperlt)}
+.pkg h3{color:var(--head)}
+.pkg.big h3{color:#fff}
+.pkg .for{color:var(--soft);font-size:15px}
+.pkg.big .for{color:#cdd8d1}
+.price{font:800 30px/1 var(--display);color:var(--head)}
+.pkg.big .price{color:#fff}
+.price small{display:block;font:500 14px var(--text);color:var(--soft);margin-bottom:6px}
+.pkg.big .price small{color:#cdd8d1}
+.price i{font-style:normal;display:block;font:600 15px var(--text);color:var(--copperdk);margin-top:8px}
+.pkg.big .price i{color:var(--copperlt)}
+.pkg ul{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:15px;flex:1}
+.pkg.big ul{border-color:rgba(255,255,255,.18)}
+.pkg li{padding-left:22px;position:relative}
+.pkg li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:6px;border-left:2px solid var(--forest2);border-bottom:2px solid var(--forest2);transform:rotate(-45deg)}
+.pkg.big li::before{border-color:var(--copperlt)}
+.pkg .btn{width:100%}
+.pkg.big .btn{background:var(--copperlt);color:#1f2226}
+.note{color:var(--soft);font-size:14px;margin-top:18px}
+
+/* pasos */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px;counter-reset:s}
+.step{border-top:3px solid var(--copper);padding-top:16px}
+.step b{font:800 15px var(--display);color:var(--copperdk)}
+.step h3{margin:8px 0 6px;font-size:19px;color:var(--head)}
+.step p{color:var(--soft);font-size:15.5px}
+
+/* caso */
+.case{background:var(--navy);color:#f4f1ea}
+.case .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.case h2{color:#fff}
+.case p{color:#c9d3e0;margin-top:14px}
+.case ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.case li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}
+.case li b{display:block;font:700 17px var(--display);color:var(--copperlt)}
+.case .btn{margin-top:22px}
+
+/* formulario */
+.req{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start}
+form{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+label.full{grid-column:1/-1}
+input,select,textarea{font:16px var(--text);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--forest2);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--forest2) 25%,transparent)}
+form .btn{grid-column:1/-1}
+.err{grid-column:1/-1;color:#b3261e;font-size:15px;min-height:1em}
+:root[data-theme=dark] .err{color:#ffb4ab}
+.done{grid-column:1/-1;display:none;background:color-mix(in srgb,var(--forest2) 12%,transparent);border-radius:16px;padding:16px;gap:10px}
+.done.on{display:grid}
+.done .btn{background:#1f6b45;color:#fff}
+.alt{display:grid;gap:10px;margin-top:22px;color:var(--soft);font-size:15.5px}
+.alt b{color:var(--ink)}
+.faq{margin-top:22px;display:grid;gap:8px}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{color:var(--soft);margin-top:8px;font-size:15.5px}
+
+footer{background:var(--forest);color:#cdd8d1;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:28px;padding-bottom:28px}
+
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.hero .wrap,.case .wrap,.req{grid-template-columns:minmax(0,1fr)}.nav nav a:not(.pill){display:none}}
+@media(max-width:560px){.grid,.steps{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}.btn{width:100%}.phone{position:relative;right:auto;width:auto;margin:-24px 18px 0}.mock{padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Eco Solutions, inicio">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46C10 30 22 12 54 8c4 20-8 44-40 38z"/><path d="M14 46 54 8"/><path d="M14 46c-3 3-5.5 7-7 12"/></svg>
+      <span><b>ECO</b><small>SOLUTIONS</small></span>
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#paquetes">Paquetes</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#caso">Caso real</a>
+      <a class="pill" href="#pedir">Pedir mi sistema</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Presencia digital que trabaja contigo</p>
+      <h1>Portales administrativos <span>a la medida de tu negocio.</span></h1>
+      <p class="lede">Programamos el sistema que hace lo repetitivo por ti: citas, inventario, flotillas, personal y atención por WhatsApp. Lo usas desde el celular, ves aquí el precio desde y lo pides en dos minutos.</p>
+      <div class="ctas">
+        <a class="btn copper" href="#paquetes">Ver paquetes y precios</a>
+        <a class="btn line" href="#pedir">Pedir mi sistema</a>
+      </div>
+      <div class="facts">
+        <div><b>Desde $3,500</b>instalación</div>
+        <div><b>Piloto</b>antes de pagar todo</div>
+        <div><b>MX · EE. UU.</b>atendemos ambos</div>
+      </div>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="panel">
+        <div class="bar"><i></i><i></i><i></i><span>Panel de tu negocio</span></div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi"><small>Citas de hoy</small><b>18</b></div>
+            <div class="kpi"><small>Unidades revisadas</small><b>12/14</b></div>
+            <div class="kpi c"><small>Por cobrar</small><b>3</b></div>
+          </div>
+          <div class="rows" id="rows"></div>
+        </div>
+      </div>
+      <div class="phone">
+        <b>WhatsApp del negocio</b>
+        <p>Hola, ¿tienen lugar mañana a las 5?</p>
+        <p>Sí. Te aparté mañana a las 5:00 pm. Te mando recordatorio 2 horas antes.</p>
+      </div>
+      <p class="tag">Ejemplo ilustrativo</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="paquetes">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Paquetes con precio desde</h2>
+        <p class="sub">No vendemos plantillas: cada sistema se arma para cómo trabaja tu negocio. El precio final depende de cuántas sucursales, usuarios y funciones necesites, y te lo confirmamos por escrito antes de empezar.</p>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Precios en pesos mexicanos. La mensualidad cubre el servidor, respaldos, soporte y cambios menores.</p>
+  </div>
+</section>
+
+<section class="band" id="como" style="padding-top:0">
+  <div class="wrap">
+    <h2>Cómo funciona</h2>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band case" id="caso">
+  <div class="wrap">
+    <div>
+      <h2>Grúas Periférico ya trabaja con su sistema ECO</h2>
+      <p>Una empresa de grúas y asistencia vial en la Ciudad de México. Le hicimos a la medida su sistema de revisión de unidades e inventario de accesorios. Su equipo lo usa todo el día desde diciembre de 2026.</p>
+      <a class="btn copper" href="https://tenochdominguez.github.io/Eco-Solutions/demos/" target="_blank" rel="noopener">Probar las demos</a>
+    </div>
+    <ul>
+      <li><b>Revisión con foto en cada punto</b>Los operadores llenan el checklist de cada unidad desde el celular, de día y de noche.</li>
+      <li><b>Dos flotas en una sola app</b>Sus propias grúas y las de proveedores, cada una con sus unidades y operadores.</li>
+      <li><b>En Android, iPhone y computadora</b>Operadores en campo y oficina ven la misma información.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="historia" style="padding-bottom:0">
+  <div class="wrap story">
+    <h2>De la obra al sistema</h2>
+    <p>Vengo del trabajo de campo: impermeabilización, tablaroca, pintura y remodelación. Sé lo que necesita un negocio de servicios porque lo he vivido: cotizar rápido, dar seguimiento al cliente y saber cuánto se gana en cada proyecto.</p>
+    <p>Hoy programo sistemas y automatizaciones para que los negocios dejen de perder tiempo en lo repetitivo y se enfoquen en crecer.</p>
+  </div>
+</section>
+
+<section class="band" id="pedir">
+  <div class="wrap req">
+    <div>
+      <h2>Pide tu sistema</h2>
+      <p class="sub">Llena estos datos y se abre WhatsApp con tu solicitud ya escrita. Te contestamos el mismo día hábil.</p>
+      <div class="alt">
+        <p><b>WhatsApp:</b> 55 7994 8131</p>
+        <p><b>Correo:</b> ecotenoch@gmail.com</p>
+      </div>
+      <div class="faq" id="faq"></div>
+    </div>
+    <form id="f" novalidate>
+      <label>Tu nombre<input id="nombre" autocomplete="name" required></label>
+      <label>Nombre del negocio<input id="negocio" autocomplete="organization" required></label>
+      <label>Giro
+        <select id="giro" required>
+          <option value="">Elige uno</option>
+          <option>Grúas, transporte o flotilla</option>
+          <option>Consultorio o clínica</option>
+          <option>Barbería, salón o spa</option>
+          <option>Club o cancha deportiva</option>
+          <option>Restaurante o cafetería</option>
+          <option>Construcción o servicios de mantenimiento</option>
+          <option>Otro</option>
+        </select>
+      </label>
+      <label>Paquete que te interesa
+        <select id="paquete">
+          <option value="">Aún no sé</option>
+        </select>
+      </label>
+      <label class="full">¿Qué quieres controlar o automatizar?<textarea id="que" placeholder="Ejemplo: se me cruzan las citas y no sé quién canceló" required></textarea></label>
+      <label>Tu WhatsApp<input id="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos" required></label>
+      <label>País
+        <select id="pais"><option>México</option><option>Estados Unidos</option></select>
+      </label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn forest" type="submit">Preparar mi solicitud</button>
+      <div class="done" id="done" aria-live="polite">
+        <p><b>Tu solicitud está lista.</b> Toca el botón para mandarla por WhatsApp.</p>
+        <a class="btn" id="go" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <p style="font-size:14px;color:var(--soft)">Si no se abre, escríbenos al 55 7994 8131 o a ecotenoch@gmail.com con estos datos.</p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Eco Solutions · Ciudad de México</span>
+    <span>WhatsApp 55 7994 8131 · ecotenoch@gmail.com</span>
+  </div>
+</footer>
+
+<script>
+{
+const WA='525579948131';
+const I={
+chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4"/>',
+qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
+gear:'<path d="M3 5h18v11H3zM8 20h8M12 16v4M7 12l3-3 2 2 4-4"/>'};
+const P=[
+{id:'chats',ic:'chat',t:'Automatización de chats',f:'Negocios que reciben muchas preguntas por WhatsApp.',p:'$3,500',m:'+ $500 al mes',
+ l:['Respuesta automática de bienvenida y fuera de horario','Respuestas a las preguntas de siempre: precios, horarios, ubicación','Te llegan los datos del cliente listos para cerrar']},
+{id:'citas',ic:'cal',t:'Citas y reservas',f:'Barberías, consultorios, clubes de pádel y salones.',p:'$6,000',m:'+ $800 al mes',
+ l:['Agenda en línea sin citas cruzadas','Recordatorios automáticos a tus clientes','Panel para ver tu día y tus cancelaciones']},
+{id:'qr',ic:'qr',t:'Carta QR para restaurantes',f:'Restaurantes, cafeterías y bares.',p:'$5,000',m:'+ $600 al mes',
+ l:['Menú digital con código QR y fotos','Cambias precios y platillos desde el celular','Con el nombre y los colores de tu restaurante']},
+{id:'medida',ic:'gear',t:'Sistemas a la medida',f:'Empresas con flotillas, personal o varias áreas.',p:'$15,000',m:'Piloto con anticipo',big:1,
+ l:['FlotaCheck: revisión de unidades con fotos','Eco RH: asistencia y vacaciones del personal','PRAGMA SE: cotizaciones y seguimiento de trabajos','Inventarios y reportes como los de Grúas Periférico']}];
+const S=[
+['1','Pides','Eliges un paquete y nos mandas tu solicitud por WhatsApp en dos minutos.'],
+['2','Te contestamos','El mismo día hábil, con preguntas concretas sobre cómo trabaja tu negocio.'],
+['3','Ves tu demo','Te mostramos el sistema con el nombre y los colores de tu negocio.'],
+['4','Piloto y arranque','Lo pruebas en tu operación real. Si no resuelve tu problema, no seguimos.']];
+const Q=[
+['¿Qué incluye la mensualidad?','El servidor donde vive tu sistema, respaldos, soporte y cambios menores. Los cambios grandes se cotizan aparte.'],
+['¿Qué es el piloto?','Usas el sistema en tu negocio de 7 a 14 días con un anticipo. Si no resuelve el problema que acordamos, no seguimos.'],
+['¿Necesito comprar equipo?','No. Funciona en el celular y la computadora que ya tienes.'],
+['¿Atienden fuera de la Ciudad de México?','Sí, en todo México y en Estados Unidos. Todo se puede hacer a distancia.']];
+
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>';
+const $=id=>document.getElementById(id);
+
+$('grid').innerHTML=P.map(x=>'<article class="pkg'+(x.big?' big':'')+'"><div class="ic">'+svg(x.ic)+'</div><h3>'+x.t+'</h3><p class="for">'+x.f+'</p><div class="price"><small>Instalación desde</small>'+x.p+'<i>'+x.m+'</i></div><ul>'+x.l.map(i=>'<li>'+i+'</li>').join('')+'</ul><a class="btn '+(x.big?'':'forest')+'" href="#pedir" data-p="'+x.id+'">Pedir este paquete</a></article>').join('');
+$('steps').innerHTML=S.map(([n,h,p])=>'<div class="step"><b>Paso '+n+'</b><h3>'+h+'</h3><p>'+p+'</p></div>').join('');
+$('faq').innerHTML=Q.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('');
+$('paquete').insertAdjacentHTML('beforeend',P.map(x=>'<option value="'+x.id+'">'+x.t+' (desde '+x.p+')</option>').join(''));
+$('rows').innerHTML=[['Cita confirmada: corte y barba, 5:00 pm','ahora',0],['Unidad 07 revisada con 6 fotos','12 min',0],['Vacaciones de Ana: le quedan 4 días','35 min',1],['Recordatorio enviado a 9 clientes','1 h',0]].map(([t,m,w])=>'<div class="row"><i class="d'+(w?' w':'')+'"></i><span>'+t+'</span><em>'+m+'</em></div>').join('');
+
+/* Origen de la visita: ?origen=ga-citas en tu dominio, o #o-ga-citas en esta vista previa */
+const clean=s=>String(s||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
+let origen='';
+try{const u=new URLSearchParams(location.search);origen=clean(u.get('origen')||u.get('utm_campaign')||u.get('utm_source'))}catch(e){}
+if(!origen&&location.hash.startsWith('#o-'))origen=clean(location.hash.slice(3));
+if(!origen)origen='directo';
+try{const k='eco-origen';const s=sessionStorage.getItem(k);if(s&&origen==='directo')origen=s;else sessionStorage.setItem(k,origen)}catch(e){}
+
+document.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a)$('paquete').value=a.dataset.p});
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>$(id).value.trim();
+  const miss=['nombre','negocio','giro','que','wa'].filter(id=>!v(id));
+  const tel=v('wa').replace(/\D/g,'');
+  if(miss.length){$('err').textContent='Falta llenar: '+miss.map(id=>$(id).closest('label').firstChild.textContent.trim()).join(', ')+'.';$(miss[0]).focus();return}
+  if(tel.length<10){$('err').textContent='Escribe tu WhatsApp con 10 dígitos.';$('wa').focus();return}
+  $('err').textContent='';
+  const pk=P.find(x=>x.id===v('paquete'));
+  const msg='Hola ECO, quiero pedir un sistema.\n'+
+    'Nombre: '+v('nombre')+'\nNegocio: '+v('negocio')+'\nGiro: '+v('giro')+
+    '\nPaquete: '+(pk?pk.t:'Aún no sé')+'\nQué quiero controlar: '+v('que')+
+    '\nMi WhatsApp: '+tel+'\nPaís: '+v('pais')+'\nRef: '+origen.toUpperCase();
+  $('go').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
+  $('done').classList.add('on');
+  $('go').focus();
+});
+}
+</script>
+</body>
+</html>
