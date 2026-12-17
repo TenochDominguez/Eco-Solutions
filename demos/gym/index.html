@@ -38,7 +38,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;letter-spacing:-.0
 .badge{background:var(--copperlt);color:#1f2226;font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:99px;white-space:nowrap}
 .tabs{max-width:1080px;margin:0 auto;display:flex;gap:4px;padding:10px 12px 10px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{border:0;background:rgba(255,255,255,.08);color:#d6dfd9;padding:9px 14px;border-radius:99px;font:600 14px var(--display);white-space:nowrap;display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.tab{flex:none;border:0;background:rgba(255,255,255,.08);color:#d6dfd9;padding:9px 14px;border-radius:99px;font:600 14px var(--display);white-space:nowrap;display:inline-flex;gap:6px;align-items:center;min-height:40px}
 .tab[aria-selected=true]{background:#f4f1ea;color:var(--forest)}
 .tab .n{background:var(--copperlt);color:#1f2226;border-radius:99px;font-size:11px;padding:1px 7px}
 
@@ -324,7 +324,8 @@ const TIPOS={
  yoga:{s:'alumno',ss:'alumnos',clases:['Vinyasa','Hatha','Yin','Yoga suave','Meditación','Power yoga'],planes:[['Paquete 8 clases',1200,30],['Ilimitado mensual',1900,30],['Clase suelta x10',1500,60]],fem:.7}
 };
 const TK=TIPOS[P.get('tipo')]?P.get('tipo'):'gym', T=TIPOS[TK];
-const S=T.s, SS=T.ss, Scap=SS[0].toUpperCase()+SS.slice(1);
+const S=T.s, SS=T.ss, Scap=SS[0].toUpperCase()+SS.slice(1), F=SS.endsWith('as');
+const ag=w=>F?w.replace(/os\b/g,'as').replace(/o\b/g,'a').replace(/^Cada uno/,'Cada una'):w;
 
 /* fechas: número de día local */
 const DAY=864e5; const d0=new Date(); d0.setHours(0,0,0,0); const T0=d0.getTime(); const TODAY=Math.round(T0/DAY);
@@ -356,11 +357,11 @@ function defCfg(){return{riesgo:7,inactivo:14,aviso:5,
 function seedData(){
  const soc=[]; let id=1; const used=new Set();
  const name=()=>{let n;do{n=(rnd()<T.fem?pick(FEM):pick(MAS))+' '+pick(APE)}while(used.has(n));used.add(n);return n};
- const visits=(last,freq,from)=>{const v=[];let d=TODAY-last;while(d>TODAY-from){v.push(d);d-=Math.max(1,Math.round(7/freq+(rnd()*2-1)));}return v};
+ const visits=(last,freq,from)=>{const v=[TODAY-last];for(let d=TODAY-last-1;d>TODAY-from;d--)if(rnd()<freq/7)v.push(d);return v};
  const mk=(perfil)=>{const p=ri(0,2)===2&&rnd()<.6?0:ri(0,2);const plan=T.planes[p];
   let last,venc,freq=ri(2,5);
-  if(perfil==='activo'){last=ri(0,4);venc=TODAY+ri(-2,plan[2]);}
-  else if(perfil==='riesgo'){last=ri(7,13);venc=TODAY+ri(-3,20);}
+  if(perfil==='activo'){last=rnd()<.25?0:ri(1,3);venc=TODAY+ri(st0(plan),plan[2]+4);}
+  else if(perfil==='riesgo'){last=ri(7,13);venc=TODAY+ri(-3,24);}
   else if(perfil==='inactivo'){last=ri(14,42);venc=TODAY+ri(-14,8);}
   else if(perfil==='vence'){last=ri(0,5);venc=TODAY+ri(0,5);}
   if(perfil==='activo'&&venc<TODAY)venc=TODAY+ri(6,plan[2]);
@@ -371,7 +372,7 @@ function seedData(){
  for(let i=0;i<7;i++)soc.push(mk('inactivo'));
  // tres recuperados de los últimos días, para que se vea el historial
  const log=[]; const recs=[];
- for(let i=0;i<3;i++){const s=mk('activo');const back=ri(1,4),gap=ri(15,22);
+ for(let i=0;i<3;i++){const s=mk('activo');s.p=ri(0,1);const back=ri(1,4),gap=ri(15,22);
   s.v=[TODAY-back].concat(visits(back+gap,3,80).filter(d=>d<TODAY-back-gap+1));
   const cls=pick(T.clases), dm=TODAY-back-1;
   s.msgs=[{f:'g',t:fill(defCfg().msg,s,{dias:gap,clase:cls,cuando:'mañana'}),d:dm},{f:'s',t:'Sí, apártame el lugar 🙌',d:dm},{f:'g',t:'Listo, '+first(s)+'. Quedaste en '+cls+'. Te esperamos.',d:dm}];
@@ -384,6 +385,7 @@ function seedData(){
  log.sort((a,b)=>b.d-a.d||b.h.localeCompare(a.h));
  return{v:1,soc,res:{},log,recs,cfg:defCfg(),intro:true,ren:[]};
 }
+function st0(pl){return Math.min(6,pl[2]-1)}
 function first(s){return s.n.split(' ')[0]}
 function fill(tpl,s,x){x=x||{};const pl=T.planes[s.p];
  return tpl.replace(/\{nombre\}/g,first(s)).replace(/\{gimnasio\}/g,GYM).replace(/\{dias\}/g,x.dias!=null?x.dias:dias(s)).replace(/\{clase\}/g,x.clase||'').replace(/\{cuando\}/g,x.cuando||'').replace(/\{plan\}/g,pl[0].toLowerCase()).replace(/\{fecha\}/g,fD(s.venc,{day:'numeric',month:'long'}))}
@@ -400,7 +402,7 @@ const vencido=s=>s.venc<TODAY;
 const vencePronto=s=>s.venc>=TODAY&&s.venc<=TODAY+st.cfg.aviso;
 const byId=id=>st.soc.find(s=>s.id===id);
 const ini=s=>s.n.split(' ').slice(0,2).map(w=>w[0]).join('');
-function chipEstado(s){const e=estado(s);return e==='activo'?'<span class="chip">Activo</span>':e==='riesgo'?'<span class="chip w">En riesgo</span>':'<span class="chip r">Inactivo</span>'}
+function chipEstado(s){const e=estado(s);return e==='activo'?'<span class="chip">'+ag('Activo')+'</span>':e==='riesgo'?'<span class="chip w">En riesgo</span>':'<span class="chip r">'+ag('Inactivo')+'</span>'}
 function chipVence(s){if(vencido(s))return'<span class="chip r">Venció '+fD(s.venc)+'</span>';if(vencePronto(s))return'<span class="chip a">Vence '+(s.venc===TODAY?'hoy':fD(s.venc))+'</span>';return''}
 function avCls(s){const e=estado(s);return e==='activo'?'':e==='riesgo'?'w':'r'}
 
@@ -453,10 +455,10 @@ function rPanel(){
  const act=st.soc.filter(s=>estado(s)==='activo').length,ri_=st.soc.filter(s=>estado(s)==='riesgo').length,ina=st.soc.filter(s=>estado(s)==='inactivo').length,ven=st.soc.filter(vencePronto).length;
  const rec=recuperados().filter(s=>(s.recDia||0)>=mesIni).length;
  $('#kpis').innerHTML=[
-  ['','#socios','activo',act,Scap+' activos'],['w','#recuperar','',ri_,'En riesgo (sin venir '+st.cfg.riesgo+'+ días)'],
-  ['r','#recuperar','',ina,'Inactivos ('+st.cfg.inactivo+'+ días)'],['n','#renov','',ven,'Vencen en '+st.cfg.aviso+' días'],
-  ['','#recuperar','ok',rec,'Recuperados este mes'],['w','#renov','hech',money(ingresosMes()),'Renovado con el link este mes'],
-  ['n','#clases','',clasesDe(TODAY).reduce((a,c)=>a+reservas(c).length,0),'Reservaciones de hoy'],['','#socios','todos',st.soc.length,Scap+' registrados']
+  ['','#socios','activo',act,Scap+' '+ag('activos')],['w','#recuperar','',ri_,'En riesgo (sin venir '+st.cfg.riesgo+' días o más)'],
+  ['r','#recuperar','',ina,ag('Inactivos')+' ('+st.cfg.inactivo+' días o más)'],['n','#renov','',ven,'Vencen en '+st.cfg.aviso+' días'],
+  ['','#recuperar','ok',rec,ag('Recuperados')+' este mes'],['w','#renov','hech',money(ingresosMes()),'Renovado con el link este mes'],
+  ['n','#clases','',clasesDe(TODAY).reduce((a,c)=>a+reservas(c).length,0),'Reservaciones de hoy'],['','#socios','todos',st.soc.length,Scap+' '+ag('registrados')]
  ].map(k=>'<button class="kpi '+k[0]+'" data-go="'+k[1]+'" data-f="'+k[2]+'"><b>'+k[3]+'</b><small>'+k[4]+'</small></button>').join('');
  const cnt=[];for(let n=TODAY-13;n<=TODAY;n++)cnt.push([n,st.soc.filter(s=>s.v.includes(n)).length]);
  const mx=Math.max(1,...cnt.map(c=>c[1]));
@@ -464,7 +466,7 @@ function rPanel(){
  $('#barsL').innerHTML=cnt.map(c=>'<span>'+dateOf(c[0]).toLocaleDateString('es-MX',{weekday:'narrow'})+'</span>').join('');
  const pr=porRecuperar().length,es=esperando().length;
  $('#todo').innerHTML=
-  (pr?'<div class="item click" data-go="#recuperar" data-f="pend"><div class="av w">'+pr+'</div><div class="grow"><b>'+Scap+' por recuperar</b><small>Cada uno con su WhatsApp listo para enviar</small></div><span class="chip w">Ver</span></div>':'')+
+  (pr?'<div class="item click" data-go="#recuperar" data-f="pend"><div class="av w">'+pr+'</div><div class="grow"><b>'+Scap+' por recuperar</b><small>'+ag('Cada uno')+' con su WhatsApp listo para enviar</small></div><span class="chip w">Ver</span></div>':'')+
   (es?'<div class="item click" data-go="#recuperar" data-f="esp"><div class="av">'+es+'</div><div class="grow"><b>Esperando respuesta</b><small>Si responden que sí, el lugar se aparta solo</small></div><span class="chip">Ver</span></div>':'')+
   (nRenPend()?'<div class="item click" data-go="#renov" data-f="prox"><div class="av r">'+nRenPend()+'</div><div class="grow"><b>Renovaciones por avisar</b><small>Planes que vencen en los próximos '+st.cfg.aviso+' días</small></div><span class="chip r">Ver</span></div>':'')+
   (!pr&&!es&&!nRenPend()?'<p class="empty">Todo al día. El sistema sigue revisando la asistencia.</p>':'');
@@ -474,7 +476,7 @@ const nRenPend=()=>st.soc.filter(s=>vencePronto(s)&&!s.linkEnv&&!s.renov).length
 function rec_card(s){const e=estado(s);const pl=T.planes[s.p];
  const prev=s.st===''?fill(st.cfg.msg,s,(c=>({clase:c.nom,cuando:cuando(c.dia)+' a las '+c.h}))(siguienteClase(s))):s.msgs.length?s.msgs[s.msgs.length-1].t:'';
  const antes='Antes venía '+s.freq+' veces por semana';
- return '<div class="rec"><div class="rec-h"><div class="av '+avCls(s)+'">'+esc(ini(s))+'</div><div class="grow"><b>'+esc(s.n)+'</b><small>'+(s.st==='ok'?'Recuperado '+(s.recDia===TODAY?'hoy':fD(s.recDia)):'Última visita '+ago(dias(s))+' · '+antes)+'</small></div>'+(s.st==='ok'?'<span class="chip">Recuperado</span>':chipEstado(s))+'</div>'+
+ return '<div class="rec"><div class="rec-h"><div class="av '+avCls(s)+'">'+esc(ini(s))+'</div><div class="grow"><b>'+esc(s.n)+'</b><small>'+(s.st==='ok'?ag('Recuperado')+' '+(s.recDia===TODAY?'hoy':fD(s.recDia)):'Última visita '+ago(dias(s))+' · '+antes)+'</small></div>'+(s.st==='ok'?'<span class="chip">'+ag('Recuperado')+'</span>':chipEstado(s))+'</div>'+
   '<div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip g">'+esc(pl[0])+'</span>'+chipVence(s)+'</div>'+
   (prev?'<div class="wa"><span class="lab">'+(s.st===''?'Mensaje sugerido':s.st==='esp'?'Mensaje enviado':'Último mensaje')+'</span>'+esc(prev)+'</div>':'')+
   '<div class="btns" style="margin-top:0">'+
@@ -521,7 +523,7 @@ function pagar(s){const opts=T.planes.map((pl,i)=>'<label class="opt"><input typ
  '<p class="sim">Demo: no se cobra nada. En su sistema, el link lleva a la forma de cobro que usted elija.</p>');
  $$('#sheet input[name=pl]').forEach(r=>r.onchange=()=>{$('#tot').textContent=money(T.planes[+r.value][1])})}
 function ficha(s){const pl=T.planes[s.p];let h='';for(let n=TODAY-55;n<=TODAY;n++)h+='<i class="'+(s.v.includes(n)?'on':'')+'" title="'+fD(n)+'"></i>';
- open(head(esc(s.n))+'<div class="card" style="box-shadow:none"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">'+chipEstado(s)+chipVence(s)+(s.st==='ok'?'<span class="chip">Recuperado</span>':'')+'</div>'+
+ open(head(esc(s.n))+'<div class="card" style="box-shadow:none"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">'+chipEstado(s)+chipVence(s)+(s.st==='ok'?'<span class="chip">'+ag('Recuperado')+'</span>':'')+'</div>'+
  '<dl class="kv"><dt>Plan</dt><dd>'+esc(pl[0])+' · '+money(pl[1])+'</dd><dt>Vigente hasta</dt><dd>'+fD(s.venc,{day:'numeric',month:'long'})+'</dd><dt>Última visita</dt><dd>'+ago(dias(s))+'</dd><dt>Visitas en 8 semanas</dt><dd>'+s.v.filter(d=>d>TODAY-56).length+'</dd><dt>Teléfono</dt><dd>'+esc(s.tel)+'</dd></dl>'+
  '<p class="hint" style="margin:14px 0 0">Asistencia de las últimas 8 semanas</p><div class="heat">'+h+'</div></div>'+
  '<div class="btns"><button class="btn" data-a="visita" data-id="'+s.id+'">Registrar entrada hoy</button><button class="btn o" data-a="chat" data-id="'+s.id+'">Ver WhatsApp</button><button class="btn o" data-a="pagar" data-id="'+s.id+'">Renovar</button></div>')}
