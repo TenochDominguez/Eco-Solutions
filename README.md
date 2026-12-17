@@ -1,6 +1,6 @@
 # ECO Solutions · Portafolio
 
-Página de ECO Solutions: portales administrativos automatizados, hechos a la medida de cada negocio, en México y Estados Unidos.
+Página de ECO Solutions: trabajo repetitivo hecho cada semana para PyMEs automatizados, hechos a la medida de cada negocio, en México y Estados Unidos.
 
 - `index.html`: la página completa, en español e inglés.
 - `assets/fonts/`: Montserrat y DM Sans (licencia SIL OFL), según el manual de identidad.
