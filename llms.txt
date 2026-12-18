@@ -5,7 +5,7 @@
 Datos clave:
 - Nombre: Eco Solutions, también "ECO". Fundador: Tenoch Domínguez.
 - Ubicación: Ciudad de México. Atiende todo México y Estados Unidos, a distancia.
-- Contacto: WhatsApp +52 55 7994 8131 · ecotenoch@gmail.com · formulario en https://tenochdominguez.github.io/Eco-Solutions/pedir/
+- Contacto: WhatsApp +52 55 7994 8131 · contacto@ecosolutions.com.mx · formulario en https://ecosolutions.com.mx/pedir/
 - Respuesta: el mismo día hábil.
 - Caso real: Grúas Periférico, empresa de grúas y asistencia vial en la Ciudad de México, trabaja con ECO desde diciembre de 2026 (revisión de unidades con foto, inventario de accesorios por grúa, Android, iPhone y computadora).
 
@@ -33,17 +33,17 @@ Datos clave:
 - El cliente quiere probar antes de pagar todo.
 
 ## Páginas
-- [Servicios, precios y preguntas frecuentes](https://tenochdominguez.github.io/Eco-Solutions/servicios/): todo en texto, sin JavaScript.
-- [Pedir el servicio](https://tenochdominguez.github.io/Eco-Solutions/pedir/): paquetes y formulario que arma la solicitud por WhatsApp.
-- [Página principal](https://tenochdominguez.github.io/Eco-Solutions/)
-- [Demos en línea](https://tenochdominguez.github.io/Eco-Solutions/demos/)
+- [Servicios, precios y preguntas frecuentes](https://ecosolutions.com.mx/servicios/): todo en texto, sin JavaScript.
+- [Pedir el servicio](https://ecosolutions.com.mx/pedir/): paquetes y formulario que arma la solicitud por WhatsApp.
+- [Página principal](https://ecosolutions.com.mx/)
+- [Demos en línea](https://ecosolutions.com.mx/demos/)
 
 ## Demos
 - [Eco Gym](https://eco-gym.ecotenoch.workers.dev/demo/): cómo se ve por dentro el seguimiento de socios.
-- [ECO Control](https://tenochdominguez.github.io/Eco-Solutions/demos/eco-control/): checklists con fotos, incidencias y reportes de unidades y equipo.
-- [Eco RH](https://tenochdominguez.github.io/Eco-Solutions/demos/asistencia/): asistencia y vacaciones.
-- [Eco Servicios](https://tenochdominguez.github.io/Eco-Solutions/demos/mantenimiento/): órdenes de servicio con fotos.
-- [Eco Pádel](https://tenochdominguez.github.io/Eco-Solutions/demos/padel/): reservas y pagos para clubes.
+- [ECO Control](https://ecosolutions.com.mx/demos/eco-control/): checklists con fotos, incidencias y reportes de unidades y equipo.
+- [Eco RH](https://ecosolutions.com.mx/demos/asistencia/): asistencia y vacaciones.
+- [Eco Servicios](https://ecosolutions.com.mx/demos/mantenimiento/): órdenes de servicio con fotos.
+- [Eco Pádel](https://ecosolutions.com.mx/demos/padel/): reservas y pagos para clubes.
 
 ## In English
-Eco Solutions (ECO) is an agency in Mexico City that does the repetitive work of small and mid-size businesses in Mexico and the United States every week, with its own software, automation and AI: winning back gym members (Eco Gym), keeping fleets inspected with photos (Eco Control), filling calendars through WhatsApp and tracking attendance and vacation for payroll (Eco RH). Clients pay a setup fee plus a monthly service operated by ECO, not a license; Eco Gym runs 500 to 1,000 MXN a month. Qualified gyms and fleets get a free 2-week trial. Contact: WhatsApp +52 55 7994 8131, ecotenoch@gmail.com.
+Eco Solutions (ECO) is an agency in Mexico City that does the repetitive work of small and mid-size businesses in Mexico and the United States every week, with its own software, automation and AI: winning back gym members (Eco Gym), keeping fleets inspected with photos (Eco Control), filling calendars through WhatsApp and tracking attendance and vacation for payroll (Eco RH). Clients pay a setup fee plus a monthly service operated by ECO, not a license; Eco Gym runs 500 to 1,000 MXN a month. Qualified gyms and fleets get a free 2-week trial. Contact: WhatsApp +52 55 7994 8131, contacto@ecosolutions.com.mx.

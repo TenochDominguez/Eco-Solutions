@@ -26,4 +26,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://tenochdominguez.github.io/Eco-Solutions/sitemap.xml
+Sitemap: https://ecosolutions.com.mx/sitemap.xml
