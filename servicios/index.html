@@ -72,11 +72,12 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {"@type": "Question", "name": "¿Qué hace Eco Solutions?", "acceptedAnswer": {"@type": "Answer", "text": "Hacemos cada semana el trabajo repetitivo de tu negocio: le escribimos a los socios que dejan de venir, contestamos y confirmamos citas por WhatsApp, recordamos revisiones a operadores y seguimos fallas, y llevamos asistencia y vacaciones. Por dentro usamos software propio, automatización e inteligencia artificial; tú recibes el trabajo hecho y un reporte cada lunes."}},
-        {"@type": "Question", "name": "¿Cuánto cuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Instalación más un servicio mensual que operamos nosotros. Eco Gym de 500 a 1,000 pesos al mes según socios; Eco Control desde 15,000 de instalación y servicio según unidades; citas por WhatsApp desde 3,500 más 500 al mes (negocio chico) o desde 6,000 más 800 al mes (varias agendas), y de 2,500 a 3,500 al mes para negocios grandes; Eco RH 10,000 de instalación y 10,000 al año. El precio final se confirma por escrito antes de empezar."}},
-        {"@type": "Question", "name": "¿Hay prueba gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, 2 semanas en Eco Gym y Eco Control para los negocios que califican. En las demás líneas empezamos con un piloto con anticipo. Si no resuelve el problema que acordamos, no seguimos."}},
+        {"@type": "Question", "name": "¿Qué hace Eco Solutions?", "acceptedAnswer": {"@type": "Answer", "text": "Hacemos cada semana el trabajo repetitivo de tu negocio: le escribimos a los socios que dejan de venir, recordamos revisiones a operadores y seguimos fallas, contestamos y confirmamos citas por WhatsApp y llevamos asistencia y vacaciones. No te vendemos un sistema para que tú lo configures: nosotros operamos el seguimiento y tú recibes el reporte."}},
+        {"@type": "Question", "name": "¿Cuánto cuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Instalación más un servicio mensual que operamos nosotros. Eco Gym de 500 a 1,000 pesos al mes según socios, sin costo de instalación; Eco Control desde 15,000 de instalación y servicio según unidades; citas por WhatsApp desde 3,500 más 500 al mes (negocio chico) o desde 6,000 más 800 al mes (varias agendas), y de 2,500 a 3,500 al mes para negocios grandes; Eco RH 10,000 de instalación y 10,000 al año; carta QR desde 5,000 más 600 al mes. El trabajo a la medida empieza desde 15,000 con un piloto con anticipo. El precio final se confirma por escrito antes de empezar."}},
+        {"@type": "Question", "name": "¿Hay prueba gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, 2 semanas en Eco Gym y Eco Control para los negocios que califican. En las demás líneas empezamos con un piloto con anticipo."}},
+        {"@type": "Question", "name": "¿Qué pasa si la prueba o el piloto no resuelve el problema?", "acceptedAnswer": {"@type": "Answer", "text": "En la prueba de 2 semanas de Eco Gym y Eco Control no pagas instalación ni mensualidad; si al terminar no resolvió lo que acordamos, no seguimos y no nos debes nada. En un piloto con anticipo, antes de empezar dejamos por escrito qué problema vamos a resolver, cómo vamos a ver si se resolvió y qué pasa con el anticipo si no se logra. Si no se resuelve, no seguimos con la instalación completa ni con la mensualidad."}},
         {"@type": "Question", "name": "¿Qué incluye el servicio mensual?", "acceptedAnswer": {"@type": "Answer", "text": "El trabajo de cada semana (mensajes, recordatorios, seguimiento y reporte), el servidor, respaldos, soporte y ajustes menores. Los casos delicados, como quejas o cobros, los atiende una persona del equipo."}},
-        {"@type": "Question", "name": "¿Garantizan resultados?", "acceptedAnswer": {"@type": "Answer", "text": "No prometemos ventas ni un número fijo de socios o citas. Prometemos hacer el trabajo cada semana, responder rápido y darte un reporte con lo que pasó."}},
+        {"@type": "Question", "name": "¿Garantizan resultados?", "acceptedAnswer": {"@type": "Answer", "text": "No prometemos ventas ni un número fijo de socios o citas. Prometemos hacer el trabajo cada semana, responder el mismo día hábil y darte un reporte con lo que pasó."}},
         {"@type": "Question", "name": "¿Necesito comprar equipo o descargar una app de una tienda?", "acceptedAnswer": {"@type": "Answer", "text": "No. Funciona en el celular y la computadora que ya tienes, en Android y en iPhone, sin tiendas de apps."}},
         {"@type": "Question", "name": "¿Atienden fuera de la Ciudad de México?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, en todo México y en Estados Unidos. Todo se puede hacer a distancia."}},
         {"@type": "Question", "name": "¿Cómo lo pido?", "acceptedAnswer": {"@type": "Answer", "text": "Llena el formulario en https://tenochdominguez.github.io/Eco-Solutions/pedir/ y se abre WhatsApp con tu solicitud lista, o escribe al WhatsApp +52 55 7994 8131 o a ecotenoch@gmail.com. Contestamos el mismo día hábil."}}
@@ -90,29 +91,70 @@
 @font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(../assets/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(../assets/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(../assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
-:root{--bg:#f1efe9;--ink:#1f2226;--soft:#57534c;--forest:#123f28;--navy:#0c264b;--copper:#8a4b26;--line:rgba(18,63,40,.14)}
+:root{--bg:#f1efe9;--card:#fbfaf6;--ink:#1f2226;--soft:#57534c;--forest:#123f28;--forest2:#1f6b45;--navy:#0c264b;--copper:#8a4b26;--copperlt:#e0a07a;--line:rgba(18,63,40,.14)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif}
-main,header,footer{max-width:860px;margin:0 auto;padding:0 20px}
+main,header,footer{max-width:900px;margin:0 auto;padding:0 20px}
 header{padding-top:28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header a{color:var(--forest);font:700 15px "Montserrat",system-ui,sans-serif;text-decoration:none}
 h1,h2,h3{font-family:"Montserrat",system-ui,sans-serif;color:var(--forest);line-height:1.15}
 h1{font-size:clamp(30px,5vw,46px);font-weight:800;margin:36px 0 12px}
-h2{font-size:clamp(22px,3vw,30px);margin:48px 0 8px;font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);margin:56px 0 8px;font-weight:800}
 h3{font-size:19px;margin:24px 0 4px;color:var(--navy)}
+h4{font:700 15px "Montserrat",system-ui,sans-serif;color:var(--forest);margin:18px 0 6px}
 p,li{color:var(--soft)}
+.lead{font-size:18px}
+.eyebrow{font:700 12px "Montserrat",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--copper);margin:0}
 .price{font-weight:700;color:var(--copper)}
+.cta{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:999px;background:var(--forest);color:#f1efe9;text-decoration:none;font:700 16px "Montserrat",system-ui,sans-serif}
+.cta.alt{background:transparent;color:var(--forest);border:2px solid var(--forest);margin-left:6px}
+a{color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px);margin-top:18px}
+.filtro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0 0;padding:0;list-style:none}
+.filtro li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+.filtro b{display:block;color:var(--forest);font:700 14px "Montserrat",system-ui,sans-serif;margin-bottom:2px}
+.linea{border-top:4px solid var(--forest)}
+.linea.ctrl{border-top-color:var(--navy)}
+.linea h3{margin-top:4px;font-size:22px;color:var(--forest)}
+.linea.ctrl h3{color:var(--navy)}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.flujo{margin:8px 0 0;padding-left:22px}
+.flujo li{margin:6px 0}
+.reporte{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:15px}
+.reporte .t{font:700 14px "Montserrat",system-ui,sans-serif;color:var(--ink);margin:0 0 2px}
+.reporte .s{font-size:13px;margin:0 0 10px;color:var(--soft)}
+.reporte dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
+.reporte dt{font-weight:700;color:var(--forest)}
+.reporte dd{margin:0;color:var(--soft)}
+.nota{font-size:14px;color:var(--soft);margin-top:10px}
+.caso{background:var(--forest);border:none;color:#f1efe9}
+.caso h2{color:#fff;margin-top:6px}
+.caso p,.caso li{color:#dfe8e1}
+.caso .eyebrow{color:var(--copperlt)}
+.caso h4{color:var(--copperlt)}
 .quote{margin:16px 0 0;padding:12px 18px;border-left:3px solid var(--copper)}
 .quote p{margin:0;font-style:italic;color:var(--ink)}
 .quote cite{display:block;margin-top:8px;font:600 14px "Montserrat",system-ui,sans-serif;font-style:normal;color:var(--copper)}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}
+.caso .quote{border-left-color:var(--copperlt)}
+.caso .quote p{color:#fff}
+.caso .quote cite{color:var(--copperlt)}
+.otras{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.otras li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.otras b{display:block;color:var(--navy);font:700 15px "Montserrat",system-ui,sans-serif}
+.otras .price{display:block;margin-top:6px;font-size:14px}
+.tabla{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px;min-width:520px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--forest)}
-dt{font-weight:700;color:var(--ink);margin-top:16px}
-dd{margin:4px 0 0;color:var(--soft)}
-.cta{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:999px;background:var(--forest);color:#f1efe9;text-decoration:none;font:700 16px "Montserrat",system-ui,sans-serif}
-a{color:var(--navy)}
+.medida{background:#fff;border:2px dashed var(--copper)}
+.medida h3{color:var(--copper);margin-top:4px}
+.medida ul{margin:8px 0 0;padding-left:20px}
+dl.faq dt{font-weight:700;color:var(--ink);margin-top:16px}
+dl.faq dd{margin:4px 0 0;color:var(--soft)}
+.cierre{text-align:left}
+.cierre h2{margin-top:0}
 footer{padding:48px 20px 40px;color:var(--soft);font-size:14px}
+@media(max-width:720px){.filtro,.dos,.otras{grid-template-columns:minmax(0,1fr)}.cta.alt{margin-left:0}.reporte dl{grid-template-columns:minmax(0,1fr)}.reporte dd{margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -121,24 +163,119 @@ footer{padding:48px 20px 40px;color:var(--soft);font-size:14px}
   <a href="../pedir/">Pedir el servicio</a>
 </header>
 <main>
-<h1>Eco Solutions: hacemos el trabajo repetitivo de tu negocio, cada semana</h1>
-<p>Eco Solutions (ECO) es una agencia en la Ciudad de México. No te vendemos un sistema para que tú lo operes: nosotros hacemos el seguimiento, los recordatorios y los reportes de tu negocio cada semana. Por dentro trabajamos con software propio, automatización e inteligencia artificial; tú recibes el trabajo hecho y un reporte cada lunes. Atendemos negocios de México y Estados Unidos.</p>
-<p>Hoy nos enfocamos en <strong>gimnasios</strong> y en <strong>empresas con vehículos o equipo en operación</strong>. También llenamos agendas por WhatsApp y llevamos asistencia y vacaciones.</p>
-<a class="cta" href="../pedir/">Pedir el servicio</a>
+<h1>Hacemos el seguimiento de tu negocio cada semana. No te vendemos un sistema para que tú lo configures.</h1>
+<p class="lead">Eco Solutions (ECO) es una agencia en la Ciudad de México. Nosotros operamos el seguimiento, los recordatorios y los reportes de tu negocio cada semana. Por dentro trabajamos con software propio, automatización e inteligencia artificial; tú recibes el trabajo hecho y el reporte. Atendemos negocios de México y Estados Unidos.</p>
+<p>Hoy nos enfocamos en dos tipos de negocio: <strong>gimnasios</strong> y <strong>empresas con vehículos o equipo en operación</strong>.</p>
 
-<h2>Qué hacemos por ti</h2>
-<h3>Eco Gym: recuperamos a tus socios</h3>
-<p>Cada semana le escribimos por WhatsApp a cada socio que lleva días sin venir, avisamos las membresías que vencen y damos seguimiento a quien contesta. Cada lunes te mandamos quién está en riesgo, quién regresó y qué renovaciones se cobraron. Tú dejas de perseguir socios uno por uno. <a href="https://eco-gym.ecotenoch.workers.dev/demo/">Ver cómo se ve por dentro</a>.</p>
-<h3>Eco Control: tu flotilla bajo control sin perseguir a nadie</h3>
-<p>Cada día recordamos a cada operador su revisión con foto y avisamos al supervisor si no la hace. Cada falla se vuelve una incidencia que seguimos hasta que se cierra, y te avisamos lo que vence. Cada viernes recibes el reporte de la semana. Para flotillas, grúas, autos de renta y equipo. <a href="../demos/eco-control/">Ver cómo se ve por dentro</a>.</p>
-<h3>Citas por WhatsApp: tu agenda se llena sola</h3>
-<p>Contestamos el WhatsApp de tu negocio a cualquier hora, agendamos sin empalmes, confirmamos cada cita un día antes, reagendamos a quien cancela y pedimos la reseña al terminar. Para barberías, salones, consultorios, clínicas y clubes de pádel. <a href="../demos/chat/">Ver cómo se ve por dentro</a>.</p>
-<h3>Eco RH: tu nómina llega con las incidencias ya cuadradas</h3>
-<p>Registramos entradas con foto y ubicación, llevamos retardos, faltas y el saldo de vacaciones según la Ley Federal del Trabajo, y te entregamos el corte de cada quincena listo para nómina. <a href="../demos/asistencia/">Ver cómo se ve por dentro</a>.</p>
-<p>También hacemos carta QR para restaurantes y órdenes de servicio con fotos para empresas de mantenimiento. <a href="../demos/">Ver todas las demos</a>.</p>
+<div class="card" id="califica">
+  <p class="eyebrow">Antes de pedir</p>
+  <h3 style="margin-top:6px">¿Calificas para la prueba gratis de 2 semanas?</h3>
+  <p style="margin:4px 0 0">La prueba es para Eco Gym y Eco Control. Para saber si tu negocio califica te preguntamos solo esto:</p>
+  <ul class="filtro">
+    <li><b>Gimnasio</b>Cuántos socios activos tienes y si tienes el WhatsApp de cada uno.</li>
+    <li><b>Flotilla o equipo</b>Cuántas unidades salen a operar cada semana y quién las revisa hoy.</li>
+    <li><b>Varias sucursales</b>Cuántas sucursales o agendas manejas.</li>
+  </ul>
+  <p style="margin:12px 0 0">Con eso te decimos el mismo día hábil si calificas para la prueba o si conviene empezar con un piloto.</p>
+  <a class="cta" href="../pedir/">Pedir el servicio</a>
+  <a class="cta alt" href="https://wa.me/525579948131">Escribir por WhatsApp</a>
+</div>
+
+<h2>Nuestras dos líneas principales</h2>
+
+<section class="card linea" id="eco-gym">
+  <p class="eyebrow">Para gimnasios</p>
+  <h3>Eco Gym: recuperamos a tus socios</h3>
+  <p>Cada semana le escribimos a cada socio que dejó de venir, avisamos las membresías que vencen y damos seguimiento a quien contesta. Tú dejas de perseguir socios uno por uno.</p>
+  <div class="dos">
+    <div>
+      <h4>Así es el seguimiento de cada socio</h4>
+      <ol class="flujo">
+        <li>Cuando un socio lleva 10 días o más sin venir, queda marcado en riesgo.</li>
+        <li>Le escribimos por WhatsApp con el nombre de tu gimnasio.</li>
+        <li>Si contesta, seguimos la conversación. Si no contesta, avisamos a su entrenador y aparece en la lista para llamar ese día.</li>
+        <li>Se anota la llamada y cómo terminó: volvió, renovó o se dio de baja.</li>
+        <li>Cinco días antes de que venza una mensualidad, mandamos el aviso de renovación.</li>
+      </ol>
+    </div>
+    <div class="reporte" aria-label="Cómo se ve el reporte del lunes">
+      <p class="t">Reporte del lunes</p>
+      <p class="s">Te llega por WhatsApp cada lunes, con los últimos 7 días.</p>
+      <dl>
+        <dt>En riesgo hoy</dt><dd>Socios que llevan días sin venir.</dd>
+        <dt>Volvieron</dt><dd>Estaban en riesgo y regresaron o renovaron, con su nombre.</dd>
+        <dt>Renovaciones</dt><dd>Cuántas mensualidades se renovaron.</dd>
+        <dt>Monto recuperado</dt><dd>Lo que pagaron los socios que volvieron, junto al total cobrado.</dd>
+        <dt>Nuevos en riesgo</dt><dd>Quién empezó a faltar esta semana.</dd>
+        <dt>Asistencias</dt><dd>Visitas de la semana y cuántos socios distintos vinieron.</dd>
+        <dt>Avisos a entrenadores</dt><dd>A quién hubo que llamar.</dd>
+      </dl>
+    </div>
+  </div>
+  <p class="nota"><span class="price">500 a 1,000 pesos al mes, según socios. Sin costo de instalación.</span> Prueba gratis de 2 semanas si tu gimnasio califica. <a href="https://eco-gym.ecotenoch.workers.dev/demo/">Ver cómo se ve por dentro</a>.</p>
+</section>
+
+<section class="card linea ctrl" id="eco-control">
+  <p class="eyebrow">Para flotillas, grúas, autos de renta y equipo</p>
+  <h3>Eco Control: tu flotilla bajo control sin perseguir a nadie</h3>
+  <p>Cada operador revisa su unidad con foto desde el celular, cada falla se sigue hasta cerrarse y tú sabes qué vence antes de que venza.</p>
+  <div class="dos">
+    <div>
+      <h4>Así es el seguimiento de cada unidad</h4>
+      <ol class="flujo">
+        <li>Cada día le recordamos a cada operador su revisión.</li>
+        <li>El operador llena el checklist con foto en cada punto. Si no la hace, avisamos al supervisor.</li>
+        <li>Todo punto con "no" o con foto de daño se vuelve una falla con responsable y fecha.</li>
+        <li>Seguimos cada falla hasta que se cierra.</li>
+        <li>Quince días antes de que venza un seguro, una verificación o un servicio, te avisamos.</li>
+      </ol>
+    </div>
+    <div class="reporte" aria-label="Cómo se ve el reporte del viernes">
+      <p class="t">Reporte del viernes</p>
+      <p class="s">Te llega cada viernes con la semana de tu flotilla.</p>
+      <dl>
+        <dt>Unidades revisadas</dt><dd>Qué unidades se revisaron y cuáles no.</dd>
+        <dt>Fallas abiertas</dt><dd>Qué sigue pendiente, con responsable y fecha.</dd>
+        <dt>Fallas cerradas</dt><dd>Qué se resolvió en la semana.</dd>
+        <dt>Vencimientos</dt><dd>Seguros, verificaciones y servicios por vencer.</dd>
+      </dl>
+    </div>
+  </div>
+  <p class="nota"><span class="price">Instalación desde 15,000 pesos; servicio mensual según número de unidades.</span> Prueba gratis de 2 semanas si tu empresa califica. <a href="../demos/eco-control/">Ver cómo se ve por dentro</a>.</p>
+</section>
+
+<section class="card caso" id="caso">
+  <p class="eyebrow">Caso real · Ciudad de México</p>
+  <h2>Grúas Periférico trabaja así desde diciembre de 2026</h2>
+  <p>Grúas Periférico es una empresa de grúas y asistencia vial en la Ciudad de México.</p>
+  <h4>Lo que necesitaban resolver</h4>
+  <p>Controlar sus servicios, sus unidades y el inventario de accesorios de cada grúa, con dos flotas a la vez: sus propias grúas y las de sus proveedores.</p>
+  <h4>Lo que cambió</h4>
+  <ul>
+    <li>Cada operador reporta su unidad con foto obligatoria en cada punto, desde el celular.</li>
+    <li>Las grúas propias y las de proveedores están en un solo lugar, cada una con sus unidades y operadores.</li>
+    <li>El inventario de accesorios se lleva por grúa.</li>
+    <li>Operadores en campo y oficina ven lo mismo en Android, iPhone y computadora.</li>
+  </ul>
+  <h4>Lo que dicen ellos</h4>
+  <blockquote class="quote"><p>“Al construir una aplicación a la medida para nuestras operaciones y reportes, no pensábamos lo útil que sería hasta que empezamos a ver verdaderos ahorros en costos de reparación por unidad. Los reportes que tenemos nos ayudan de una manera más rápida de checar todo en tiempo real y poder resolver de una manera más rápida.”</p><cite>Grúas Periférico, asistencia vial en CDMX</cite></blockquote>
+</section>
+
+<h2>También hacemos</h2>
+<p>Para negocios que necesitan otra cosa. Mismo modelo: nosotros hacemos el trabajo y tú recibes el resultado.</p>
+<ul class="otras">
+  <li><b>Citas por WhatsApp</b>Contestamos tu WhatsApp, agendamos sin empalmes, confirmamos un día antes, reagendamos cancelaciones y pedimos la reseña. Para barberías, salones, consultorios y clubes de pádel. <a href="../demos/chat/">Ver demo</a>.<span class="price">Desde 3,500 de instalación y 500 al mes</span></li>
+  <li><b>Eco RH</b>Registramos entradas con foto y ubicación, llevamos retardos, faltas y vacaciones según la Ley Federal del Trabajo y te entregamos el corte de cada quincena. <a href="../demos/asistencia/">Ver demo</a>.<span class="price">10,000 de instalación y 10,000 al año</span></li>
+  <li><b>Carta QR para restaurantes</b>Tu menú con código QR y fotos, siempre al día.<span class="price">Desde 5,000 de instalación y 600 al mes</span></li>
+  <li><b>Órdenes de servicio con fotos</b>Para empresas de mantenimiento: cada orden con fotos de antes y después y el reporte para tu cliente. <a href="../demos/mantenimiento/">Ver demo</a>.<span class="price">Precio según tu negocio</span></li>
+</ul>
 
 <h2>Precios</h2>
-<p>Precios en pesos mexicanos. Pagas una instalación y un servicio mensual que operamos nosotros. El precio final depende de cuántos socios, unidades, sucursales o personas tengas, y te lo confirmamos por escrito antes de empezar.</p>
+<p>Todo en pesos mexicanos. El precio final depende de cuántos socios, unidades, sucursales o personas tengas, y te lo confirmamos por escrito antes de empezar.</p>
+
+<h3 id="precios-tabla">Servicios con mensualidad</h3>
+<p style="margin-top:0">Pagas una instalación y un servicio que operamos nosotros cada semana.</p>
+<div class="tabla">
 <table>
   <thead><tr><th>Servicio</th><th>Instalación</th><th>Servicio mensual</th></tr></thead>
   <tbody>
@@ -148,36 +285,46 @@ footer{padding:48px 20px 40px;color:var(--soft);font-size:14px}
     <tr><td>Citas por WhatsApp, varias agendas o sucursales</td><td class="price">Desde 6,000 pesos</td><td class="price">Desde 800 pesos; negocios grandes de 2,500 a 3,500</td></tr>
     <tr><td>Eco RH</td><td class="price">10,000 pesos</td><td class="price">10,000 pesos al año</td></tr>
     <tr><td>Carta QR para restaurantes</td><td class="price">Desde 5,000 pesos</td><td class="price">600 pesos</td></tr>
-    <tr><td>Trabajo a la medida</td><td class="price">Desde 15,000 pesos, con piloto y anticipo</td><td class="price">Según el trabajo</td></tr>
   </tbody>
 </table>
-<p>Eco Gym y Eco Control tienen 2 semanas de prueba gratis para los negocios que califican. Las demás líneas empiezan con un piloto con anticipo.</p>
+</div>
+<p class="nota">Eco Gym y Eco Control tienen 2 semanas de prueba gratis para los negocios que califican. Las demás líneas empiezan con un piloto con anticipo.</p>
 
-<h2>Caso real: Grúas Periférico</h2>
-<p>Grúas Periférico, empresa de grúas y asistencia vial en la Ciudad de México, trabaja con nosotros desde diciembre de 2026: su equipo reporta cada unidad con foto obligatoria en cada punto, sus grúas y las de proveedores están en un solo lugar, lleva el inventario de accesorios por grúa y lo usa desde Android, iPhone y computadora.</p>
-<blockquote class="quote"><p>“Al construir una aplicación a la medida para nuestras operaciones y reportes, no pensábamos lo útil que sería hasta que empezamos a ver verdaderos ahorros en costos de reparación por unidad. Los reportes que tenemos nos ayudan de una manera más rápida de checar todo en tiempo real y poder resolver de una manera más rápida.”</p><cite>Grúas Periférico, asistencia vial en CDMX</cite></blockquote>
+<div class="card medida">
+  <p class="eyebrow">Aparte</p>
+  <h3>Trabajo a la medida</h3>
+  <p style="margin:4px 0 0">Para empresas con varias áreas o un trabajo que no está en la lista. Es un proyecto distinto a los servicios con mensualidad:</p>
+  <ul>
+    <li><span class="price">Desde 15,000 pesos.</span></li>
+    <li>Empieza con un piloto y un anticipo.</li>
+    <li>Antes de empezar, el alcance queda por escrito: qué hacemos, cómo vemos si funcionó y qué pasa si no.</li>
+    <li>Si después necesitas que lo operemos cada semana, la mensualidad se cotiza según el trabajo.</li>
+  </ul>
+</div>
 
 <h2>Cómo trabajamos</h2>
 <ol>
   <li>Nos cuentas por WhatsApp o por el formulario qué trabajo te quita tiempo.</li>
   <li>Te contestamos el mismo día hábil con preguntas sobre cómo trabaja tu negocio.</li>
   <li>Te mostramos, con el nombre de tu negocio, qué haríamos cada semana y qué te reportaríamos.</li>
-  <li>Hacemos la prueba con tus datos. Si no resuelve tu problema, no seguimos.</li>
-  <li>Desde ahí, nosotros hacemos el trabajo cada semana y tú recibes el reporte cada lunes.</li>
+  <li>Hacemos la prueba o el piloto con tus datos. Si no resuelve tu problema, no seguimos.</li>
+  <li>Desde ahí, nosotros hacemos el trabajo cada semana y tú recibes el reporte.</li>
 </ol>
 
 <h2>Preguntas frecuentes</h2>
-<dl>
+<dl class="faq">
   <dt>¿Qué hace Eco Solutions?</dt>
-  <dd>Hacemos cada semana el trabajo repetitivo de tu negocio: le escribimos a los socios que dejan de venir, contestamos y confirmamos citas por WhatsApp, recordamos revisiones a operadores y seguimos fallas, y llevamos asistencia y vacaciones. Por dentro usamos software propio, automatización e inteligencia artificial; tú recibes el trabajo hecho y un reporte cada lunes.</dd>
+  <dd>Hacemos cada semana el trabajo repetitivo de tu negocio: le escribimos a los socios que dejan de venir, recordamos revisiones a operadores y seguimos fallas, contestamos y confirmamos citas por WhatsApp y llevamos asistencia y vacaciones. No te vendemos un sistema para que tú lo configures: nosotros operamos el seguimiento y tú recibes el reporte.</dd>
   <dt>¿Cuánto cuesta?</dt>
-  <dd>Instalación más un servicio mensual que operamos nosotros. Eco Gym de 500 a 1,000 pesos al mes según socios; Eco Control desde 15,000 de instalación y servicio según unidades; citas por WhatsApp desde 3,500 más 500 al mes (negocio chico) o desde 6,000 más 800 al mes (varias agendas), y de 2,500 a 3,500 al mes para negocios grandes; Eco RH 10,000 de instalación y 10,000 al año. El precio final se confirma por escrito antes de empezar.</dd>
+  <dd>Instalación más un servicio mensual que operamos nosotros. Los montos de cada servicio están en <a href="#precios-tabla">la tabla de precios</a>. El precio final se confirma por escrito antes de empezar.</dd>
   <dt>¿Hay prueba gratis?</dt>
-  <dd>Sí, 2 semanas en Eco Gym y Eco Control para los negocios que califican. En las demás líneas empezamos con un piloto con anticipo. Si no resuelve el problema que acordamos, no seguimos.</dd>
+  <dd>Sí, 2 semanas en Eco Gym y Eco Control para los negocios que califican. En las demás líneas empezamos con un piloto con anticipo.</dd>
+  <dt>¿Qué pasa si la prueba o el piloto no resuelve el problema?</dt>
+  <dd>En la prueba de 2 semanas de Eco Gym y Eco Control no pagas instalación ni mensualidad; si al terminar no resolvió lo que acordamos, no seguimos y no nos debes nada. En un piloto con anticipo, antes de empezar dejamos por escrito qué problema vamos a resolver, cómo vamos a ver si se resolvió y qué pasa con el anticipo si no se logra. Si no se resuelve, no seguimos con la instalación completa ni con la mensualidad.</dd>
   <dt>¿Qué incluye el servicio mensual?</dt>
   <dd>El trabajo de cada semana (mensajes, recordatorios, seguimiento y reporte), el servidor, respaldos, soporte y ajustes menores. Los casos delicados, como quejas o cobros, los atiende una persona del equipo.</dd>
   <dt>¿Garantizan resultados?</dt>
-  <dd>No prometemos ventas ni un número fijo de socios o citas. Prometemos hacer el trabajo cada semana, responder rápido y darte un reporte con lo que pasó.</dd>
+  <dd>No prometemos ventas ni un número fijo de socios o citas. Prometemos hacer el trabajo cada semana, responder el mismo día hábil y darte un reporte con lo que pasó.</dd>
   <dt>¿Necesito comprar equipo o descargar una app de una tienda?</dt>
   <dd>No. Funciona en el celular y la computadora que ya tienes, en Android y en iPhone, sin tiendas de apps.</dd>
   <dt>¿Atienden fuera de la Ciudad de México?</dt>
@@ -186,8 +333,11 @@ footer{padding:48px 20px 40px;color:var(--soft);font-size:14px}
   <dd>Llena el formulario en <a href="../pedir/">la página para pedir el servicio</a> y se abre WhatsApp con tu solicitud lista, o escribe al WhatsApp +52 55 7994 8131 o a ecotenoch@gmail.com. Contestamos el mismo día hábil.</dd>
 </dl>
 
-<h2 lang="en">In English</h2>
-<p lang="en">Eco Solutions (ECO) is an agency in Mexico City that does the repetitive work of small and mid-size businesses in Mexico and the United States every week, using its own software, automation and AI: winning back gym members (Eco Gym), keeping fleets inspected with photos (Eco Control), filling calendars through WhatsApp and tracking attendance and vacation (Eco RH). Clients pay a setup fee plus a monthly service we operate; Eco Gym runs 500 to 1,000 Mexican pesos a month. Qualified gyms and fleets get a free 2-week trial. Contact: WhatsApp +52 55 7994 8131, ecotenoch@gmail.com.</p>
+<div class="card cierre" id="contacto">
+  <h2>Cuéntanos qué trabajo te quita tiempo</h2>
+  <p>Te contestamos el mismo día hábil. Escríbenos al WhatsApp <a href="https://wa.me/525579948131">+52 55 7994 8131</a> o a <a href="mailto:ecotenoch@gmail.com">ecotenoch@gmail.com</a>.</p>
+  <a class="cta" href="../pedir/">Pedir el servicio</a>
+</div>
 </main>
 <footer>
   © 2026 Eco Solutions · Ciudad de México · Tenoch Domínguez · <a href="https://wa.me/525579948131">WhatsApp 55 7994 8131</a> · ecotenoch@gmail.com
