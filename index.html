@@ -226,6 +226,8 @@ footer .tag{font:600 14px var(--display);color:var(--forest)}
 .caso li i svg{width:14px;height:14px}
 .badge{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--display);color:var(--forest);background:color-mix(in srgb,var(--forest2) 14%,transparent);padding:6px 12px;border-radius:999px;margin-top:18px}
 .quote{margin:18px 0 0;padding:14px 18px;border-left:3px solid var(--copper);font-style:italic;color:var(--ink)}
+.quote p{margin:0;color:var(--ink)}
+.quote cite{display:block;margin-top:10px;font:600 13px var(--display);font-style:normal;color:var(--copper-dk)}
 
 /* paquetes */
 .packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:34px}
@@ -468,7 +470,7 @@ form.f{display:grid;gap:16px}
    TESTIMONIO: cuando Grúas Periférico te dé una frase, ponla aquí y aparece en el caso real. */
 const CONTACTO={whatsapp:'525579948131',correo:'ecotenoch@gmail.com'};
 const PRECIOS={piloto:'',sistema:'',mantenimiento:''};
-const TESTIMONIO={texto:'',autor:''};
+const TESTIMONIO={texto:'Al construir una aplicación a la medida para nuestras operaciones y reportes, no pensábamos lo útil que sería hasta que empezamos a ver verdaderos ahorros en costos de reparación por unidad. Los reportes que tenemos nos ayudan de una manera más rápida de checar todo en tiempo real y poder resolver de una manera más rápida.',autor:{es:'Grúas Periférico, asistencia vial en CDMX',en:'Grúas Periférico, roadside assistance in Mexico City'}};
 
 const I={
 racket:'<ellipse cx="10" cy="9" rx="6" ry="7"/><path d="M13.5 14.5 20 21M7 7h0M10 7h0M13 7h0M8.5 10h0M11.5 10h0"/>',
@@ -632,7 +634,7 @@ const goReq=(giro,pack)=>{if(giro)fG.value=giro;if(pack)fP.value=pack;$('solicit
 const renderNew=()=>{const t=T[lang];
 $('girosG').innerHTML=t.giros.map(([key,k,g,n,d,u])=>'<article class="giro glass"><div class="top"><div class="icon" style="'+gs(g)+'">'+svg(k)+'</div><h3>'+esc(n)+'</h3></div><p>'+esc(d)+'</p><div class="acts">'+(u?'<a class="mini" href="'+esc(u)+'"'+(u[0]==='#'?'':' target="_blank" rel="noopener"')+'>'+(u[0]==='#'?t.verCaso:t.verDemo+' ↗')+'</a>':'')+'<button class="mini fill" type="button" data-giro="'+key+'">'+t.pedir+'</button></div></article>').join('');
 $('casoL').innerHTML=t.casoL.map(x=>'<li><i>'+svg('check')+'</i><span>'+esc(x)+'</span></li>').join('');
-const q=$('quote');if(TESTIMONIO.texto){q.hidden=false;q.textContent='“'+TESTIMONIO.texto+'”'+(TESTIMONIO.autor?' · '+TESTIMONIO.autor:'')}
+const q=$('quote');if(TESTIMONIO.texto){q.hidden=false;const au=typeof TESTIMONIO.autor==='object'?TESTIMONIO.autor[lang]||TESTIMONIO.autor.es:TESTIMONIO.autor;q.innerHTML='<p>“'+esc(TESTIMONIO.texto)+'”</p>'+(au?'<cite>'+esc(au)+'</cite>':'')}
 $('packs').innerHTML=t.packs.map(([key,n,k,d,li],i)=>'<article class="pack glass'+(i?'':' star')+'"><span class="k">'+esc(i?k:k+' · '+t.packStar)+'</span><h3>'+esc(n)+'</h3><div class="price">'+esc(PRECIOS[key]||t.packAsk)+'</div><p>'+esc(d)+'</p><ul>'+li.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><button class="mini fill" type="button" data-pack="'+key+'">'+t.packPick+'</button></article>').join('');
 $('reqSteps').innerHTML=t.reqSteps.map(x=>'<li>'+esc(x)+'</li>').join('');
 const gv=fG.value,pv=fP.value,nv=[...fN.querySelectorAll('input')].map(x=>x.checked);
