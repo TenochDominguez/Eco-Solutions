@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eco Media · Control de equipo</title>
+<meta name="claude:search" content="Demo de un sistema para controlar el equipo de producción de una televisora: cámaras, lentes, micrófonos, luces, tripiés, monitores y cables. Registra préstamos a producciones, revisiones de salida y regreso con checklist, fotos y firmas, incidencias con escalamiento, mantenimiento, consumibles, alertas, reportes e informe mensual. Parecido a un control de inventario o check-in y check-out de equipo audiovisual, con datos de ejemplo.">
+<meta name="theme-color" content="#0E1F33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F2EC,#0B131B);--card:light-dark(#FFFFFF,#13202B);--ink:light-dark(#18202A,#E9EDF0);--muted:light-dark(#5C666E,#9BA8B3);--line:light-dark(#E3DFD6,#22313E);--soft:light-dark(#EFECE5,#1A2834);
+--navy:#0E1F33;--brand:#1E4D3B;--brandi:light-dark(#1E4D3B,#7FC8A6);--copper:#B8743F;
+--ok:light-dark(#1E6B45,#62D39C);--okb:light-dark(#E2F0E7,#123526);
+--warn:light-dark(#8F5500,#F2B866);--warnb:light-dark(#FAEFD9,#3A2A10);
+--bad:light-dark(#A8251D,#FF8F85);--badb:light-dark(#FBE6E3,#3D1614);
+--info:light-dark(#255C8F,#8CBDEB);--infob:light-dark(#E4EDF6,#14283B);
+--r:16px;--sh:0 1px 2px rgba(14,31,51,.05),0 8px 24px rgba(14,31,51,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3{margin:0;line-height:1.15}
+p{margin:0}
+.scroll{overflow-x:auto}
+
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top)}
+.top-in{max-width:1240px;margin:0 auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.brandbox{display:flex;align-items:center;gap:10px;flex:1}
+.leaf{width:40px;height:40px;border-radius:12px;background:var(--brand);display:grid;place-items:center;flex:none}
+.leaf svg{width:24px;height:24px;stroke:#E9D2B6;fill:none;stroke-width:1.6;stroke-linecap:round}
+.brandbox b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.brandbox small{display:block;font-size:12.5px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{display:flex;gap:8px;align-items:center}
+.who select{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.18);font-size:14px;min-height:40px;padding:6px 10px;width:auto}
+.who select option{color:#18202A;background:#fff}
+.bell{position:relative;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.bell em{position:absolute;top:4px;right:4px;background:#E5533D;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.tabs{width:100%;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{display:flex;align-items:center;gap:7px;padding:10px 12px 12px;font-size:14px;font-weight:600;color:rgba(255,255,255,.7);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:#fff;border-color:var(--copper)}
+.bnav{display:none}
+@media(max-width:819px){.tabs{display:none}.top-in{padding-bottom:10px}
+.bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 0;min-height:48px}
+.bnav button.on{color:var(--brandi)}
+.bnav button.plus svg{background:var(--brand);color:#fff;border-radius:12px;padding:6px;width:36px;height:36px;margin-top:-6px}
+main{padding-bottom:110px!important}}
+
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.head h1{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.02em}
+.head p{color:var(--muted);margin-top:4px}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 2px 10px;flex-wrap:wrap}
+.sec h2{font-size:18px;font-weight:700}
+.muted{color:var(--muted)}.sm{font-size:13.5px}.b{font-weight:700}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;background:var(--soft);border:1px solid var(--line)}
+.btn.pri{background:var(--brand);color:#fff;border-color:transparent}
+.btn.cop{background:var(--copper);color:#fff;border-color:transparent}
+.btn.dan{background:var(--badb);color:var(--bad);border-color:transparent}
+.btn.sm2{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{color:var(--brandi);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:4px;min-height:36px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.chip::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.nodot::before{display:none}
+.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.info{background:var(--infob);color:var(--info)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.kpi{border-radius:var(--r);padding:16px;background:var(--card);border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh)}
+.kpi strong{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.kpi span{font-size:14px;color:var(--muted);font-weight:600}
+.kpi.hero{background:var(--brand);color:#fff;border-color:transparent}
+.kpi.hero span{color:rgba(255,255,255,.75)}
+.kpi.alarm strong{color:var(--bad)}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.list{display:grid;gap:0}
+.li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.li:last-child{border-bottom:0}
+.li .t{flex:1;display:grid;gap:2px}
+.li .t b{font-weight:700;font-size:15px}
+.li .t small{color:var(--muted);font-size:13px}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--brandi);flex:none}
+.ico.cop{color:var(--copper)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.eqc{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%}
+.eqc .t{flex:1;display:grid;gap:3px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{padding:8px 12px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.empty{text-align:center;padding:30px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
+label.f.req>span::after{content:' *';color:var(--bad)}
+.miss{border-color:var(--bad)!important;box-shadow:0 0 0 3px var(--badb)}
+.misstxt{color:var(--bad);font-size:13px;font-weight:600}
+
+/* revisión */
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;background:var(--card)}
+.item.miss{border-color:var(--bad)}
+.yn{display:flex;gap:6px}
+.yn button{min-width:64px;min-height:42px;border-radius:10px;font-weight:700;border:1.5px solid var(--line);background:var(--card)}
+.yn button.si.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.yn button.no.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.yn button.dn.on{background:var(--warn);color:#fff;border-color:var(--warn)}
+.foto{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.foto img{width:84px;height:63px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.fbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px dashed var(--line);font-weight:600;font-size:14px;cursor:pointer}
+.fbtn input{position:absolute;width:1px;height:1px;opacity:0}
+.fbtn:focus-within{outline:3px solid var(--copper)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.res button{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:left;display:grid;gap:2px;background:var(--card)}
+.res button b{font-size:15px}.res button small{color:var(--muted);font-size:13px}
+.res button.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+canvas.firma{width:100%;height:130px;border:1.5px dashed var(--line);border-radius:12px;background:light-dark(#fff,#0F1A23);touch-action:none;display:block}
+.savebar{position:sticky;bottom:12px;z-index:20;margin-top:18px;background:var(--navy);color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(max-width:819px){.savebar{bottom:calc(76px + env(safe-area-inset-bottom))}}
+.savebar .bar{flex:1;background:rgba(255,255,255,.15)}
+.alertbox{background:var(--badb);color:var(--bad);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px}
+
+/* hoja */
+.sheet{display:grid;gap:14px}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px}
+.sheet th,.sheet td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.sheet th{font-size:12.5px;color:var(--muted);font-weight:700}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs button img{width:76px;height:57px;object-fit:cover;border-radius:8px;display:block}
+.firmas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.firmas div{border-top:1.5px solid var(--ink);padding-top:6px;font-size:13px;text-align:center}
+.firmas img{max-height:70px;max-width:100%;display:block;margin:0 auto 4px}
+.stories{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.stories figure{margin:0;flex:none;width:220px;scroll-snap-align:start}
+.stories img{width:220px;height:150px;object-fit:cover;border-radius:12px;display:block}
+.stories figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
+.stack3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:6px 16px;font-size:14px}
+.stack3 dt{color:var(--muted);font-size:12.5px;font-weight:600}.stack3 dd{margin:0 0 6px;font-weight:600}
+dl{margin:0}
+
+.wk{display:grid;gap:8px}
+.wk .r{display:grid;grid-template-columns:92px 1fr 34px;gap:10px;align-items:center;font-size:13.5px}
+
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,12,20,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:820px){.modal{align-items:center;padding:20px}.mbox{border-radius:20px}}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mhead h2{flex:1;font-size:20px}
+.x{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:80;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw}
+.viewer img{width:100%;border-radius:12px;display:block}
+.tut{display:grid;gap:12px}
+.tut ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.demo-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:28px}
+table.plain{width:100%;border-collapse:collapse;font-size:14px}
+table.plain th,table.plain td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.plain th{color:var(--muted);font-size:12.5px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:12.5px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.card,.kpi{transition:transform .15s}button.kpi:hover{transform:translateY(-2px)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brandbox">
+      <div class="leaf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><path d="M5 19L15 9M9.5 14.5H13M12 12V9"/></svg></div>
+      <div><b>Eco Media</b><small id="cliente">Control de equipo</small></div>
+    </div>
+    <div class="who">
+      <select id="rol" aria-label="Ver la app como">
+        <option value="admin">Ver como: Almacén (administrador)</option>
+        <option value="resp">Ver como: Camarógrafo (responsable)</option>
+      </select>
+      <button class="bell" data-act="go" data-tab="alertas" aria-label="Alertas"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><em id="nalert" hidden></em></button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+  </div>
+</header>
+<main id="app"><p class="muted">Cargando la demo…</p></main>
+<nav class="bnav" id="bnav" aria-label="Secciones"></nav>
+<div id="modal" class="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const K='eco-media-demo-v1';
+const H=3600e3,D=24*H;
+const now=()=>Date.now();
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const fD=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+const fDY=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
+const fDT=t=>new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fH=t=>new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+const money=n=>'$'+Math.round(n||0).toLocaleString('es-MX');
+const day0=(t=now())=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const week0=(t=now())=>{const d=new Date(day0(t));return d.getTime()-((d.getDay()+6)%7)*D};
+const horas=h=>h<1?Math.round(h*60)+' min':h<48?Math.round(h)+' h':Math.round(h/24)+' días';
+const localInput=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+
+const IC={
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+box:'<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+ticket:'<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3zM14 6v12"/>',
+alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8z"/>',
+bat:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+check:'<path d="M20 6L9 17l-5-5"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>',
+doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/>',
+copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+photo:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+x:'<path d="M18 6L6 18M6 6l12 12"/>',
+help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+reset:'<path d="M1 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>',
+paint:'<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 2-.8 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.6 5.6 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>',
+cam:'<rect x="2" y="7" width="14" height="11" rx="2"/><path d="M16 11l6-3v9l-6-3"/><circle cx="9" cy="12.5" r="2.5"/>',
+len:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',
+aud:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M11 8v8M15 10v4M18 9v6"/>',
+luz:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>',
+sop:'<path d="M8 3h8M12 3v7M12 10l-7 11M12 10l7 11M12 10v11"/>',
+mon:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+cab:'<path d="M4 3v6a4 4 0 0 0 4 4h8a4 4 0 0 1 4 4v4M2 3h4M18 21h4"/>'
+};
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+
+const CATS={cam:'Cámara',len:'Lente',mic:'Micrófono',aud:'Audio',luz:'Iluminación',sop:'Soporte',mon:'Monitor',cab:'Cables'};
+const KITS={
+cam:[['Batería',2],['Cargador',1],['Tarjeta de memoria',2],['Parasol',1],['Tapa de lente',1],['Placa de tripié',1]],
+len:[['Tapa frontal',1],['Tapa trasera',1],['Parasol',1],['Estuche',1]],
+mic:[['Transmisor',1],['Receptor',1],['Cápsula o micrófono',1],['Pilas AA',4],['Cable de salida',1]],
+aud:[['Fuente de poder',1],['Tarjeta SD',1],['Cable XLR',4],['Audífonos',1]],
+luz:[['Fuente o balastra',1],['Reflector',1],['Difusor',1],['Cable de corriente',1],['Bolsa',1]],
+sop:[['Placa rápida',1],['Llave allen',1],['Funda',1]],
+mon:[['Batería',2],['Parasol',1],['Cable HDMI',1],['Cable SDI',1]],
+cab:[['Cable SDI 50 m',2],['Cable HDMI 10 m',2],['Cable XLR 15 m',6],['Adaptadores',4]]};
+const SECS={fis:'Estado físico',fun:'Funcionamiento'};
+const TIPOS={salida:'Salida a producción',regreso:'Regreso a almacén',semanal:'Revisión semanal'};
+const TIPOC={salida:'info',regreso:'ok',semanal:'nodot'};
+const EST={completa:['Completa','ok'],danos:['Con daños','warn'],faltante:['Faltantes','bad']};
+const RES={operativo:['Operativo','Listo para la siguiente producción'],seguimiento:['Con seguimiento','Se puede usar, pero hay algo que revisar'],mantenimiento:['A mantenimiento','No sale hasta que lo revise un técnico']};
+const EQEST={disponible:['Disponible','ok'],produccion:['En producción','info'],mantenimiento:['En mantenimiento','warn'],baja:['Baja','nodot']};
+const TKT={dano:'Daño',falla:'Falla',perdida:'Pérdida'};
+const SEV={baja:['Baja','nodot'],media:['Media','info'],alta:['Alta','warn'],critica:['Crítica','bad']};
+const TKE={abierto:['Abierta','bad'],en_proceso:['En proceso','info'],pausado:['Pausada','warn'],cerrado:['Cerrada','ok']};
+const ROLES={admin:['Administrador','Todo: equipo, préstamos, personal, avisos y ajustes'],supervisor:['Supervisor','Ve todo, cierra incidencias y aprueba préstamos'],capturista:['Capturista','Levanta revisiones y registra consumibles'],responsable:['Responsable','Solo su equipo en producción y sus revisiones']};
+const NIVELES={1:'Jefe de almacén',2:'Gerente técnica',3:'Dirección de operaciones'};
+const MTIPOS=['Limpieza de sensor','Calibración','Actualización de firmware','Reparación','Cambio de pieza','Limpieza general'];
+const PRODS=['Noticiero matutino','Deportes: transmisión desde estadio','Entrevista en Estudio B','Cobertura especial en el Zócalo','Cápsula de cocina','Programa de revista'];
+const OBS={'Carcasa sin golpes ni grietas':'Golpe en la esquina inferior','Lente u óptica limpia, sin rayones':'Polvo en el elemento frontal','Pantalla o visor sin daños':'Rayón en la pantalla del visor','Conectores y puertos en buen estado':'Conector XLR flojo','Estuche o maleta completo':'Falta el separador del estuche','Etiqueta de inventario visible':'Etiqueta despegada','Enciende correctamente':'Tarda en encender','Baterías cargadas':'Batería al 20 %','Grabación de prueba correcta':'Corte en la grabación de prueba','Señal de audio de prueba':'Ruido de fondo en la señal','Tarjeta de memoria formateada':'Tarjeta con material sin respaldar','Enfoque y diafragma suaves':'El anillo de enfoque se atora','Cabeza fluida y patas firmes':'La pata 2 no traba','Intensidad y temperatura de color':'Parpadea al 100 %','Prueba de continuidad de cables':'Un cable SDI sin señal'};
+
+function demoFoto(k){
+  let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;
+  const hue=[150,205,28,190,165,220][h%6],x=40+h%30;
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},26%,34%)"/><stop offset="1" stop-color="hsl(${hue+25},30%,16%)"/></linearGradient></defs><rect width="160" height="120" fill="url(#g)"/><circle cx="${x+90}" cy="22" r="30" fill="rgba(255,255,255,.06)"/><g fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-linejoin="round"><rect x="${x}" y="40" width="46" height="34" rx="5"/><path d="M${x+46} 50l18-9v30l-18-9"/><circle cx="${x+23}" cy="57" r="8"/></g><text x="80" y="106" font-family="sans-serif" font-size="10" fill="rgba(255,255,255,.75)" text-anchor="middle">Foto de ejemplo</text></svg>`;
+  return 'data:image/svg+xml,'+encodeURIComponent(s);
+}
+const fsrc=f=>!f?'':String(f).startsWith('demo:')?demoFoto(f):f;
+const isImg=f=>/^data:image\/(jpeg|png|webp|gif);base64,/.test(f||'')||String(f||'').startsWith('demo:');
+
+/* ---------- datos de ejemplo ---------- */
+let S;
+function puntosPara(cat){return S.checklist.filter(p=>p.activo&&(p.cats.includes('*')||p.cats.includes(cat)))}
+function crearReporte(d){
+  const kit=d.kit||[],items=d.items||[];
+  const estado=kit.some(k=>k.est==='falta')?'faltante':(items.some(i=>i.ok===false)||kit.some(k=>k.est==='danado'))?'danos':'completa';
+  const r={id:uid(),folio:'EM-'+(++S.cfg.folio),...d,estado};
+  S.reportes.push(r);
+  const tk=[];
+  const eq=equipo(d.eq);
+  const nuevo=(tipo,sev,titulo,desc,foto)=>{const t={id:uid(),folio:'INC-'+(++S.cfg.tfolio),tipo,sev,titulo,desc:desc||'',eq:d.eq,resp:d.resp,rep:r.id,estado:'abierto',abierto:d.fecha,desde:d.fecha,cerrado:null,pausas:[],fotos:foto?[foto]:[],notas:''};S.tickets.push(t);tk.push(t)};
+  for(const i of items)if(i.ok===false)nuevo('dano',d.resultado==='mantenimiento'?'alta':'media',i.n+(eq?' · '+eq.inv:''),i.obs,i.foto);
+  for(const k of kit){if(k.est==='falta')nuevo('perdida','alta','Falta: '+k.n+(eq?' · '+eq.inv:''),'No regresó en el kit');if(k.est==='danado')nuevo('dano','baja','Dañado: '+k.n+(eq?' · '+eq.inv:''),'Accesorio del kit dañado')}
+  r.tickets=tk.map(t=>t.id);
+  return r;
+}
+function seed(){
+  const r=rng(20261216),t=now();
+  S={v:1,cfg:{cliente:'Televisora Demo',color:'#1E4D3B',h1:24,h2:48,h3:72,resumen:'20:00',avisos:true,whatsapp:true,folio:1040,tfolio:210,pfolio:300},
+  personal:[['p1','Jorge Salinas','Jefe de almacén','admin'],['p2','Mariana Vela','Gerente técnica','supervisor'],['p3','Luis Hernández','Camarógrafo','responsable'],['p4','Ana Torres','Sonidista','responsable'],['p5','Diego Morales','Iluminador','responsable'],['p6','Karla Ruiz','Asistente de cámara','responsable'],['p7','Marco Peña','Camarógrafo','responsable'],['p8','Paola Ríos','Capturista de almacén','capturista']].map(([id,nombre,puesto,rol])=>({id,nombre,puesto,rol,activo:true,tel:'55 '+(1000+Math.floor(r()*8999))+' '+(1000+Math.floor(r()*8999))})),
+  tecnicos:[{id:'t1',nombre:'Raúl Ortega',esp:'Óptica y cámaras'},{id:'t2',nombre:'Servicio Audio Pro',esp:'Audio y micrófonos'},{id:'t3',nombre:'Jorge Salinas (interno)',esp:'Firmware y limpieza'}],
+  equipos:[],prestamos:[],reportes:[],tickets:[],mant:[],consumos:[],
+  stock:{'Pilas AA':48,'Pilas 9V':6,'Cinta gaffer':9,'Tarjeta SD 128 GB':4,'Gel de color CTO':12,'Toallitas para lentes':3},
+  minimo:{'Pilas AA':24,'Pilas 9V':8,'Cinta gaffer':4,'Tarjeta SD 128 GB':3,'Gel de color CTO':5,'Toallitas para lentes':5},
+  checklist:[['Carcasa sin golpes ni grietas','fis','*'],['Lente u óptica limpia, sin rayones','fis','cam len'],['Pantalla o visor sin daños','fis','cam mon'],['Conectores y puertos en buen estado','fis','*'],['Estuche o maleta completo','fis','*'],['Etiqueta de inventario visible','fis','*'],['Enciende correctamente','fun','cam aud luz mon mic'],['Baterías cargadas','fun','cam mic mon luz'],['Grabación de prueba correcta','fun','cam aud'],['Señal de audio de prueba','fun','mic aud'],['Tarjeta de memoria formateada','fun','cam aud'],['Enfoque y diafragma suaves','fun','len'],['Cabeza fluida y patas firmes','fun','sop'],['Intensidad y temperatura de color','fun','luz'],['Prueba de continuidad de cables','fun','cab']].map(([n,sec,c],i)=>({id:'c'+(i+1),n,sec,cats:c.split(' '),foto:true,activo:true})),
+  destinatarios:[{id:'d1',nombre:'Jorge Salinas',nivel:1,email:'almacen@televisorademo.mx',whatsapp:true},{id:'d2',nombre:'Mariana Vela',nivel:2,email:'tecnica@televisorademo.mx',whatsapp:true},{id:'d3',nombre:'Dirección de operaciones',nivel:3,email:'direccion@televisorademo.mx',whatsapp:false}],
+  log:[]};
+  const EQ=[['CAM-001','cam','Sony','PXW-FX9',420000,'Almacén A',120],['CAM-002','cam','Sony','FX6',165000,'Almacén A',-5],['CAM-003','cam','Canon','EOS C300 Mark III',310000,'Almacén A',18],['CAM-004','cam','Panasonic','AG-CX350',98000,'Estudio B',200],['LEN-001','len','Canon','CN-E 24-105 mm',68000,'Almacén A',120],['LEN-002','len','Sony','FE PZ 28-135 mm G',52000,'Almacén A',120],['MIC-001','mic','Sennheiser','EW-DP lavalier inalámbrico',24000,'Almacén B',90],['MIC-002','mic','Sennheiser','EW-DP lavalier inalámbrico',24000,'Almacén B',90],['MIC-003','mic','Rode','NTG5 boom',11000,'Almacén B',90],['MIC-004','mic','Shure','SM58 de mano',2600,'Estudio B',300],['AUD-001','aud','Zoom','F8n Pro',19000,'Almacén B',60],['AUD-002','aud','Sound Devices','MixPre-6 II',23000,'Almacén B',25],['LUZ-001','luz','Aputure','LS 600d Pro',38000,'Almacén C',150],['LUZ-002','luz','Aputure','Amaran 200x S',9000,'Almacén C',150],['LUZ-003','luz','Litepanels','Astra 6X',31000,'Almacén C',150],['SOP-001','sop','Sachtler','Flowtech 75 con cabeza',64000,'Almacén A',200],['SOP-002','sop','DJI','RS 4 Pro',17000,'Almacén A',200],['MON-001','mon','Atomos','Shinobi 7',16000,'Almacén A',200],['CAB-001','cab','Kit','Cables SDI, HDMI y XLR',12000,'Almacén C',null]];
+  const AB='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+  for(const [inv,cat,marca,modelo,valor,ubic,vig] of EQ)S.equipos.push({id:inv,inv,cat,marca,modelo,valor,ubic,serie:Array.from({length:10},()=>AB[Math.floor(r()*AB.length)]).join(''),aseg:vig==null?'':'Seguros Demo',poliza:vig==null?'':'POL-'+(40000+Math.floor(r()*9999)),vig:vig==null?null:day0(t)+vig*D,estado:'disponible',kit:KITS[cat].map(([n,c])=>({n,c})),notas:''});
+  const fill=(eqId,fecha,tipo,resp,prod,pres,force={})=>{
+    const e=equipo(eqId),items=puntosPara(e.cat).map((p,j)=>{const no=force.no===p.n||(force.no==null&&r()<.045);return{p:p.id,n:p.n,ok:!no,obs:no?(OBS[p.n]||'Revisar'):'',foto:'demo:'+eqId+':'+j+':'+Math.floor(fecha/H)}});
+    const kit=e.kit.map(k=>({n:k.n,c:k.c,est:force.falta===k.n?'falta':force.danado===k.n?'danado':(force.no==null&&r()<.025?'danado':'bien')}));
+    const resultado=force.res||(items.some(i=>!i.ok)||kit.some(k=>k.est!=='bien')?'seguimiento':'operativo');
+    const jefe=tipo==='semanal'?null:'Jorge Salinas';
+    return crearReporte({tipo,fecha,eq:eqId,resp,prod,pres,items,kit,resultado,notas:'',firmas:{rn:persona(resp)?.nombre,jn:jefe},capturo:tipo==='semanal'?'p8':'p1'});
+  };
+  const P=[['Noticiero matutino','p3',['CAM-001','LEN-001','MIC-001','SOP-001'],-26,-25.6],['Deportes: transmisión desde estadio','p7',['CAM-002','CAM-003','MIC-003','AUD-001','SOP-002'],-20,-19.2,{eq:'CAM-002',no:'Pantalla o visor sin daños'}],['Entrevista en Estudio B','p6',['CAM-004','LUZ-001','LUZ-002','MIC-002'],-14,-13.7],['Cobertura especial en el Zócalo','p3',['CAM-001','MIC-001','MIC-002','AUD-002','MON-001'],-9,-8.4,{eq:'MIC-002',falta:'Cápsula o micrófono'}],['Cápsula de cocina','p5',['LUZ-001','LUZ-003','CAM-004'],-5,-4.7,{eq:'LUZ-003',no:'Intensidad y temperatura de color',res:'mantenimiento'}],['Programa de revista','p4',['AUD-001','MIC-003','MIC-004'],-3,-2.6]];
+  for(const [prod,resp,eqs,s,g,force] of P){
+    const p={id:uid(),folio:'PR-'+(++S.cfg.pfolio),prod,resp,eqs,salida:t+s*D,regreso:t+g*D,ret:{},devuelto:t+g*D,notas:''};S.prestamos.push(p);
+    for(const e of eqs)fill(e,p.salida+Math.floor(r()*40)*60e3,'salida',resp,prod,p.id);
+    for(const e of eqs){fill(e,p.regreso+Math.floor(r()*50)*60e3,'regreso',resp,prod,p.id,force&&force.eq===e?force:{});p.ret[e]=p.regreso}
+  }
+  // revisiones semanales en almacén
+  for(let w=4;w>=1;w--){const base=week0(t)-w*7*D+D*(1+Math.floor(r()*3));const pool=S.equipos.filter(()=>r()<.45);for(const e of pool)fill(e.id,base+(9+r()*6)*H,'semanal','p8','Almacén',null)}
+  const wk=S.equipos.filter(e=>['CAM-004','LEN-002','LUZ-001','MIC-004','CAB-001'].includes(e.id));for(const e of wk)fill(e.id,Math.max(week0(t)+9*H,t-30*H)+Math.floor(r()*60)*60e3,'semanal','p8','Almacén',null);
+  // préstamos activos
+  const A=[['Noticiero matutino','p3',['CAM-001','LEN-001','MIC-001','SOP-001'],-6*H,4*H,['MIC-001']],['Deportes: transmisión desde estadio','p7',['CAM-002','CAM-003','MIC-003','AUD-002','SOP-002','MON-001'],-2*D,-20*H,[]],['Programa de revista','p4',['MIC-002','AUD-001','LUZ-002'],-1*D,30*H,[]]];
+  for(const [prod,resp,eqs,s,g,sin] of A){const p={id:uid(),folio:'PR-'+(++S.cfg.pfolio),prod,resp,eqs,salida:t+s,regreso:t+g,ret:{},devuelto:null,notas:''};S.prestamos.push(p);for(const e of eqs){equipo(e).estado='produccion';if(!sin.includes(e))fill(e,p.salida+Math.floor(r()*30)*60e3,'salida',resp,prod,p.id)}}
+  equipo('LUZ-003').estado='mantenimiento';
+  // cerrar incidencias viejas
+  for(const k of S.tickets){
+    const age=(t-k.abierto)/D;
+    if(k.titulo.startsWith('Intensidad')){k.estado='en_proceso';k.desde=t-50*H;continue}
+    if(k.titulo.startsWith('Falta: Cápsula')){k.estado='pausado';k.desde=t-3*D;k.pausas=[{motivo:'Esperando la reposición del proveedor',ini:t-3*D,fin:null}];continue}
+    if(age>6){k.estado='cerrado';k.cerrado=k.abierto+(8+r()*60)*H;k.notas=k.tipo==='perdida'?'Se repuso desde almacén':'Revisado y corregido por el técnico';k.cerradoPor='Jorge Salinas'}
+  }
+  // incidencia abierta reciente sin reporte
+  S.tickets.push({id:uid(),folio:'INC-'+(++S.cfg.tfolio),tipo:'falla',sev:'critica',titulo:'Se apaga sola en transmisión · CAM-002',desc:'Se apagó dos veces durante el partido; posible falla de la entrada de corriente.',eq:'CAM-002',resp:'p7',rep:null,estado:'abierto',abierto:t-27*H,desde:t-27*H,cerrado:null,pausas:[],fotos:['demo:inc:cam2'],notas:''});
+  S.mant=[['CAM-003','Limpieza de sensor','t1',-18,1800,'Limpieza de sensor y revisión de pixeles',150],['LEN-001','Calibración','t1',-12,2500,'Calibración de foco trasero',180],['MIC-001','Cambio de pieza','t2',-24,900,'Cambio de cápsula del lavalier',null],['CAM-001','Actualización de firmware','t3',-7,0,'Firmware 4.10',null],['LUZ-003','Reparación','t1',-4,3200,'Revisión de fuente; parpadea al 100 %',3],['SOP-001','Limpieza general','t3',-30,0,'Limpieza y lubricación de la cabeza',2],['CAM-002','Limpieza de sensor','t1',-60,1800,'Limpieza programada',-2]].map(([eq,tipo,tec,d,costo,desc,prox])=>({id:uid(),eq,tipo,tec,fecha:day0(t)+d*D+11*H,costo,desc,prox:prox==null?null:day0(t)+prox*D,foto:'demo:mant:'+eq+tipo,por:'Jorge Salinas'}));
+  S.consumos=[['Pilas AA',8,'Noticiero matutino','p3',-1],['Cinta gaffer',2,'Deportes: transmisión desde estadio','p7',-2],['Tarjeta SD 128 GB',1,'Programa de revista','p4',-1],['Pilas 9V',4,'Cápsula de cocina','p5',-5],['Gel de color CTO',3,'Entrevista en Estudio B','p6',-14],['Pilas AA',12,'Cobertura especial en el Zócalo','p3',-9]].map(([art,cant,prod,resp,d])=>({id:uid(),art,cant,prod,resp,fecha:t+d*D,foto:'demo:cons:'+art+d,por:'Paola Ríos'}));
+  S.log=[[t-3*D,'Jorge Salinas','Edición','EM-1052: cambió «Baterías cargadas» de No a Sí. Motivo: la batería sí estaba cargada, error de captura'],[t-6*D,'Mariana Vela','Eliminado','Incidencia duplicada INC-219'],[t-2*D,'Jorge Salinas','Edición','INC-'+(S.cfg.tfolio-1)+': pasó a En proceso']].map(([fecha,quien,acc,det])=>({fecha,quien,acc,det}));
+  return S;
+}
+const equipo=id=>S.equipos.find(e=>e.id===id);
+const persona=id=>S.personal.find(p=>p.id===id);
+const pn=id=>persona(id)?.nombre||'—';
+const tecnico=id=>S.tecnicos.find(x=>x.id===id);
+
+function load(){try{const j=localStorage.getItem(K);if(j){const d=JSON.parse(j);if(d&&d.v===1)return d}}catch(e){}return null}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Este navegador no pudo guardar todo (fotos pesadas). La demo sigue funcionando.')}}
+
+/* ---------- cálculos ---------- */
+const activoDe=eq=>S.prestamos.find(p=>!p.devuelto&&p.eqs.includes(eq)&&!p.ret[eq]);
+const reportesDe=eq=>S.reportes.filter(r=>r.eq===eq).sort((a,b)=>b.fecha-a.fecha);
+const ultimo=eq=>reportesDe(eq)[0];
+const tieneSalida=(p,eq)=>S.reportes.some(r=>r.pres===p.id&&r.eq===eq&&r.tipo==='salida');
+const activos=()=>S.prestamos.filter(p=>!p.devuelto);
+const vencido=p=>!p.devuelto&&p.regreso<now();
+const regresaHoy=p=>!p.devuelto&&!vencido(p)&&day0(p.regreso)===day0();
+function estadoPrestamo(p){if(p.devuelto)return['Devuelto','ok'];if(vencido(p))return['Sin devolver a tiempo','bad'];if(regresaHoy(p))return['Regresa hoy · '+fH(p.regreso),'warn'];return['Regresa '+fD(p.regreso),'info']}
+function hrsSinPausa(t){const end=t.cerrado||now();let ms=end-t.desde;for(const p of t.pausas||[]){const a=Math.max(p.ini,t.desde),b=p.fin||end;if(b>a)ms-=b-a}return Math.max(0,ms/H)}
+function nivel(t){if(t.estado==='cerrado'||t.estado==='pausado')return 0;const h=hrsSinPausa(t);return h>=S.cfg.h3?3:h>=S.cfg.h2?2:h>=S.cfg.h1?1:0}
+const abiertas=()=>S.tickets.filter(t=>t.estado!=='cerrado');
+const vigEstado=e=>{if(!e.vig)return null;const d=(e.vig-day0())/D;return d<0?'vencido':d<=30?'porvencer':'ok'};
+const accProblemas=()=>{const out=[];for(const e of S.equipos){const u=ultimo(e.id);if(!u)continue;for(const k of u.kit||[])if(k.est!=='bien')out.push({e,u,k})}return out};
+const sinSemana=()=>S.equipos.filter(e=>e.estado!=='baja'&&e.estado!=='produccion'&&!S.reportes.some(r=>r.eq===e.id&&r.fecha>=week0()));
+const pendSalida=()=>{const o=[];for(const p of activos())for(const e of p.eqs)if(!p.ret[e]&&!tieneSalida(p,e))o.push({p,e:equipo(e)});return o};
+const mantProx=()=>S.mant.filter(m=>m.prox&&m.prox<=day0()+7*D).sort((a,b)=>a.prox-b.prox);
+const stockBajo=()=>Object.keys(S.stock).filter(a=>S.stock[a]<=(S.minimo[a]||0));
+function alertas(){return{venc:activos().filter(vencido),acc:accProblemas(),tk:abiertas(),sem:sinSemana(),seg:S.equipos.filter(e=>['vencido','porvencer'].includes(vigEstado(e))),mant:mantProx(),stock:stockBajo(),sal:pendSalida()}}
+function nAlertas(){const a=alertas();return a.venc.length+a.acc.length+a.tk.length+a.seg.length+a.mant.length+a.stock.length+a.sal.length}
+
+/* ---------- estado de la vista ---------- */
+let V={tab:'inicio',rol:'admin'};
+let F=null; // formulario de revisión
+const yo=()=>V.rol==='resp'?'p3':'p1';
+const NAV={admin:[['inicio','Inicio','home'],['equipos','Equipos','box'],['prestamos','Préstamos','swap'],['revision','Revisión','plus'],['reportes','Reportes','list'],['incidencias','Incidencias','ticket'],['alertas','Alertas','alert'],['mas','Más','more']],resp:[['inicio','Mi equipo','home'],['revision','Revisión','plus'],['incidencias','Incidencias','ticket'],['reportes','Mis reportes','list']]};
+const BNAV={admin:['inicio','equipos','revision','reportes','mas'],resp:['inicio','revision','incidencias','reportes']};
+
+function nav(){
+  const items=NAV[V.rol];
+  $('#tabs').innerHTML=items.map(([k,l,i])=>`<button class="${V.tab===k?'on':''}" data-act="go" data-tab="${k}">${ic(i)}${l}</button>`).join('');
+  const b=BNAV[V.rol];
+  $('#bnav').style.gridTemplateColumns=`repeat(${b.length},1fr)`;
+  $('#bnav').innerHTML=b.map(k=>{const [,l,i]=items.find(x=>x[0]===k);return`<button class="${V.tab===k?'on':''} ${k==='revision'?'plus':''}" data-act="go" data-tab="${k}">${ic(i)}${l}</button>`}).join('');
+  const n=nAlertas();const em=$('#nalert');em.hidden=!n||V.rol!=='admin';em.textContent=n>99?'99+':n;
+  $('.bell').hidden=V.rol!=='admin';
+  $('#cliente').textContent='Control de equipo · '+S.cfg.cliente;
+  document.documentElement.style.setProperty('--brand',S.cfg.color||'#1E4D3B');
+  $('#rol').value=V.rol;
+}
+function render(){
+  nav();
+  const fn=VIEWS[V.tab]||VIEWS.inicio;
+  $('#app').innerHTML=fn()+`<p class="demo-note">Demo con datos de ejemplo de una televisora ficticia. Los cambios se guardan solo en este navegador.</p>`;
+  if(V.tab==='revision')initFirmas();
+  try{window.claude?.hot?.snapshot?.(()=>({V,F}))}catch(e){}
+}
+function go(tab,p={}){V={rol:V.rol,tab,...p};if(tab!=='revision')F=null;render();window.scrollTo(0,0)}
+
+/* ---------- piezas ---------- */
+const chip=([t,c])=>`<span class="chip ${c}">${esc(t)}</span>`;
+const estChip=e=>chip(EST[e]||['—','nodot']);
+const dotEst=e=>e?`<span class="dot ${e==='completa'?'ok':e==='danos'?'warn':'bad'}" title="${esc(EST[e][0])}"></span>`:'<span class="dot" title="Sin revisión"></span>';
+const empty=(t,s)=>`<div class="empty"><b>${esc(t)}</b>${esc(s||'')}</div>`;
+const sel=(id,opts,val,extra='')=>`<select id="${id}" ${extra}>${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val??'')?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const eqOpts=(all=true)=>[['', 'Elige el equipo…'],...S.equipos.filter(e=>all||e.estado!=='baja').map(e=>[e.id,`${e.inv} · ${e.marca} ${e.modelo}`])];
+const persOpts=(f)=>[['','Elige a la persona…'],...S.personal.filter(p=>p.activo&&(!f||f(p))).map(p=>[p.id,`${p.nombre} · ${p.puesto}`])];
+function eqLine(e,extra=''){const u=ultimo(e.id);return`<button class="li" data-act="go" data-tab="equipo" data-id="${esc(e.id)}"><span class="ico">${ic(e.cat)}</span><span class="t"><b>${esc(e.inv)} · ${esc(e.marca)} ${esc(e.modelo)}</b><small>${esc(CATS[e.cat])} · ${esc(e.ubic)}${extra}</small></span>${dotEst(u?.estado)}</button>`}
+function repLine(r){const e=equipo(r.eq);return`<button class="li" data-act="hoja" data-id="${r.id}"><span class="ico">${ic(e?.cat||'doc')}</span><span class="t"><b>${esc(r.folio)} · ${esc(e?.inv||'')} ${esc(e?.modelo||'')}</b><small>${esc(TIPOS[r.tipo])} · ${esc(pn(r.resp))} · ${fDT(r.fecha)}</small></span>${estChip(r.estado)}</button>`}
+function tkCard(t,acc=true){const e=equipo(t.eq),n=nivel(t);const h=hrsSinPausa(t);
+  return`<div class="card" style="display:grid;gap:10px">
+  <div class="row">${chip(TKE[t.estado])}${chip(SEV[t.sev])}<span class="chip nodot">${esc(TKT[t.tipo])}</span><span class="sp"></span><span class="sm muted">${esc(t.folio)}</span></div>
+  <div><b>${esc(t.titulo)}</b>${t.desc?`<p class="sm muted" style="margin-top:2px">${esc(t.desc)}</p>`:''}</div>
+  <div class="sm muted">${esc(e?.inv||'')} · ${esc(pn(t.resp))} · abierta ${fDT(t.abierto)}${t.estado==='cerrado'?` · cerrada en ${horas((t.cerrado-t.abierto)/H)}`:` · ${horas(h)} sin avance`}</div>
+  ${t.estado==='pausado'&&t.pausas.length?`<div class="sm warn chip nodot" style="white-space:normal">Pausada: ${esc(t.pausas[t.pausas.length-1].motivo)}</div>`:''}
+  ${n?`<div class="sm b" style="color:var(--bad)">Escalada a ${esc(NIVELES[n])} (más de ${S.cfg['h'+n]} h)</div>`:''}
+  ${t.estado==='cerrado'&&t.notas?`<div class="sm">Cierre: ${esc(t.notas)}${t.cerradoPor?' · '+esc(t.cerradoPor):''}</div>`:''}
+  ${(t.fotos||[]).length?`<div class="thumbs">${t.fotos.map(f=>`<button data-act="ver" data-src="${esc(f)}" aria-label="Ver foto"><img src="${esc(fsrc(f))}" alt=""></button>`).join('')}</div>`:''}
+  ${acc&&t.estado!=='cerrado'?`<div class="row">${t.estado==='abierto'?`<button class="btn sm2" data-act="tk" data-op="proceso" data-id="${t.id}">En proceso</button>`:''}${t.estado==='pausado'?`<button class="btn sm2" data-act="tk" data-op="reanudar" data-id="${t.id}">Reanudar</button>`:`<button class="btn sm2" data-act="tk" data-op="pausar" data-id="${t.id}">Pausar</button>`}<button class="btn sm2 pri" data-act="tk" data-op="cerrar" data-id="${t.id}">Cerrar</button>${t.rep?`<button class="btn sm2" data-act="hoja" data-id="${t.rep}">Ver revisión</button>`:''}</div>`:''}
+  </div>`}
+
+/* ---------- vistas ---------- */
+const VIEWS={};
+VIEWS.inicio=()=>{
+  if(V.rol==='resp')return inicioResp();
+  const act=activos(),enProd=S.equipos.filter(e=>e.estado==='produccion').length,venc=act.filter(vencido),hoy=act.filter(regresaHoy),tk=abiertas();
+  const ps=pendSalida(),totProd=act.reduce((s,p)=>s+p.eqs.filter(e=>!p.ret[e]).length,0);
+  const enAlm=S.equipos.filter(e=>e.estado!=='baja'&&e.estado!=='produccion'),revSem=enAlm.filter(e=>S.reportes.some(r=>r.eq===e.id&&r.fecha>=week0())).length;
+  const danos=S.reportes.filter(r=>r.estado!=='completa').sort((a,b)=>b.fecha-a.fecha).slice(0,5);
+  const seg=S.equipos.map(vigEstado);
+  const weeks=Array.from({length:6},(_,i)=>week0()-(5-i)*7*D).map(w=>{const rs=S.reportes.filter(r=>r.fecha>=w&&r.fecha<w+7*D);return{w,c:rs.filter(r=>r.estado==='completa').length,d:rs.filter(r=>r.estado==='danos').length,f:rs.filter(r=>r.estado==='faltante').length,n:rs.length}});
+  const mx=Math.max(1,...weeks.map(w=>w.n));
+  const porCat=Object.keys(CATS).map(c=>{const es=S.equipos.filter(e=>e.cat===c);return{c,n:es.length,p:es.filter(e=>e.estado==='produccion').length,m:es.filter(e=>e.estado==='mantenimiento').length}}).filter(x=>x.n);
+  const mxc=Math.max(...porCat.map(x=>x.n));
+  return`<div class="head"><div><h1>Equipo de ${esc(S.cfg.cliente)}</h1><p>${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})} · ${S.equipos.length} equipos registrados</p></div><div class="row"><button class="btn" data-act="guia">${ic('help')}Guía rápida</button><button class="btn pri" data-act="go" data-tab="revision">${ic('plus')}Nueva revisión</button></div></div>
+  <div class="kpis">
+    <button class="kpi hero" data-act="go" data-tab="prestamos"><strong>${enProd}</strong><span>equipos en producción ahora</span></button>
+    <button class="kpi" data-act="go" data-tab="prestamos"><strong>${hoy.length}</strong><span>préstamos regresan hoy</span></button>
+    <button class="kpi ${venc.length?'alarm':''}" data-act="go" data-tab="prestamos"><strong>${venc.length}</strong><span>sin devolver a tiempo</span></button>
+    <button class="kpi ${tk.some(t=>nivel(t))?'alarm':''}" data-act="go" data-tab="incidencias"><strong>${tk.length}</strong><span>incidencias abiertas${tk.filter(t=>nivel(t)).length?` · ${tk.filter(t=>nivel(t)).length} escaladas`:''}</span></button>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="row"><h2 style="font-size:17px">Revisiones de hoy</h2><span class="sp"></span><button class="link" data-act="go" data-tab="alertas">Ver pendientes</button></div>
+      <p class="sm muted" style="margin:6px 0 8px">Salida a producción: ${totProd-ps.length} de ${totProd} equipos ya tienen su revisión</p>
+      <div class="bar"><i style="width:${totProd?((totProd-ps.length)/totProd*100):100}%;background:var(--ok)"></i></div>
+      <p class="sm muted" style="margin:14px 0 8px">Revisión semanal en almacén: ${revSem} de ${enAlm.length} equipos esta semana</p>
+      <div class="bar"><i style="width:${enAlm.length?revSem/enAlm.length*100:100}%;background:var(--copper)"></i></div>
+      ${ps.length?`<div class="list" style="margin-top:10px">${ps.slice(0,4).map(x=>`<button class="li" data-act="rev" data-tipo="salida" data-eq="${esc(x.e.id)}" data-pres="${x.p.id}"><span class="ico cop">${ic(x.e.cat)}</span><span class="t"><b>${esc(x.e.inv)} salió sin revisión</b><small>${esc(x.p.prod)} · ${esc(pn(x.p.resp))}</small></span><span class="link">Revisar</span></button>`).join('')}</div>`:''}
+    </div>
+    <div class="card"><div class="row"><h2 style="font-size:17px">Revisiones por semana</h2><span class="sp"></span><span class="sm muted"><span class="dot ok" style="display:inline-block"></span> completas <span class="dot warn" style="display:inline-block;margin-left:6px"></span> daños <span class="dot bad" style="display:inline-block;margin-left:6px"></span> faltantes</span></div>
+      <div class="wk" style="margin-top:12px">${weeks.map(w=>`<div class="r"><span class="muted">${fD(w.w)}</span><div class="bar" style="height:14px;background:transparent"><i style="width:${w.c/mx*100}%;background:var(--ok)"></i><i style="width:${w.d/mx*100}%;background:var(--warn)"></i><i style="width:${w.f/mx*100}%;background:var(--bad)"></i></div><b>${w.n}</b></div>`).join('')}</div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="row"><h2 style="font-size:17px">Daños y faltantes recientes</h2><span class="sp"></span><button class="link" data-act="go" data-tab="reportes" data-estado="danos">Ver todos</button></div>
+      <div class="list">${danos.length?danos.map(repLine).join(''):empty('Sin problemas esta semana')}</div></div>
+    <div class="card"><h2 style="font-size:17px;margin-bottom:12px">Equipo por categoría</h2>
+      <div class="wk">${porCat.map(x=>`<div class="r"><span>${esc(CATS[x.c])}</span><div class="bar" style="height:14px"><i style="width:${x.p/mxc*100}%;background:var(--info)"></i><i style="width:${x.m/mxc*100}%;background:var(--warn)"></i><i style="width:${(x.n-x.p-x.m)/mxc*100}%;background:var(--ok)"></i></div><b>${x.n}</b></div>`).join('')}</div>
+      <p class="sm muted" style="margin-top:10px">Azul: en producción · Ámbar: mantenimiento · Verde: disponible</p>
+      <div class="row" style="margin-top:12px"><button class="chip bad" data-act="go" data-tab="seguros">${seg.filter(x=>x==='vencido').length} seguros vencidos</button><button class="chip warn" data-act="go" data-tab="seguros">${seg.filter(x=>x==='porvencer').length} por vencer</button></div>
+    </div>
+  </div>`;
+};
+function inicioResp(){
+  const me=yo(),mis=activos().filter(p=>p.resp===me);
+  const reps=S.reportes.filter(r=>r.resp===me).sort((a,b)=>b.fecha-a.fecha).slice(0,5);
+  return`<div class="head"><div><h1>Hola, ${esc(pn(me).split(' ')[0])}</h1><p>Esto es lo que tienes a tu cargo hoy.</p></div><button class="btn pri" data-act="go" data-tab="revision">${ic('plus')}Nueva revisión</button></div>
+  ${mis.length?mis.map(p=>`<div class="card" style="margin-bottom:14px"><div class="row"><b style="font-size:17px">${esc(p.prod)}</b>${chip(estadoPrestamo(p))}</div><p class="sm muted" style="margin:4px 0 6px">${esc(p.folio)} · salió ${fDT(p.salida)} · regreso esperado ${fDT(p.regreso)}</p>
+  <div class="list">${p.eqs.map(id=>{const e=equipo(id),ok=tieneSalida(p,id);return`<div class="li"><span class="ico">${ic(e.cat)}</span><span class="t"><b>${esc(e.inv)} · ${esc(e.modelo)}</b><small>${p.ret[id]?'Ya regresó':ok?'Revisión de salida hecha':'Falta la revisión de salida'}</small></span>${p.ret[id]?'':ok?`<button class="btn sm2" data-act="rev" data-tipo="regreso" data-eq="${esc(id)}" data-pres="${p.id}">Entregar</button>`:`<button class="btn sm2 cop" data-act="rev" data-tipo="salida" data-eq="${esc(id)}" data-pres="${p.id}">Revisar</button>`}</div>`}).join('')}</div>
+  <div class="row" style="margin-top:8px"><button class="btn sm2" data-act="nuevoTk" data-eq="${esc(p.eqs[0])}">Reportar una falla</button></div></div>`).join(''):`<div class="card">${empty('No tienes equipo en producción','Cuando almacén te preste equipo aparecerá aquí.')}</div>`}
+  <div class="sec"><h2>Tus últimas revisiones</h2></div><div class="card"><div class="list">${reps.length?reps.map(repLine).join(''):empty('Aún no tienes revisiones')}</div></div>`;
+}
+
+VIEWS.equipos=()=>{
+  const f=V.f||{};const q=(f.q||'').toLowerCase();
+  const es=S.equipos.filter(e=>(!f.cat||e.cat===f.cat)&&(!f.est||e.estado===f.est)&&(!q||`${e.inv} ${e.marca} ${e.modelo} ${e.serie}`.toLowerCase().includes(q)));
+  return`<div class="head"><div><h1>Equipos</h1><p>${S.equipos.length} equipos · toca uno para ver su ficha, fotos e historial</p></div><button class="btn pri" data-act="nuevoEq">${ic('plus')}Registrar equipo</button></div>
+  <div class="filters"><input id="f-q" data-filt="q" placeholder="Buscar inventario, marca, modelo o serie" value="${esc(f.q||'')}" aria-label="Buscar">${sel('f-cat',[['','Todas las categorías'],...Object.entries(CATS)],f.cat,'data-filt="cat" aria-label="Categoría"')}${sel('f-est',[['','Todos los estados'],...Object.entries(EQEST).map(([k,v])=>[k,v[0]])],f.est,'data-filt="est" aria-label="Estado"')}</div>
+  <div class="grid g3">${es.map(e=>{const u=ultimo(e.id),p=activoDe(e.id);return`<button class="card eqc" data-act="go" data-tab="equipo" data-id="${esc(e.id)}"><span class="ico">${ic(e.cat)}</span><span class="t"><b>${esc(e.inv)}</b><span>${esc(e.marca)} ${esc(e.modelo)}</span><span class="row" style="gap:6px;margin-top:4px">${chip(EQEST[e.estado])}${u?estChip(u.estado):'<span class="chip nodot">Sin revisión</span>'}</span>${p?`<small class="muted">${esc(p.prod)} · ${esc(pn(p.resp))}</small>`:`<small class="muted">${esc(e.ubic)}</small>`}</span></button>`}).join('')||empty('Sin resultados','Prueba con otra palabra.')}</div>`;
+};
+VIEWS.equipo=()=>{
+  const e=equipo(V.id);if(!e)return empty('Ese equipo no existe');
+  const reps=reportesDe(e.id),u=reps[0],tks=S.tickets.filter(t=>t.eq===e.id).sort((a,b)=>b.abierto-a.abierto),ms=S.mant.filter(m=>m.eq===e.id).sort((a,b)=>b.fecha-a.fecha),ps=S.prestamos.filter(p=>p.eqs.includes(e.id)).sort((a,b)=>b.salida-a.salida),act=activoDe(e.id),vs=vigEstado(e);
+  return`<button class="link" data-act="go" data-tab="equipos">← Equipos</button>
+  <div class="head"><div><h1>${esc(e.inv)} · ${esc(e.modelo)}</h1><p>${esc(e.marca)} · ${esc(CATS[e.cat])} · ${esc(e.ubic)}</p></div><div class="row">${chip(EQEST[e.estado])}${u?estChip(u.estado):''}</div></div>
+  <div class="row" style="margin-bottom:14px"><button class="btn pri" data-act="rev" data-tipo="${act?(act&&tieneSalida(act,e.id)?'regreso':'salida'):'semanal'}" data-eq="${esc(e.id)}" ${act?`data-pres="${act.id}"`:''}>${ic('plus')}${act?(tieneSalida(act,e.id)?'Registrar regreso':'Revisión de salida'):'Revisión semanal'}</button><button class="btn" data-act="nuevoTk" data-eq="${esc(e.id)}">${ic('ticket')}Abrir incidencia</button><button class="btn" data-act="nuevoMant" data-eq="${esc(e.id)}">${ic('wrench')}Mantenimiento</button><button class="btn" data-act="nuevoEq" data-id="${esc(e.id)}">Editar ficha</button></div>
+  ${act?`<div class="card" style="margin-bottom:14px;border-color:var(--info)"><b>En producción: ${esc(act.prod)}</b><p class="sm muted">${esc(act.folio)} · ${esc(pn(act.resp))} · salió ${fDT(act.salida)} · ${esc(estadoPrestamo(act)[0])}</p></div>`:''}
+  ${u?`<div class="sec" style="margin-top:6px"><h2>Fotos de la última revisión</h2><span class="sm muted">${esc(u.folio)} · ${fDT(u.fecha)}</span></div><div class="stories">${u.items.filter(i=>i.foto).map(i=>`<figure><button data-act="ver" data-src="${esc(i.foto)}" aria-label="Ver foto"><img src="${esc(fsrc(i.foto))}" alt=""></button><figcaption>${i.ok?'Bien':'<b style="color:var(--bad)">No cumple</b>'} · ${esc(i.n)}</figcaption></figure>`).join('')}</div>`:''}
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2 style="font-size:17px;margin-bottom:10px">Ficha del equipo</h2><dl class="stack3"><div><dt>No. de inventario</dt><dd>${esc(e.inv)}</dd></div><div><dt>No. de serie</dt><dd>${esc(e.serie)}</dd></div><div><dt>Valor</dt><dd>${money(e.valor)}</dd></div><div><dt>Ubicación</dt><dd>${esc(e.ubic)}</dd></div><div><dt>Aseguradora</dt><dd>${esc(e.aseg||'Sin dato')}</dd></div><div><dt>Póliza</dt><dd>${esc(e.poliza||'Sin dato')}</dd></div><div><dt>Vigencia</dt><dd>${e.vig?fDY(e.vig):'Sin fecha'} ${vs==='vencido'?chip(['Vencida','bad']):vs==='porvencer'?chip(['Por vencer','warn']):''}</dd></div></dl></div>
+    <div class="card"><h2 style="font-size:17px;margin-bottom:10px">Kit de accesorios</h2><table class="plain"><thead><tr><th>Accesorio</th><th>Cant.</th><th>Último estado</th></tr></thead><tbody>${e.kit.map(k=>{const s=u?.kit?.find(x=>x.n===k.n)?.est;return`<tr><td>${esc(k.n)}</td><td>${k.c}</td><td>${s==='falta'?chip(['Falta','bad']):s==='danado'?chip(['Dañado','warn']):s?chip(['Bien','ok']):'—'}</td></tr>`}).join('')}</tbody></table></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2 style="font-size:17px">Historial de revisiones</h2><div class="list">${reps.slice(0,8).map(repLine).join('')||empty('Sin revisiones')}</div></div>
+    <div class="card"><h2 style="font-size:17px">Préstamos</h2><div class="list">${ps.slice(0,6).map(p=>`<div class="li"><span class="ico">${ic('swap')}</span><span class="t"><b>${esc(p.prod)}</b><small>${esc(pn(p.resp))} · ${fD(p.salida)}${p.ret[e.id]?' → '+fD(p.ret[e.id]):''}</small></span>${chip(p.ret[e.id]?['Devuelto','ok']:estadoPrestamo(p))}</div>`).join('')||empty('Sin préstamos')}</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2 style="font-size:17px">Incidencias</h2><div class="list">${tks.slice(0,6).map(t=>`<button class="li" data-act="go" data-tab="incidencias" data-est="todas"><span class="t"><b>${esc(t.titulo)}</b><small>${esc(t.folio)} · ${fD(t.abierto)}</small></span>${chip(TKE[t.estado])}</button>`).join('')||empty('Sin incidencias')}</div></div>
+    <div class="card"><h2 style="font-size:17px">Mantenimiento</h2><div class="list">${ms.map(m=>`<div class="li"><span class="ico">${ic('wrench')}</span><span class="t"><b>${esc(m.tipo)}</b><small>${fD(m.fecha)} · ${esc(tecnico(m.tec)?.nombre||'')} · ${money(m.costo)}${m.prox?' · próximo '+fD(m.prox):''}</small></span></div>`).join('')||empty('Sin mantenimientos')}</div></div>
+  </div>`;
+};
+
+VIEWS.prestamos=()=>{
+  const act=activos().sort((a,b)=>a.regreso-b.regreso),hist=S.prestamos.filter(p=>p.devuelto).sort((a,b)=>b.devuelto-a.devuelto);
+  const quien={};for(const p of act)for(const e of p.eqs)if(!p.ret[e])(quien[p.resp]=quien[p.resp]||[]).push(e);
+  return`<div class="head"><div><h1>Préstamos</h1><p>Qué equipo salió, a qué producción, con quién y cuándo regresa</p></div><button class="btn pri" data-act="nuevoPres">${ic('plus')}Nuevo préstamo</button></div>
+  <div class="grid g2">${act.map(p=>`<div class="card" style="display:grid;gap:8px;${vencido(p)?'border-color:var(--bad)':''}"><div class="row"><b style="font-size:17px">${esc(p.prod)}</b><span class="sp"></span>${chip(estadoPrestamo(p))}</div><p class="sm muted">${esc(p.folio)} · ${esc(pn(p.resp))} · salió ${fDT(p.salida)} · regreso ${fDT(p.regreso)}</p>
+  <div class="list">${p.eqs.map(id=>{const e=equipo(id),s=tieneSalida(p,id);return`<div class="li"><span class="ico">${ic(e.cat)}</span><span class="t"><b>${esc(e.inv)} · ${esc(e.modelo)}</b><small>${p.ret[id]?'Regresó '+fDT(p.ret[id]):s?'Revisión de salida hecha':'<span style="color:var(--bad)">Salió sin revisión</span>'}</small></span>${p.ret[id]?chip(['Devuelto','ok']):s?`<button class="btn sm2" data-act="rev" data-tipo="regreso" data-eq="${esc(id)}" data-pres="${p.id}">Regreso</button>`:`<button class="btn sm2 cop" data-act="rev" data-tipo="salida" data-eq="${esc(id)}" data-pres="${p.id}">Revisar</button>`}</div>`}).join('')}</div></div>`).join('')||`<div class="card">${empty('No hay equipo prestado','Cuando salga equipo a una producción aparecerá aquí.')}</div>`}</div>
+  <div class="sec"><h2>Quién tiene qué</h2></div>
+  <div class="card"><table class="plain stack"><thead><tr><th>Responsable</th><th>Equipos</th><th>Cant.</th></tr></thead><tbody>${Object.entries(quien).map(([r,es])=>`<tr><td>${esc(pn(r))}</td><td>${es.map(esc).join(', ')}</td><td>${es.length}</td></tr>`).join('')||'<tr><td colspan="3">Nadie tiene equipo fuera.</td></tr>'}</tbody></table></div>
+  <div class="sec"><h2>Historial</h2></div>
+  <div class="card"><div class="list">${hist.map(p=>`<div class="li"><span class="ico">${ic('swap')}</span><span class="t"><b>${esc(p.prod)}</b><small>${esc(p.folio)} · ${esc(pn(p.resp))} · ${p.eqs.length} equipos · ${fD(p.salida)} → ${fD(p.devuelto)}</small></span>${chip(['Devuelto','ok'])}</div>`).join('')}</div></div>`;
+};
+
+/* ---------- revisión (checklist) ---------- */
+function nuevoForm(o={}){
+  const pres=o.pres?S.prestamos.find(p=>p.id===o.pres):null;
+  F={tipo:o.tipo||'salida',eq:o.eq||'',resp:pres?.resp||(V.rol==='resp'?yo():''),prod:pres?.prod||'',pres:pres?.id||'',regreso:localInput(now()+8*H),items:{},kit:{},resultado:'',firmas:{r:'',rn:'',j:'',jn:''},notas:'',intento:0};
+}
+function faltantesForm(){
+  const out=[];const e=equipo(F.eq);
+  if(!F.eq)out.push(['eq','Equipo']);if(!F.resp)out.push(['resp','Responsable']);if(!F.prod&&F.tipo!=='semanal')out.push(['prod','Producción']);
+  if(e){for(const p of puntosPara(e.cat)){const it=F.items[p.id]||{};if(it.ok==null)out.push(['i'+p.id,p.n+': Sí o No']);else if(p.foto&&!it.foto)out.push(['f'+p.id,p.n+': foto']);if(it.ok===false&&!(it.obs||'').trim())out.push(['o'+p.id,p.n+': qué pasó'])}
+    e.kit.forEach((k,i)=>{if(!F.kit[i])out.push(['k'+i,'Kit: '+k.n])})}
+  if(!F.resultado)out.push(['res','Resultado general']);
+  if(!F.firmas.r&&!(F.firmas.rn||'').trim())out.push(['fr','Firma del responsable']);
+  return out;
+}
+VIEWS.revision=()=>{
+  if(!F)nuevoForm(V.pre||{});
+  if(V.ok)return exito();
+  const e=equipo(F.eq),pres=F.pres?S.prestamos.find(p=>p.id===F.pres):(F.eq?activoDe(F.eq):null);
+  const miss=F.intento?faltantesForm():[];const M=new Set(miss.map(m=>m[0]));const m=k=>M.has(k)?'miss':'';
+  const pts=e?puntosPara(e.cat):[];
+  const done=e?pts.filter(p=>F.items[p.id]?.ok!=null&&(!p.foto||F.items[p.id]?.foto)).length+Object.keys(F.kit).length:0,tot=e?pts.length+e.kit.length:1;
+  const respOpts=V.rol==='resp'?[[yo(),pn(yo())]]:persOpts();
+  return`<div class="head"><div><h1>${esc(TIPOS[F.tipo])}</h1><p>Revisa cada punto, toma su foto y firma. Si algo no cumple, se abre una incidencia sola.</p></div><button class="btn" data-act="llenar">${ic('check')}Llenar con ejemplo</button></div>
+  ${miss.length?`<div class="alertbox" style="margin-bottom:14px">${miss.length===1?'Falta 1 dato':'Faltan '+miss.length+' datos'}: ${esc(miss.slice(0,4).map(x=>x[1]).join(', '))}${miss.length>4?' y '+(miss.length-4)+' más':''}</div>`:''}
+  <div class="card" style="display:grid;gap:12px">
+    <div class="seg" role="group" aria-label="Tipo de revisión">${Object.entries(TIPOS).map(([k,l])=>`<button class="${F.tipo===k?'on':''}" data-act="ftipo" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="grid g3">
+      <label class="f req"><span>Equipo</span>${sel('r-eq',eqOpts(false),F.eq,`data-fi="eq" class="${m('eq')}"`)}</label>
+      <label class="f req"><span>${F.tipo==='semanal'?'Quién revisa':'Responsable'}</span>${sel('r-resp',respOpts,F.resp,`data-fi="resp" class="${m('resp')}"`)}</label>
+      ${F.tipo!=='semanal'?`<label class="f req"><span>Producción</span><input id="r-prod" data-fi="prod" list="prods" value="${esc(F.prod)}" placeholder="Programa o evento" class="${m('prod')}"><datalist id="prods">${PRODS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label>`:''}
+      ${F.tipo==='salida'&&!pres?`<label class="f"><span>Regreso esperado</span><input id="r-reg" type="datetime-local" data-fi="regreso" value="${esc(F.regreso)}"></label>`:''}
+    </div>
+    ${e?`<p class="sm muted">${esc(e.marca)} ${esc(e.modelo)} · serie ${esc(e.serie)} · ${esc(e.ubic)}${pres?' · préstamo '+esc(pres.folio)+' ('+esc(pres.prod)+')':''} · fecha ${fDT(now())}</p>`:''}
+  </div>
+  ${!e?`<div class="card" style="margin-top:14px">${empty('Elige el equipo','El checklist cambia según sea cámara, micrófono, luz, tripié…')}</div>`:`
+  ${Object.entries(SECS).map(([s,l])=>{const ps=pts.filter(p=>p.sec===s);if(!ps.length)return'';return`<div class="sec"><h2>${l}</h2><span class="sm muted">${ps.length} puntos</span></div><div class="grid g2">${ps.map(p=>{const it=F.items[p.id]||{};return`<div class="item ${m('i'+p.id)||m('f'+p.id)||m('o'+p.id)}" id="it-${p.id}">
+      <div class="row"><b style="flex:1;min-width:60%">${esc(p.n)}</b><div class="yn"><button class="si ${it.ok===true?'on':''}" data-act="yn" data-p="${p.id}" data-v="1">Sí</button><button class="no ${it.ok===false?'on':''}" data-act="yn" data-p="${p.id}" data-v="0">No</button></div></div>
+      <div class="foto" id="fo-${p.id}">${it.foto?`<img src="${esc(fsrc(it.foto))}" alt="Foto de ${esc(p.n)}">`:''}<label class="fbtn">${ic('photo')}${it.foto?'Otra foto':'Tomar foto'}${p.foto?' *':''}<input type="file" accept="image/*" capture="environment" data-foto="item:${p.id}"></label>${it.foto?'':`<button class="link" data-act="fotoDemo" data-p="${p.id}">Usar foto de ejemplo</button>`}</div>
+      <textarea id="o-${p.id}" data-fi="obs:${p.id}" placeholder="${it.ok===false?'¿Qué pasó? (obligatorio)':'Observaciones (opcional)'}" rows="2" class="${m('o'+p.id)}">${esc(it.obs||'')}</textarea>
+    </div>`}).join('')}</div>`}).join('')}
+  <div class="sec"><h2>Kit de accesorios</h2><button class="link" data-act="kitbien">Marcar todo bien</button></div>
+  <div class="card"><div class="list">${e.kit.map((k,i)=>`<div class="li ${m('k'+i)}" style="${M.has('k'+i)?'border-radius:10px;padding:10px':''}"><span class="t"><b>${esc(k.n)}</b><small>Deben ser ${k.c}</small></span><div class="yn" id="kit-${i}">${[['bien','Bien','si'],['danado','Dañado','dn'],['falta','Falta','no']].map(([v,l,c])=>`<button class="${c} ${F.kit[i]===v?'on':''}" data-act="kit" data-i="${i}" data-v="${v}">${l}</button>`).join('')}</div></div>`).join('')}</div></div>
+  <div class="sec"><h2>Cierre</h2></div>
+  <div class="card" style="display:grid;gap:14px">
+    <div class="res ${m('res')}" style="border-radius:12px">${Object.entries(RES).map(([k,[l,s]])=>`<button class="${F.resultado===k?'on':''}" data-act="fres" data-v="${k}"><b>${l}</b><small>${s}</small></button>`).join('')}</div>
+    <div class="grid g2">
+      ${[['r','rn',F.tipo==='semanal'?'Firma de quien revisa':'Firma del responsable',true],['j','jn','Firma del jefe de almacén',false]].map(([k,kn,l,req])=>`<div style="display:grid;gap:6px"><span class="b sm">${l}${req?' <span style="color:var(--bad)">*</span>':''}</span><canvas class="firma ${req?m('fr'):''}" data-firma="${k}" aria-label="${l}"></canvas><div class="row"><input id="fn-${k}" data-fi="firma:${kn}" placeholder="O escribe el nombre completo" value="${esc(F.firmas[kn]||'')}" style="flex:1"><button class="btn sm2" data-act="borrarFirma" data-k="${k}">Borrar</button></div></div>`).join('')}
+    </div>
+    <label class="f"><span>Notas de la revisión</span><textarea id="r-notas" data-fi="notas" rows="2" placeholder="Algo que el siguiente turno deba saber">${esc(F.notas)}</textarea></label>
+  </div>`}
+  <div class="savebar"><span class="sm">${done} de ${tot}</span><div class="bar"><i style="width:${Math.round(done/tot*100)}%;background:#7FC8A6"></i></div><button class="btn cop" data-act="guardarRev">Guardar revisión</button></div>`;
+};
+function exito(){const r=S.reportes.find(x=>x.id===V.ok);if(!r)return'';const e=equipo(r.eq);
+  return`<div class="card" style="text-align:center;display:grid;gap:12px;justify-items:center;padding:30px 16px"><span class="ico" style="width:64px;height:64px;background:var(--okb);color:var(--ok)">${ic('check')}</span><h1 style="font-size:28px">Revisión guardada</h1><p class="muted">${esc(r.folio)} · ${esc(e.inv)} · ${esc(TIPOS[r.tipo])}</p><div class="row" style="justify-content:center">${estChip(r.estado)}<span class="chip nodot">${esc(RES[r.resultado][0])}</span></div>
+  ${r.tickets.length?`<p class="sm">${r.tickets.length===1?'Se abrió 1 incidencia':'Se abrieron '+r.tickets.length+' incidencias'} y se avisó a ${esc(NIVELES[1])}.</p>`:'<p class="sm muted">Todo en orden, no se abrieron incidencias.</p>'}
+  <div class="row" style="justify-content:center"><button class="btn" data-act="hoja" data-id="${r.id}">Ver hoja</button><button class="btn pri" data-act="go" data-tab="revision">Otra revisión</button><button class="btn" data-act="go" data-tab="inicio">Ir al inicio</button></div></div>`}
+function initFirmas(){
+  document.querySelectorAll('canvas.firma').forEach(c=>{
+    const k=c.dataset.firma;const r=c.getBoundingClientRect();const dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;
+    const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.2;x.lineCap='round';x.strokeStyle=getComputedStyle(document.body).color;
+    if(F?.firmas[k]){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=F.firmas[k]}
+    let on=false;const pt=ev=>{const b=c.getBoundingClientRect();return[ev.clientX-b.left,ev.clientY-b.top]};
+    c.onpointerdown=ev=>{on=true;c.setPointerCapture(ev.pointerId);const [a,b]=pt(ev);x.beginPath();x.moveTo(a,b)};
+    c.onpointermove=ev=>{if(!on)return;const [a,b]=pt(ev);x.lineTo(a,b);x.stroke()};
+    c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;F.firmas[k]=c.toDataURL('image/png');snap()};
+  });
+}
+function guardarRev(){
+  F.intento++;const miss=faltantesForm();
+  if(miss.length){render();setTimeout(()=>document.querySelector('.miss')?.scrollIntoView({behavior:'smooth',block:'center'}),30);return}
+  const e=equipo(F.eq),pts=puntosPara(e.cat),t=now();
+  let pres=F.pres?S.prestamos.find(p=>p.id===F.pres):activoDe(F.eq);
+  if(F.tipo==='salida'&&!pres){pres={id:uid(),folio:'PR-'+(++S.cfg.pfolio),prod:F.prod,resp:F.resp,eqs:[F.eq],salida:t,regreso:new Date(F.regreso).getTime()||t+8*H,ret:{},devuelto:null,notas:''};S.prestamos.push(pres)}
+  const r=crearReporte({tipo:F.tipo,fecha:t,eq:F.eq,resp:F.resp,prod:F.tipo==='semanal'?'Almacén':F.prod,pres:F.tipo==='semanal'?null:pres?.id||null,
+    items:pts.map(p=>({p:p.id,n:p.n,ok:F.items[p.id].ok,obs:(F.items[p.id].obs||'').trim(),foto:F.items[p.id].foto||''})),
+    kit:e.kit.map((k,i)=>({n:k.n,c:k.c,est:F.kit[i]})),resultado:F.resultado,notas:F.notas.trim(),firmas:{...F.firmas},capturo:yo()});
+  if(F.tipo==='salida')e.estado='produccion';
+  if(F.tipo==='regreso'){e.estado=F.resultado==='mantenimiento'?'mantenimiento':'disponible';if(pres){pres.ret[F.eq]=t;if(pres.eqs.every(x=>pres.ret[x]))pres.devuelto=t}}
+  if(F.tipo==='semanal'&&F.resultado==='mantenimiento'&&e.estado==='disponible')e.estado='mantenimiento';
+  save();F=null;V={rol:V.rol,tab:'revision',ok:r.id};render();window.scrollTo(0,0);
+}
+
+/* ---------- reportes ---------- */
+function filtrarReportes(){
+  const f=V.f||{};const d=f.desde?new Date(f.desde+'T00:00').getTime():0,h=f.hasta?new Date(f.hasta+'T23:59').getTime():Infinity;
+  let rs=S.reportes.filter(r=>(!f.eq||r.eq===f.eq)&&(!f.est||r.estado===f.est)&&(!f.resp||r.resp===f.resp)&&(!f.tipo||r.tipo===f.tipo)&&r.fecha>=d&&r.fecha<=h&&(V.rol!=='resp'||r.resp===yo()));
+  rs.sort((a,b)=>f.ord==='asc'?a.fecha-b.fecha:b.fecha-a.fecha);return rs;
+}
+VIEWS.reportes=()=>{
+  const f=V.f||(V.f={est:V.estado||''});const rs=filtrarReportes();const vista=V.vista||'lista';
+  const cuenta=k=>rs.filter(r=>r.estado===k).length;
+  return`<div class="head"><div><h1>${V.rol==='resp'?'Mis reportes':'Reportes'}</h1><p>${rs.length} revisiones con estos filtros</p></div><div class="row"><button class="btn" data-act="copiarExcel">${ic('copy')}Copiar para Excel</button></div></div>
+  <div class="filters">${sel('f-eq',[['','Todos los equipos'],...S.equipos.map(e=>[e.id,e.inv+' · '+e.modelo])],f.eq,'data-filt="eq" aria-label="Equipo"')}${sel('f-est',[['','Todos los estados'],...Object.entries(EST).map(([k,v])=>[k,v[0]])],f.est,'data-filt="est" aria-label="Estado"')}${V.rol==='resp'?'':sel('f-resp',[['','Todos los responsables'],...S.personal.map(p=>[p.id,p.nombre])],f.resp,'data-filt="resp" aria-label="Responsable"')}${sel('f-tipo',[['','Todos los tipos'],...Object.entries(TIPOS)],f.tipo,'data-filt="tipo" aria-label="Tipo"')}<label class="f"><span class="sm">Desde</span><input type="date" id="f-desde" data-filt="desde" value="${esc(f.desde||'')}"></label><label class="f"><span class="sm">Hasta</span><input type="date" id="f-hasta" data-filt="hasta" value="${esc(f.hasta||'')}"></label>${sel('f-ord',[['desc','Más recientes'],['asc','Más antiguos']],f.ord||'desc','data-filt="ord" aria-label="Orden"')}</div>
+  <div class="row" style="margin-bottom:14px"><div class="seg">${[['lista','Lista'],['estado','Por estado'],['equipo','Por equipo'],['resp','Por responsable'],['semana','Por semana']].map(([k,l])=>`<button class="${vista===k?'on':''}" data-act="vista" data-v="${k}">${l}</button>`).join('')}</div></div>
+  ${vista==='lista'?`<div class="card"><div class="list">${rs.slice(0,V.mas||40).map(repLine).join('')||empty('Sin reportes','No hay revisiones con estos filtros.')}</div>${rs.length>(V.mas||40)?`<button class="btn" style="width:100%;margin-top:10px" data-act="masRep">Ver más</button>`:''}</div>`:
+  vista==='estado'?`<div class="kpis">${Object.entries(EST).map(([k,[l,c]])=>`<div class="kpi"><strong style="color:var(--${c})">${cuenta(k)}</strong><span>${l}</span></div>`).join('')}</div>`:
+  resumenTabla(rs,vista)}`;
+};
+function resumenTabla(rs,v){
+  const key=v==='equipo'?r=>r.eq:v==='resp'?r=>r.resp:r=>week0(r.fecha);
+  const name=v==='equipo'?k=>{const e=equipo(k);return e?e.inv+' · '+e.modelo:k}:v==='resp'?k=>pn(k):k=>'Semana del '+fD(+k);
+  const g={};for(const r of rs){const k=key(r);(g[k]=g[k]||[]).push(r)}
+  const rows=Object.entries(g).sort((a,b)=>v==='semana'?b[0]-a[0]:b[1].length-a[1].length);
+  return`<div class="card"><table class="plain stack"><thead><tr><th>${v==='equipo'?'Equipo':v==='resp'?'Responsable':'Semana'}</th><th>Revisiones</th><th>Completas</th><th>Con daños</th><th>Faltantes</th></tr></thead><tbody>${rows.map(([k,l])=>`<tr><td><b>${esc(name(k))}</b></td><td>${l.length}</td><td>${l.filter(r=>r.estado==='completa').length}</td><td>${l.filter(r=>r.estado==='danos').length}</td><td>${l.filter(r=>r.estado==='faltante').length}</td></tr>`).join('')||'<tr><td colspan="5">Sin datos</td></tr>'}</tbody></table></div>`;
+}
+function hoja(id,edit=false){
+  const r=S.reportes.find(x=>x.id===id);if(!r)return;const e=equipo(r.eq);
+  const tks=S.tickets.filter(t=>t.rep===r.id);
+  modal(`${esc(r.folio)} · ${esc(TIPOS[r.tipo])}`,`<div class="sheet">
+  <div class="card" style="display:grid;gap:10px"><div class="row"><b>${esc(S.cfg.cliente)} · Control de equipo</b><span class="sp"></span>${estChip(r.estado)}<span class="chip nodot">${esc(RES[r.resultado][0])}</span></div>
+  <dl class="stack3"><div><dt>Equipo</dt><dd>${esc(e?.inv)} · ${esc(e?.marca)} ${esc(e?.modelo)}</dd></div><div><dt>Serie</dt><dd>${esc(e?.serie)}</dd></div><div><dt>Fecha</dt><dd>${fDT(r.fecha)}</dd></div><div><dt>${r.tipo==='semanal'?'Revisó':'Responsable'}</dt><dd>${esc(pn(r.resp))}</dd></div><div><dt>Producción</dt><dd>${esc(r.prod||'—')}</dd></div><div><dt>Capturó</dt><dd>${esc(pn(r.capturo))}</dd></div></dl></div>
+  <div class="card"><table class="stack"><thead><tr><th>Punto</th><th>Cumple</th><th>Observaciones</th><th>Foto</th></tr></thead><tbody>${r.items.map((i,j)=>`<tr><td>${esc(i.n)}</td><td>${edit?`<div class="yn"><button class="si ${i.ok?'on':''}" data-act="hojaYN" data-j="${j}" data-v="1">Sí</button><button class="no ${!i.ok?'on':''}" data-act="hojaYN" data-j="${j}" data-v="0">No</button></div>`:i.ok?'<b style="color:var(--ok)">Sí</b>':'<b style="color:var(--bad)">No</b>'}</td><td>${esc(i.obs||'')}</td><td>${i.foto?`<button data-act="ver" data-src="${esc(i.foto)}" aria-label="Ver foto"><img src="${esc(fsrc(i.foto))}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px"></button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><table class="plain"><thead><tr><th>Accesorio</th><th>Cant.</th><th>Estado</th></tr></thead><tbody>${r.kit.map(k=>`<tr><td>${esc(k.n)}</td><td>${k.c}</td><td>${k.est==='falta'?chip(['Falta','bad']):k.est==='danado'?chip(['Dañado','warn']):chip(['Bien','ok'])}</td></tr>`).join('')}</tbody></table></div>
+  ${r.notas?`<div class="card"><b class="sm">Notas</b><p>${esc(r.notas)}</p></div>`:''}
+  ${tks.length?`<div class="card"><b class="sm">Incidencias abiertas por esta revisión</b><div class="list">${tks.map(t=>`<div class="li"><span class="t"><b>${esc(t.titulo)}</b><small>${esc(t.folio)}</small></span>${chip(TKE[t.estado])}</div>`).join('')}</div></div>`:''}
+  <div class="firmas">${[['r','rn',r.tipo==='semanal'?'Revisó':'Responsable'],['j','jn','Jefe de almacén']].map(([k,kn,l])=>`<div>${r.firmas?.[k]?`<img src="${esc(r.firmas[k])}" alt="Firma">`:''}${esc(r.firmas?.[kn]||(r.firmas?.[k]?'':'Sin firma'))}<br><span class="muted">${l}</span></div>`).join('')}</div>
+  ${edit?`<label class="f req"><span>Motivo del cambio de Sí / No</span><textarea id="h-mot" rows="2" placeholder="Mínimo 5 letras"></textarea></label><div class="row"><button class="btn pri" data-act="hojaGuardar" data-id="${r.id}">Guardar cambios</button><button class="btn" data-act="hoja" data-id="${r.id}">Cancelar</button></div>`:
+  `<div class="row">${V.rol==='admin'?`<button class="btn" data-act="hojaEdit" data-id="${r.id}">Corregir Sí / No</button><button class="btn dan" data-act="hojaBorrar" data-id="${r.id}">Eliminar</button>`:''}<span class="sp"></span><span class="sm muted">En la versión final esta hoja se descarga en PDF con fotos y firmas.</span></div>`}
+  </div>`);
+  if(edit)HE={id,items:r.items.map(i=>({...i}))};
+}
+let HE=null;
+
+/* ---------- incidencias ---------- */
+VIEWS.incidencias=()=>{
+  const est=V.est||'abiertas';
+  let ts=S.tickets.filter(t=>est==='todas'?true:est==='abiertas'?t.estado!=='cerrado':t.estado===est);
+  if(V.rol==='resp')ts=ts.filter(t=>t.resp===yo());
+  ts.sort((a,b)=>(b.estado!=='cerrado')-(a.estado!=='cerrado')||Object.keys(SEV).indexOf(b.sev)-Object.keys(SEV).indexOf(a.sev)||b.abierto-a.abierto);
+  const cer=S.tickets.filter(t=>t.estado==='cerrado'&&t.cerrado);const prom=cer.length?cer.reduce((s,t)=>s+(t.cerrado-t.abierto)/H,0)/cer.length:0;
+  return`<div class="head"><div><h1>Incidencias</h1><p>Fallas, daños y pérdidas. Si no avanzan, se avisa a ${S.cfg.h1} h, ${S.cfg.h2} h y ${S.cfg.h3} h. Tiempo promedio de cierre: <b>${horas(prom)}</b></p></div><button class="btn pri" data-act="nuevoTk">${ic('plus')}Nueva incidencia</button></div>
+  <div class="row" style="margin-bottom:14px"><div class="seg">${[['abiertas','Abiertas'],['en_proceso','En proceso'],['pausado','Pausadas'],['cerrado','Cerradas'],['todas','Todas']].map(([k,l])=>`<button class="${est===k?'on':''}" data-act="go" data-tab="incidencias" data-est="${k}">${l}</button>`).join('')}</div></div>
+  <div class="grid g2">${ts.map(t=>tkCard(t,V.rol==='admin')).join('')||`<div class="card">${empty('Nada en este filtro','Cambia el filtro para ver otras.')}</div>`}</div>`;
+};
+
+/* ---------- alertas ---------- */
+VIEWS.alertas=()=>{
+  const a=alertas();const op=V.open||'';
+  const G=[['venc','Equipo sin devolver a tiempo',a.venc.length,()=>a.venc.map(p=>`<div class="li"><span class="ico cop">${ic('swap')}</span><span class="t"><b>${esc(p.prod)}</b><small>${esc(pn(p.resp))} · debía regresar ${fDT(p.regreso)} · ${p.eqs.filter(e=>!p.ret[e]).join(', ')}</small></span><button class="btn sm2" data-act="go" data-tab="prestamos">Ver</button></div>`)],
+  ['sal','Equipo que salió sin revisión',a.sal.length,()=>a.sal.map(x=>`<button class="li" data-act="rev" data-tipo="salida" data-eq="${esc(x.e.id)}" data-pres="${x.p.id}"><span class="ico">${ic(x.e.cat)}</span><span class="t"><b>${esc(x.e.inv)} · ${esc(x.e.modelo)}</b><small>${esc(x.p.prod)}</small></span><span class="link">Revisar</span></button>`)],
+  ['tk','Incidencias abiertas',a.tk.length,()=>a.tk.map(t=>`<button class="li" data-act="go" data-tab="incidencias"><span class="t"><b>${esc(t.titulo)}</b><small>${esc(t.folio)} · ${horas(hrsSinPausa(t))}${nivel(t)?' · escalada a '+esc(NIVELES[nivel(t)]):''}</small></span>${chip(SEV[t.sev])}</button>`)],
+  ['acc','Accesorios dañados o faltantes',a.acc.length,()=>a.acc.map(x=>`<button class="li" data-act="hoja" data-id="${x.u.id}"><span class="ico">${ic(x.e.cat)}</span><span class="t"><b>${esc(x.k.n)} · ${esc(x.e.inv)}</b><small>${esc(x.u.folio)} · ${fD(x.u.fecha)}</small></span>${x.k.est==='falta'?chip(['Falta','bad']):chip(['Dañado','warn'])}</button>`)],
+  ['sem','Sin revisión semanal esta semana',a.sem.length,()=>a.sem.map(e=>`<button class="li" data-act="rev" data-tipo="semanal" data-eq="${esc(e.id)}"><span class="ico">${ic(e.cat)}</span><span class="t"><b>${esc(e.inv)} · ${esc(e.modelo)}</b><small>${esc(e.ubic)}</small></span><span class="link">Revisar</span></button>`)],
+  ['seg','Seguros vencidos o por vencer',a.seg.length,()=>a.seg.map(e=>eqLine(e,' · vence '+fDY(e.vig)))],
+  ['mant','Mantenimiento en los próximos 7 días',a.mant.length,()=>a.mant.map(m=>{const e=equipo(m.eq);return`<div class="li"><span class="ico">${ic('wrench')}</span><span class="t"><b>${esc(e.inv)} · ${esc(m.tipo)}</b><small>${m.prox<day0()?'<span style="color:var(--bad)">Vencido</span> · ':''}${fD(m.prox)}</small></span></div>`})],
+  ['stock','Consumibles con poco stock',a.stock.length,()=>a.stock.map(s=>`<button class="li" data-act="go" data-tab="consumibles"><span class="ico">${ic('bat')}</span><span class="t"><b>${esc(s)}</b><small>Quedan ${S.stock[s]} · mínimo ${S.minimo[s]}</small></span></button>`)]];
+  return`<div class="head"><div><h1>Alertas</h1><p>Lo que necesita atención hoy. Toca una opción para ver el detalle.</p></div></div>
+  <div class="grid">${G.map(([k,l,n,f])=>`<div class="card"><button class="li" data-act="abrirAl" data-k="${k}" aria-expanded="${op===k}"><span class="t"><b>${l}</b></span><span class="chip ${n?'bad':'ok'}">${n?n:'Todo en orden'}</span></button>${op===k&&n?`<div class="list">${f().join('')}</div>`:''}</div>`).join('')}</div>`;
+};
+
+/* ---------- más ---------- */
+VIEWS.mas=()=>{
+  const T=[['Equipo y revisiones',[['mantenimiento','Mantenimiento','Limpieza, calibración, reparaciones con foto','wrench'],['consumibles','Consumibles','Pilas, cinta, tarjetas: salidas y stock','bat'],['seguros','Seguros','Pólizas vencidas y por vencer','shield'],['checklist','Checklist','Los puntos a revisar por tipo de equipo','check']]],
+  ['Administración',[['personal','Personal','Quién puede entrar y qué puede hacer','users'],['avisos','Avisos y escalamiento','Quién recibe los avisos y cuándo','bell'],['registro','Registro de cambios','Quién editó o eliminó algo','hist'],['informe','Informe mensual','Resumen del mes para dirección','doc']]],
+  ['Demo',[['ajustes','Personalizar demo','Nombre y color del cliente','paint']]]];
+  return`<div class="head"><div><h1>Más</h1><p>Toca lo que necesites.</p></div></div>
+  ${T.map(([g,it])=>`<div class="sec"><h2>${g}</h2></div><div class="grid g4">${it.map(([k,l,s,i])=>`<button class="card eqc" data-act="go" data-tab="${k}"><span class="ico">${ic(i)}</span><span class="t"><b>${l}</b><small class="muted">${s}</small></span></button>`).join('')}</div>`).join('')}
+  <div class="row" style="margin-top:18px"><button class="btn" data-act="guia">${ic('help')}Guía rápida</button><button class="btn dan" data-act="reset">${ic('reset')}Reiniciar datos de ejemplo</button></div>`;
+};
+const back='<button class="link" data-act="go" data-tab="mas">← Más</button>';
+VIEWS.mantenimiento=()=>{
+  const f=V.f||{};const ms=S.mant.filter(m=>!f.eq||m.eq===f.eq).sort((a,b)=>b.fecha-a.fecha);const tot=ms.reduce((s,m)=>s+(m.costo||0),0);
+  return`${back}<div class="head"><div><h1>Mantenimiento</h1><p>${ms.length} trabajos · ${money(tot)} en total</p></div><button class="btn pri" data-act="nuevoMant">${ic('plus')}Registrar</button></div>
+  <div class="filters">${sel('f-eq',[['','Todos los equipos'],...S.equipos.map(e=>[e.id,e.inv+' · '+e.modelo])],f.eq,'data-filt="eq" aria-label="Equipo"')}</div>
+  <div class="grid g2">${ms.map(m=>{const e=equipo(m.eq);return`<div class="card" style="display:flex;gap:12px"><button data-act="ver" data-src="${esc(m.foto)}" aria-label="Ver foto"><img src="${esc(fsrc(m.foto))}" alt="" style="width:96px;height:72px;object-fit:cover;border-radius:10px"></button><div style="display:grid;gap:2px;flex:1"><b>${esc(m.tipo)} · ${esc(e?.inv)}</b><span class="sm">${esc(m.desc)}</span><span class="sm muted">${fD(m.fecha)} · ${esc(tecnico(m.tec)?.nombre||'')} · ${money(m.costo)}</span>${m.prox?`<span class="sm ${m.prox<day0()?'b':''}" style="${m.prox<day0()?'color:var(--bad)':''}">Próximo: ${fD(m.prox)}</span>`:''}</div></div>`}).join('')||empty('Sin mantenimientos registrados')}</div>`;
+};
+VIEWS.consumibles=()=>{
+  const cs=[...S.consumos].sort((a,b)=>b.fecha-a.fecha);
+  return`${back}<div class="head"><div><h1>Consumibles</h1><p>Lo que sale del almacén y no regresa</p></div><button class="btn pri" data-act="nuevoCons">${ic('plus')}Registrar salida</button></div>
+  <div class="grid g3">${Object.keys(S.stock).map(a=>{const lo=S.stock[a]<=(S.minimo[a]||0);return`<div class="card"><div class="row"><b>${esc(a)}</b><span class="sp"></span>${lo?chip(['Poco stock','bad']):chip(['Bien','ok'])}</div><p style="font-size:30px;font-weight:800;margin-top:6px">${S.stock[a]}</p><div class="row"><span class="sm muted">Mínimo ${S.minimo[a]}</span><span class="sp"></span><button class="btn sm2" data-act="surtir" data-a="${esc(a)}">Surtir +10</button></div></div>`}).join('')}</div>
+  <div class="sec"><h2>Salidas registradas</h2></div>
+  <div class="card"><div class="list">${cs.map(c=>`<div class="li"><button data-act="ver" data-src="${esc(c.foto)}" aria-label="Ver foto"><img src="${esc(fsrc(c.foto))}" alt="" style="width:56px;height:42px;object-fit:cover;border-radius:8px"></button><span class="t"><b>${c.cant} × ${esc(c.art)}</b><small>${esc(c.prod)} · ${esc(pn(c.resp))} · ${fD(c.fecha)}</small></span></div>`).join('')||empty('Sin salidas registradas')}</div></div>`;
+};
+VIEWS.seguros=()=>{
+  const g={vencido:[],porvencer:[],ok:[],sin:[]};for(const e of S.equipos)g[vigEstado(e)||'sin'].push(e);
+  const bl=(t,l,c)=>`<div class="sec"><h2>${t}</h2>${chip([String(l.length),c])}</div><div class="card"><div class="list">${l.sort((a,b)=>(a.vig||0)-(b.vig||0)).map(e=>eqLine(e,` · ${esc(e.aseg||'Sin aseguradora')}${e.vig?' · vence '+fDY(e.vig):''}`)).join('')||empty('Nada aquí')}</div></div>`;
+  return`${back}<div class="head"><div><h1>Seguros</h1><p>Pólizas del equipo asegurado</p></div></div>${bl('Vencidos',g.vencido,'bad')}${bl('Por vencer (30 días)',g.porvencer,'warn')}${bl('Al corriente',g.ok,'ok')}${bl('Sin fecha de vencimiento',g.sin,'nodot')}`;
+};
+VIEWS.checklist=()=>`${back}<div class="head"><div><h1>Checklist</h1><p>${S.checklist.filter(p=>p.activo).length} puntos activos. Cada equipo ve solo los que le tocan.</p></div><button class="btn pri" data-act="nuevoPunto">${ic('plus')}Agregar punto</button></div>
+  ${Object.entries(SECS).map(([s,l])=>`<div class="sec"><h2>${l}</h2></div><div class="card"><div class="list">${S.checklist.filter(p=>p.sec===s).map(p=>`<div class="li"><span class="t"><b style="${p.activo?'':'opacity:.5'}">${esc(p.n)}</b><small>${p.cats.includes('*')?'Todos los equipos':p.cats.map(c=>CATS[c]).join(', ')}</small></span><button class="chip ${p.foto?'info':'nodot'}" data-act="ptFoto" data-id="${p.id}">${p.foto?'Foto obligatoria':'Foto opcional'}</button><button class="btn sm2" data-act="ptAct" data-id="${p.id}">${p.activo?'Desactivar':'Activar'}</button></div>`).join('')}</div></div>`).join('')}`;
+VIEWS.personal=()=>`${back}<div class="head"><div><h1>Personal</h1><p>Quién puede entrar al sistema y qué puede hacer</p></div><button class="btn pri" data-act="nuevoPers">${ic('plus')}Agregar persona</button></div>
+  <div class="grid g4" style="margin-bottom:14px">${Object.entries(ROLES).map(([k,[l,s]])=>`<div class="card"><b>${l}</b><p class="sm muted">${s}</p></div>`).join('')}</div>
+  <div class="card"><table class="plain stack"><thead><tr><th>Nombre</th><th>Puesto</th><th>Rol</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead><tbody>${S.personal.map(p=>`<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(p.puesto)}</td><td>${esc(ROLES[p.rol][0])}</td><td>${esc(p.tel||'')}</td><td>${p.activo?chip(['Activo','ok']):chip(['Inactivo','nodot'])}</td><td><button class="btn sm2" data-act="nuevoPers" data-id="${p.id}">Editar</button></td></tr>`).join('')}</tbody></table></div>`;
+VIEWS.avisos=()=>`${back}<div class="head"><div><h1>Avisos y escalamiento</h1><p>Quién recibe los avisos y cuándo sube una incidencia que no avanza</p></div></div>
+  <div class="grid g2"><div class="card" style="display:grid;gap:12px"><h2 style="font-size:17px">Escalamiento de incidencias</h2>
+  ${[1,2,3].map(n=>`<label class="f"><span>Avisar a ${esc(NIVELES[n])} después de (horas)</span><input type="number" min="1" id="h${n}" value="${S.cfg['h'+n]}"></label>`).join('')}
+  <label class="f"><span>Hora del resumen diario</span><input type="time" id="hres" value="${esc(S.cfg.resumen)}"></label>
+  <label class="row b sm"><input type="checkbox" id="avact" ${S.cfg.avisos?'checked':''} style="width:22px;min-height:22px"> Avisos activos</label>
+  <label class="row b sm"><input type="checkbox" id="avwa" ${S.cfg.whatsapp?'checked':''} style="width:22px;min-height:22px"> También por WhatsApp</label>
+  <button class="btn pri" data-act="guardarAvisos">Guardar</button></div>
+  <div class="card"><h2 style="font-size:17px;margin-bottom:8px">Quién recibe los avisos</h2><div class="list">${S.destinatarios.map(d=>`<div class="li"><span class="ico">${ic('bell')}</span><span class="t"><b>${esc(d.nombre)}</b><small>Nivel ${d.nivel} · ${esc(NIVELES[d.nivel])} · ${esc(d.email)}${d.whatsapp?' · WhatsApp':''}</small></span></div>`).join('')}</div>
+  <h2 style="font-size:17px;margin:16px 0 8px">Vista previa del resumen diario</h2><pre class="card" style="white-space:pre-wrap;font:14px/1.5 inherit;background:var(--soft);box-shadow:none;margin:0">${esc(resumenDiario())}</pre><button class="btn" style="margin-top:10px" data-act="copiarTxt" data-k="resumen">${ic('copy')}Copiar resumen</button></div></div>`;
+function resumenDiario(){const h=day0(),rs=S.reportes.filter(r=>r.fecha>=h),a=alertas();
+  return`Resumen del ${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})} · ${S.cfg.cliente}
+• Revisiones de hoy: ${rs.length} (${rs.filter(r=>r.estado==='completa').length} completas, ${rs.filter(r=>r.estado==='danos').length} con daños, ${rs.filter(r=>r.estado==='faltante').length} con faltantes)
+• Equipos en producción: ${S.equipos.filter(e=>e.estado==='produccion').length}
+• Sin devolver a tiempo: ${a.venc.length?a.venc.map(p=>p.prod+' ('+pn(p.resp)+')').join('; '):'ninguno'}
+• Salieron sin revisión: ${a.sal.length}
+• Incidencias abiertas: ${a.tk.length} (${a.tk.filter(t=>t.sev==='critica').length} críticas, ${a.tk.filter(t=>nivel(t)).length} escaladas)
+• Seguros vencidos o por vencer: ${a.seg.length}
+• Consumibles con poco stock: ${a.stock.join(', ')||'ninguno'}`}
+VIEWS.registro=()=>{const f=V.lf||'todo';const l=S.log.filter(x=>f==='todo'||(f==='ed'?x.acc==='Edición':x.acc==='Eliminado')).sort((a,b)=>b.fecha-a.fecha);
+  return`${back}<div class="head"><div><h1>Registro de cambios</h1><p>Cada edición o eliminación queda guardada con quién y cuándo</p></div></div>
+  <div class="seg" style="margin-bottom:14px">${[['todo','Todo'],['ed','Ediciones'],['el','Eliminados']].map(([k,t])=>`<button class="${f===k?'on':''}" data-act="go" data-tab="registro" data-lf="${k}">${t}</button>`).join('')}</div>
+  <div class="card"><div class="list">${l.map(x=>`<div class="li"><span class="ico">${ic('hist')}</span><span class="t"><b>${esc(x.acc)} · ${esc(x.quien)}</b><small>${esc(x.det)} · ${fDT(x.fecha)}</small></span></div>`).join('')||empty('Sin cambios registrados')}</div></div>`};
+function informeData(off){const d=new Date();d.setDate(1);d.setHours(0,0,0,0);d.setMonth(d.getMonth()-off);const a=d.getTime(),b=new Date(d.getFullYear(),d.getMonth()+1,1).getTime();
+  const rs=S.reportes.filter(r=>r.fecha>=a&&r.fecha<b),tk=S.tickets.filter(t=>t.abierto>=a&&t.abierto<b),tc=S.tickets.filter(t=>t.cerrado&&t.cerrado>=a&&t.cerrado<b),ps=S.prestamos.filter(p=>p.salida>=a&&p.salida<b),ms=S.mant.filter(m=>m.fecha>=a&&m.fecha<b),cs=S.consumos.filter(c=>c.fecha>=a&&c.fecha<b);
+  const uso={};for(const p of ps)for(const e of p.eqs)uso[e]=(uso[e]||0)+1;const top=Object.entries(uso).sort((x,y)=>y[1]-x[1]).slice(0,5);
+  const prom=tc.length?tc.reduce((s,t)=>s+(t.cerrado-t.abierto)/H,0)/tc.length:0;
+  return{mes:d.toLocaleDateString('es-MX',{month:'long',year:'numeric'}),rs,tk,tc,ps,ms,cs,top,prom,costo:ms.reduce((s,m)=>s+(m.costo||0),0)}}
+function informeTxt(I){return`Informe mensual de equipo · ${S.cfg.cliente} · ${I.mes}
+Revisiones: ${I.rs.length} (${I.rs.filter(r=>r.estado==='completa').length} completas, ${I.rs.filter(r=>r.estado==='danos').length} con daños, ${I.rs.filter(r=>r.estado==='faltante').length} con faltantes)
+Préstamos a producción: ${I.ps.length}
+Incidencias abiertas en el mes: ${I.tk.length} · cerradas: ${I.tc.length} · tiempo promedio de cierre: ${horas(I.prom)}
+Mantenimientos: ${I.ms.length} · costo: ${money(I.costo)}
+Consumibles entregados: ${I.cs.reduce((s,c)=>s+c.cant,0)} piezas
+Equipos más usados: ${I.top.map(([e,n])=>e+' ('+n+')').join(', ')||'—'}`}
+VIEWS.informe=()=>{const off=V.off||0,I=informeData(off);
+  return`${back}<div class="head"><div><h1>Informe mensual</h1><p style="text-transform:capitalize">${esc(I.mes)}</p></div><div class="row"><div class="seg"><button class="${off===0?'on':''}" data-act="go" data-tab="informe" data-off="0">Este mes</button><button class="${off===1?'on':''}" data-act="go" data-tab="informe" data-off="1">Mes pasado</button></div><button class="btn" data-act="copiarTxt" data-k="informe">${ic('copy')}Copiar informe</button></div></div>
+  <div class="kpis"><div class="kpi hero"><strong>${I.rs.length}</strong><span>revisiones</span></div><div class="kpi"><strong>${I.ps.length}</strong><span>préstamos a producción</span></div><div class="kpi"><strong>${I.tc.length}/${I.tk.length}</strong><span>incidencias cerradas / abiertas</span></div><div class="kpi"><strong>${money(I.costo)}</strong><span>en mantenimiento</span></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h2 style="font-size:17px;margin-bottom:10px">Equipos más usados</h2><div class="wk">${I.top.map(([e,n])=>`<div class="r"><span>${esc(e)}</span><div class="bar" style="height:14px"><i style="width:${n/(I.top[0]?.[1]||1)*100}%;background:var(--brand)"></i></div><b>${n}</b></div>`).join('')||empty('Sin préstamos este mes')}</div></div>
+  <div class="card"><h2 style="font-size:17px;margin-bottom:10px">Resultado de revisiones</h2>${Object.entries(EST).map(([k,[l,c]])=>{const n=I.rs.filter(r=>r.estado===k).length;return`<div class="wk"><div class="r"><span>${l}</span><div class="bar" style="height:14px"><i style="width:${I.rs.length?n/I.rs.length*100:0}%;background:var(--${c})"></i></div><b>${n}</b></div></div>`}).join('')}<p class="sm muted" style="margin-top:10px">Tiempo promedio de cierre de incidencias: <b>${horas(I.prom)}</b></p></div></div>
+  <p class="sm muted" style="margin-top:12px">En la versión final el informe se descarga en PDF con el logo del cliente.</p>`};
+VIEWS.ajustes=()=>`${back}<div class="head"><div><h1>Personalizar demo</h1><p>Pon el nombre y el color del cliente para la presentación</p></div></div>
+  <div class="card" style="display:grid;gap:12px;max-width:520px"><label class="f"><span>Nombre del cliente</span><input id="aj-cli" value="${esc(S.cfg.cliente)}" maxlength="40"></label><label class="f"><span>Color principal</span><input id="aj-col" type="color" value="${esc(S.cfg.color)}" style="height:52px;padding:4px"></label><button class="btn pri" data-act="guardarAjustes">Guardar</button></div>`;
+
+/* ---------- modales y formularios ---------- */
+function modal(t,html){$('#mbox').innerHTML=`<div class="mhead"><h2>${t}</h2><button class="x" data-act="cerrar" aria-label="Cerrar">${ic('x')}</button></div>${html}`;$('#modal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#mbox [autofocus]')?.focus(),30)}
+function cerrar(){$('#modal').hidden=true;$('#mbox').innerHTML='';document.body.style.overflow='';HE=null;MF={}}
+let MF={};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2800)}
+const val=id=>(document.getElementById(id)?.value||'').trim();
+function logAdd(acc,det){S.log.push({fecha:now(),quien:pn(yo()),acc,det})}
+function fotoCampo(k){return`<div class="foto" id="mf-${k}">${MF[k]?`<img src="${esc(fsrc(MF[k]))}" alt="">`:''}<label class="fbtn">${ic('photo')}${MF[k]?'Otra foto':'Agregar foto'}<input type="file" accept="image/*" capture="environment" data-foto="mf:${k}"></label>${MF[k]?'':`<button class="link" data-act="mfDemo" data-k="${k}">Usar foto de ejemplo</button>`}</div>`}
+function copiar(txt){const done=()=>toast('Copiado. Pégalo donde lo necesites.');try{navigator.clipboard.writeText(txt).then(done,()=>manual(txt))}catch(e){manual(txt)}}
+function manual(txt){modal('Copia el texto',`<p class="sm muted" style="margin-bottom:8px">Selecciona todo y cópialo.</p><textarea rows="12" style="font-size:13px" readonly>${esc(txt)}</textarea>`)}
+
+const ACT={
+  go:d=>{const p={};if(d.id)p.id=d.id;if(d.est)p.est=d.est;if(d.estado)p.estado=d.estado;if(d.lf)p.lf=d.lf;if(d.off)p.off=+d.off;cerrar();go(d.tab,p)},
+  rev:d=>{cerrar();nuevoForm({tipo:d.tipo,eq:d.eq,pres:d.pres});V={rol:V.rol,tab:'revision'};render();window.scrollTo(0,0)},
+  ftipo:d=>{F.tipo=d.v;if(d.v==='semanal'){F.pres='';F.prod=''}render()},
+  yn:d=>{const it=F.items[d.p]=F.items[d.p]||{};it.ok=d.v==='1';const box=$('#it-'+d.p);box.querySelector('.si').classList.toggle('on',it.ok);box.querySelector('.no').classList.toggle('on',!it.ok);box.querySelector('textarea').placeholder=it.ok?'Observaciones (opcional)':'¿Qué pasó? (obligatorio)';if(F.intento)render();else progreso();snap()},
+  kit:d=>{F.kit[d.i]=d.v;$('#kit-'+d.i).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));if(F.intento)render();else progreso();snap()},
+  kitbien:()=>{equipo(F.eq).kit.forEach((k,i)=>F.kit[i]=F.kit[i]||'bien');render()},
+  fres:d=>{F.resultado=d.v;document.querySelectorAll('[data-act="fres"]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));if(F.intento)render();snap()},
+  fotoDemo:d=>{const it=F.items[d.p]=F.items[d.p]||{};it.foto='demo:'+F.eq+':'+d.p+':'+uid();render()},
+  borrarFirma:d=>{F.firmas[d.k]='';F.firmas[d.k+'n']='';render()},
+  llenar:()=>{if(!F.eq){const e=S.equipos.find(x=>x.estado==='disponible');F.eq=e.id}if(!F.resp)F.resp=V.rol==='resp'?yo():'p3';if(!F.prod&&F.tipo!=='semanal')F.prod=PRODS[0];const e=equipo(F.eq);puntosPara(e.cat).forEach(p=>{F.items[p.id]={ok:true,obs:'',foto:'demo:'+F.eq+':'+p.id+':'+uid()}});e.kit.forEach((k,i)=>F.kit[i]='bien');F.resultado='operativo';F.firmas.rn=pn(F.resp);F.firmas.jn='Jorge Salinas';render();toast('Listo. Cambia algún punto a «No» para ver cómo se abre una incidencia.')},
+  guardarRev:()=>guardarRev(),
+  hoja:d=>hoja(d.id),
+  hojaEdit:d=>hoja(d.id,true),
+  hojaYN:d=>{if(!HE)return;HE.items[+d.j].ok=d.v==='1';const tr=document.querySelectorAll('.sheet tbody')[0].rows[+d.j];tr.querySelector('.si').classList.toggle('on',d.v==='1');tr.querySelector('.no').classList.toggle('on',d.v!=='1')},
+  hojaGuardar:d=>{const r=S.reportes.find(x=>x.id===d.id);const mot=val('h-mot');const cambios=HE.items.filter((it,j)=>it.ok!==r.items[j].ok);if(!cambios.length){toast('No había cambios.');hoja(r.id);return}if(mot.length<5){$('#h-mot').classList.add('miss');toast('Escribe el motivo del cambio (mínimo 5 letras).');return}
+    for(const it of cambios)logAdd('Edición',`${r.folio}: cambió «${it.n}» de ${it.ok?'No a Sí':'Sí a No'}. Motivo: ${mot}`);
+    r.items=HE.items;r.estado=r.kit.some(k=>k.est==='falta')?'faltante':(r.items.some(i=>!i.ok)||r.kit.some(k=>k.est==='danado'))?'danos':'completa';save();toast('Reporte actualizado.');hoja(r.id);render()},
+  hojaBorrar:d=>{const r=S.reportes.find(x=>x.id===d.id);modal('¿Eliminar este reporte?',`<p>${esc(r.folio)} se quitará de los reportes. Quedará en el registro de cambios.</p><div class="row" style="margin-top:14px"><button class="btn dan" data-act="hojaBorrarSi" data-id="${r.id}">Eliminar</button><button class="btn" data-act="hoja" data-id="${r.id}">Cancelar</button></div>`)},
+  hojaBorrarSi:d=>{const r=S.reportes.find(x=>x.id===d.id);S.reportes=S.reportes.filter(x=>x.id!==d.id);logAdd('Eliminado',`Reporte ${r.folio} (${r.eq})`);save();cerrar();toast('Reporte eliminado.');render()},
+  ver:d=>modal('Foto',`<div class="viewer"><img src="${esc(fsrc(d.src))}" alt="Foto"></div>`),
+  cerrar:()=>cerrar(),
+  vista:d=>{V.vista=d.v;render()},
+  masRep:()=>{V.mas=(V.mas||40)+40;render()},
+  abrirAl:d=>{V.open=V.open===d.k?'':d.k;render()},
+  copiarExcel:()=>{const rs=filtrarReportes();const rows=[['Folio','Fecha','Tipo','Equipo','Modelo','Responsable','Producción','Estado','Resultado','Puntos que no cumplen','Accesorios con problema','Notas'],...rs.map(r=>{const e=equipo(r.eq);return[r.folio,new Date(r.fecha).toLocaleString('es-MX'),TIPOS[r.tipo],e?.inv,e?.modelo,pn(r.resp),r.prod,EST[r.estado][0],RES[r.resultado][0],r.items.filter(i=>!i.ok).map(i=>i.n).join('; '),r.kit.filter(k=>k.est!=='bien').map(k=>k.n+' ('+(k.est==='falta'?'falta':'dañado')+')').join('; '),r.notas]})];
+    if(rs.length<1){toast('No hay reportes con estos filtros.');return}copiar(rows.map(x=>x.map(c=>String(c??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n'))},
+  copiarTxt:d=>copiar(d.k==='informe'?informeTxt(informeData(V.off||0)):resumenDiario()),
+  tk:d=>{const t=S.tickets.find(x=>x.id===d.id);if(!t)return;
+    if(d.op==='proceso'){t.estado='en_proceso';t.desde=now();logAdd('Edición',t.folio+': pasó a En proceso');save();toast('Incidencia en proceso.');render()}
+    if(d.op==='reanudar'){const p=t.pausas[t.pausas.length-1];if(p&&!p.fin)p.fin=now();t.estado='en_proceso';t.desde=now();save();toast('Incidencia reanudada.');render()}
+    if(d.op==='pausar')modal('Pausar incidencia',`<p class="sm muted" style="margin-bottom:10px">Mientras esté en pausa no se escala. Di por qué no avanza.</p><label class="f req"><span>Motivo</span><textarea id="tk-mot" rows="2" autofocus placeholder="Ej. esperando refacción del proveedor"></textarea></label><button class="btn pri" style="margin-top:12px" data-act="tkPausa" data-id="${t.id}">Pausar</button>`);
+    if(d.op==='cerrar'){MF={};modal('Cerrar incidencia',`<p class="b" style="margin-bottom:10px">${esc(t.titulo)}</p><label class="f req"><span>¿Cómo se resolvió?</span><textarea id="tk-cie" rows="3" autofocus></textarea></label><div style="margin-top:10px">${fotoCampo('cierre')}</div><button class="btn pri" style="margin-top:12px" data-act="tkCierre" data-id="${t.id}">Cerrar incidencia</button>`)}},
+  tkPausa:d=>{const t=S.tickets.find(x=>x.id===d.id);const m=val('tk-mot');if(m.length<3){$('#tk-mot').classList.add('miss');return}t.pausas.push({motivo:m,ini:now(),fin:null});t.estado='pausado';logAdd('Edición',t.folio+': pausada ('+m+')');save();cerrar();toast('Incidencia pausada.');render()},
+  tkCierre:d=>{const t=S.tickets.find(x=>x.id===d.id);const m=val('tk-cie');if(m.length<3){$('#tk-cie').classList.add('miss');return}const p=t.pausas[t.pausas.length-1];if(p&&!p.fin)p.fin=now();t.estado='cerrado';t.cerrado=now();t.notas=m;t.cerradoPor=pn(yo());if(MF.cierre)t.fotos=[...(t.fotos||[]),MF.cierre];logAdd('Edición',t.folio+': cerrada');save();cerrar();toast('Incidencia cerrada.');render()},
+  nuevoTk:d=>{MF={};modal('Nueva incidencia',`<div class="grid" style="gap:12px"><label class="f req"><span>Equipo</span>${sel('tk-eq',eqOpts(),d.eq||'')}</label><div class="grid g3"><label class="f"><span>Tipo</span>${sel('tk-tipo',Object.entries(TKT),'falla')}</label><label class="f"><span>Severidad</span>${sel('tk-sev',Object.entries(SEV).map(([k,v])=>[k,v[0]]),'media')}</label></div><label class="f req"><span>¿Qué pasó?</span><input id="tk-tit" placeholder="Ej. el receptor no enlaza" autofocus></label><label class="f"><span>Detalle</span><textarea id="tk-desc" rows="2"></textarea></label>${fotoCampo('tk')}<button class="btn pri" data-act="tkGuardar">Abrir incidencia</button></div>`)},
+  tkGuardar:()=>{const eq=val('tk-eq'),tit=val('tk-tit');if(!eq||!tit){if(!eq)$('#tk-eq').classList.add('miss');if(!tit)$('#tk-tit').classList.add('miss');return}const t=now();S.tickets.push({id:uid(),folio:'INC-'+(++S.cfg.tfolio),tipo:val('tk-tipo'),sev:val('tk-sev'),titulo:tit+' · '+eq,desc:val('tk-desc'),eq,resp:activoDe(eq)?.resp||yo(),rep:null,estado:'abierto',abierto:t,desde:t,cerrado:null,pausas:[],fotos:MF.tk?[MF.tk]:[],notas:''});save();cerrar();toast('Incidencia abierta. Se avisó a '+NIVELES[1]+'.');go('incidencias')},
+  nuevoMant:d=>{MF={};modal('Registrar mantenimiento',`<div class="grid" style="gap:12px"><label class="f req"><span>Equipo</span>${sel('m-eq',eqOpts(),d.eq||'')}</label><div class="grid g3"><label class="f"><span>Trabajo</span>${sel('m-tipo',MTIPOS.map(x=>[x,x]),MTIPOS[0])}</label><label class="f"><span>Técnico</span>${sel('m-tec',S.tecnicos.map(x=>[x.id,x.nombre]),'t1')}</label><label class="f"><span>Costo (MXN)</span><input id="m-cos" type="number" min="0" value="0"></label><label class="f"><span>Próximo mantenimiento</span><input id="m-prox" type="date"></label></div><label class="f req"><span>Qué se hizo</span><textarea id="m-desc" rows="2" autofocus></textarea></label><label class="row b sm"><input type="checkbox" id="m-taller" style="width:22px;min-height:22px"> El equipo se queda en mantenimiento</label>${fotoCampo('mant')}<button class="btn pri" data-act="mantGuardar">Guardar</button></div>`)},
+  mantGuardar:()=>{const eq=val('m-eq'),desc=val('m-desc');if(!eq||!desc){if(!eq)$('#m-eq').classList.add('miss');if(!desc)$('#m-desc').classList.add('miss');return}const px=val('m-prox');S.mant.push({id:uid(),eq,tipo:val('m-tipo'),tec:val('m-tec'),fecha:now(),costo:+val('m-cos')||0,desc,prox:px?new Date(px+'T00:00').getTime():null,foto:MF.mant||'demo:mant:'+uid(),por:pn(yo())});const e=equipo(eq);if($('#m-taller').checked&&e.estado!=='produccion')e.estado='mantenimiento';else if(e.estado==='mantenimiento')e.estado='disponible';save();cerrar();toast('Mantenimiento registrado.');render()},
+  nuevoCons:()=>{MF={};modal('Registrar salida de consumibles',`<div class="grid" style="gap:12px"><div class="grid g3"><label class="f"><span>Artículo</span>${sel('c-art',Object.keys(S.stock).map(a=>[a,a+' (quedan '+S.stock[a]+')']),'Pilas AA')}</label><label class="f req"><span>Cantidad</span><input id="c-cant" type="number" min="1" value="1"></label></div><label class="f req"><span>Producción</span><input id="c-prod" list="prods2" autofocus><datalist id="prods2">${PRODS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label><label class="f req"><span>Quién se lo lleva</span>${sel('c-resp',persOpts(),'')}</label>${fotoCampo('cons')}<button class="btn pri" data-act="consGuardar">Guardar</button></div>`)},
+  consGuardar:()=>{const a=val('c-art'),n=+val('c-cant'),p=val('c-prod'),r=val('c-resp');if(!(n>0)||!p||!r){['c-cant','c-prod','c-resp'].forEach(i=>{if(!val(i))$('#'+i).classList.add('miss')});return}if(n>S.stock[a]){toast('Solo quedan '+S.stock[a]+'.');return}S.stock[a]-=n;S.consumos.push({id:uid(),art:a,cant:n,prod:p,resp:r,fecha:now(),foto:MF.cons||'demo:cons:'+uid(),por:pn(yo())});save();cerrar();toast('Salida registrada.');render()},
+  surtir:d=>{S.stock[d.a]+=10;save();render()},
+  nuevoPres:()=>{const disp=S.equipos.filter(e=>e.estado==='disponible');modal('Nuevo préstamo',`<div class="grid" style="gap:12px"><label class="f req"><span>Producción</span><input id="p-prod" list="prods3" autofocus placeholder="Programa o evento"><datalist id="prods3">${PRODS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label><div class="grid g3"><label class="f req"><span>Responsable</span>${sel('p-resp',persOpts(p=>p.rol==='responsable'),'')}</label><label class="f req"><span>Regreso esperado</span><input id="p-reg" type="datetime-local" value="${localInput(now()+8*H)}"></label></div><fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px"><legend class="b sm">Equipos disponibles (${disp.length})</legend><div class="grid g3" style="gap:6px">${disp.map(e=>`<label class="row sm" style="gap:8px;min-height:40px"><input type="checkbox" value="${esc(e.id)}" class="p-eq" style="width:20px;min-height:20px"> ${esc(e.inv)} · ${esc(e.modelo)}</label>`).join('')}</div></fieldset><button class="btn pri" data-act="presGuardar">Crear préstamo</button><p class="sm muted">Después cada equipo pasa por su revisión de salida con fotos.</p></div>`)},
+  presGuardar:()=>{const prod=val('p-prod'),resp=val('p-resp'),reg=new Date(val('p-reg')).getTime(),eqs=[...document.querySelectorAll('.p-eq:checked')].map(x=>x.value);if(!prod||!resp||!eqs.length||!reg){if(!prod)$('#p-prod').classList.add('miss');if(!resp)$('#p-resp').classList.add('miss');if(!eqs.length)toast('Elige al menos un equipo.');return}
+    const p={id:uid(),folio:'PR-'+(++S.cfg.pfolio),prod,resp,eqs,salida:now(),regreso:reg,ret:{},devuelto:null,notas:''};S.prestamos.push(p);eqs.forEach(e=>equipo(e).estado='produccion');save();cerrar();toast(p.folio+' creado. Falta la revisión de salida de cada equipo.');go('prestamos')},
+  nuevoEq:d=>{const e=d.id?equipo(d.id):{};modal(d.id?'Editar ficha':'Registrar equipo',`<div class="grid" style="gap:12px"><div class="grid g3"><label class="f req"><span>No. de inventario</span><input id="e-inv" value="${esc(e.inv||'')}" ${d.id?'readonly':''} autofocus></label><label class="f"><span>Categoría</span>${sel('e-cat',Object.entries(CATS),e.cat||'cam',d.id?'disabled':'')}</label><label class="f req"><span>Marca</span><input id="e-mar" value="${esc(e.marca||'')}"></label><label class="f req"><span>Modelo</span><input id="e-mod" value="${esc(e.modelo||'')}"></label><label class="f"><span>No. de serie</span><input id="e-ser" value="${esc(e.serie||'')}"></label><label class="f"><span>Ubicación</span><input id="e-ubi" value="${esc(e.ubic||'Almacén A')}"></label><label class="f"><span>Valor (MXN)</span><input id="e-val" type="number" min="0" value="${e.valor||0}"></label><label class="f"><span>Aseguradora</span><input id="e-ase" value="${esc(e.aseg||'')}"></label><label class="f"><span>Póliza</span><input id="e-pol" value="${esc(e.poliza||'')}"></label><label class="f"><span>Vigencia</span><input id="e-vig" type="date" value="${e.vig?localInput(e.vig).slice(0,10):''}"></label>${d.id?`<label class="f"><span>Estado</span>${sel('e-est',Object.entries(EQEST).map(([k,v])=>[k,v[0]]),e.estado)}</label>`:''}</div><p class="sm muted">${d.id?'':'El kit de accesorios se arma solo según la categoría.'}</p><button class="btn pri" data-act="eqGuardar" data-id="${esc(d.id||'')}">Guardar</button></div>`)},
+  eqGuardar:d=>{const inv=val('e-inv').toUpperCase(),mar=val('e-mar'),mod=val('e-mod');if(!inv||!mar||!mod){['e-inv','e-mar','e-mod'].forEach(i=>{if(!val(i))$('#'+i).classList.add('miss')});return}
+    if(!d.id&&equipo(inv)){$('#e-inv').classList.add('miss');toast('Ese número de inventario ya existe.');return}
+    const vg=val('e-vig');const o={marca:mar,modelo:mod,serie:val('e-ser'),ubic:val('e-ubi'),valor:+val('e-val')||0,aseg:val('e-ase'),poliza:val('e-pol'),vig:vg?new Date(vg+'T00:00').getTime():null};
+    if(d.id){const e=equipo(d.id);Object.assign(e,o,{estado:val('e-est')||e.estado});logAdd('Edición','Ficha de '+e.inv)}else{const cat=val('e-cat');S.equipos.push({id:inv,inv,cat,...o,estado:'disponible',kit:KITS[cat].map(([n,c])=>({n,c})),notas:''})}
+    save();cerrar();toast('Equipo guardado.');go('equipo',{id:d.id||inv})},
+  nuevoPunto:()=>modal('Agregar punto al checklist',`<div class="grid" style="gap:12px"><label class="f req"><span>Qué se revisa</span><input id="pt-n" autofocus placeholder="Ej. Filtro ND limpio"></label><label class="f"><span>Sección</span>${sel('pt-sec',Object.entries(SECS),'fun')}</label><fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px"><legend class="b sm">Para qué equipos</legend><div class="row">${Object.entries(CATS).map(([k,l])=>`<label class="row sm" style="gap:6px;min-height:40px"><input type="checkbox" class="pt-c" value="${k}" style="width:20px;min-height:20px">${l}</label>`).join('')}</div></fieldset><button class="btn pri" data-act="ptGuardar">Agregar</button></div>`),
+  ptGuardar:()=>{const n=val('pt-n');const cs=[...document.querySelectorAll('.pt-c:checked')].map(x=>x.value);if(!n){$('#pt-n').classList.add('miss');return}S.checklist.push({id:'c'+uid(),n,sec:val('pt-sec'),cats:cs.length?cs:['*'],foto:true,activo:true});save();cerrar();toast('Punto agregado.');render()},
+  ptFoto:d=>{const p=S.checklist.find(x=>x.id===d.id);p.foto=!p.foto;save();render()},
+  ptAct:d=>{const p=S.checklist.find(x=>x.id===d.id);p.activo=!p.activo;save();toast(p.activo?'Punto activado.':'Punto desactivado.');render()},
+  nuevoPers:d=>{const p=d.id?persona(d.id):{activo:true,rol:'responsable'};modal(d.id?'Editar persona':'Agregar persona',`<div class="grid" style="gap:12px"><div class="grid g3"><label class="f req"><span>Nombre</span><input id="pe-n" value="${esc(p.nombre||'')}" autofocus></label><label class="f"><span>Puesto</span><input id="pe-p" value="${esc(p.puesto||'')}"></label><label class="f"><span>Rol</span>${sel('pe-r',Object.entries(ROLES).map(([k,v])=>[k,v[0]]),p.rol)}</label><label class="f"><span>Teléfono</span><input id="pe-t" value="${esc(p.tel||'')}" inputmode="tel"></label></div><label class="row b sm"><input type="checkbox" id="pe-a" ${p.activo?'checked':''} style="width:22px;min-height:22px"> Puede entrar al sistema</label><button class="btn pri" data-act="persGuardar" data-id="${esc(d.id||'')}">Guardar</button></div>`)},
+  persGuardar:d=>{const n=val('pe-n');if(!n){$('#pe-n').classList.add('miss');return}const o={nombre:n,puesto:val('pe-p'),rol:val('pe-r'),tel:val('pe-t'),activo:$('#pe-a').checked};if(d.id)Object.assign(persona(d.id),o);else S.personal.push({id:'p'+uid(),...o});save();cerrar();toast('Guardado.');render()},
+  guardarAvisos:()=>{const h=[1,2,3].map(n=>+val('h'+n));if(h.some(x=>!(x>0))||!(h[0]<h[1]&&h[1]<h[2])){toast('Las horas deben ir de menor a mayor.');return}[S.cfg.h1,S.cfg.h2,S.cfg.h3]=h;S.cfg.resumen=val('hres')||S.cfg.resumen;S.cfg.avisos=$('#avact').checked;S.cfg.whatsapp=$('#avwa').checked;save();toast('Ajustes de avisos guardados.');render()},
+  guardarAjustes:()=>{S.cfg.cliente=val('aj-cli')||'Televisora Demo';S.cfg.color=val('aj-col')||'#1E4D3B';save();toast('Listo.');render()},
+  mfDemo:d=>{MF[d.k]='demo:'+d.k+':'+uid();const box=$('#mf-'+d.k);if(box)box.outerHTML=fotoCampo(d.k)},
+  guia:()=>modal('Guía rápida',`<div class="tut"><p>Así se usa en el día a día:</p><ol><li><b>Préstamo.</b> Almacén registra qué equipo sale, a qué producción, con quién y cuándo regresa.</li><li><b>Revisión de salida.</b> Antes de salir, cada equipo pasa su checklist: Sí o No, foto de cada punto, kit de accesorios y firma.</li><li><b>Regreso.</b> Al volver se repite la revisión. Si algo no cumple o falta un accesorio, se abre una incidencia sola.</li><li><b>Incidencias.</b> Si nadie las atiende, se avisa a ${S.cfg.h1} h al jefe de almacén, a ${S.cfg.h2} h a la gerencia técnica y a ${S.cfg.h3} h a dirección.</li><li><b>Alertas y reportes.</b> Equipo sin devolver, seguros por vencer, poco stock, historial por equipo, por responsable y por semana, e informe del mes.</li></ol><p class="sm muted">Prueba: entra a Revisión, toca «Llenar con ejemplo», cambia un punto a «No» y guarda. Arriba puedes ver la app como camarógrafo.</p><button class="btn pri" data-act="cerrar">Empezar</button></div>`),
+  reset:()=>modal('¿Reiniciar los datos de ejemplo?',`<p>Se borra lo que hayas capturado en este navegador y vuelven los datos de ejemplo.</p><div class="row" style="margin-top:14px"><button class="btn dan" data-act="resetSi">Reiniciar</button><button class="btn" data-act="cerrar">Cancelar</button></div>`),
+  resetSi:()=>{seed();save();cerrar();F=null;go('inicio');toast('Datos de ejemplo restaurados.')}
+};
+function progreso(){const sb=document.querySelector('.savebar');if(!sb||!F)return;const e=equipo(F.eq);if(!e)return;const pts=puntosPara(e.cat);const done=pts.filter(p=>F.items[p.id]?.ok!=null&&(!p.foto||F.items[p.id]?.foto)).length+Object.keys(F.kit).length,tot=pts.length+e.kit.length;sb.querySelector('.sm').textContent=done+' de '+tot;sb.querySelector('.bar i').style.width=Math.round(done/tot*100)+'%'}
+function snap(){try{window.claude?.hot?.snapshot?.(()=>({V,F}))}catch(e){}}
+
+document.addEventListener('click',ev=>{
+  if(ev.target.id==='modal'){cerrar();return}
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const f=ACT[b.dataset.act];if(f){ev.preventDefault();f({...b.dataset})}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#modal').hidden)cerrar()});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.fi&&F){const k=t.dataset.fi;
+    if(k.startsWith('obs:')){const p=k.slice(4);(F.items[p]=F.items[p]||{}).obs=t.value}
+    else if(k.startsWith('firma:'))F.firmas[k.slice(6)]=t.value;
+    else if(k==='eq'||k==='resp')return;
+    else F[k]=t.value;snap()}
+  if(t.dataset.filt&&t.tagName==='INPUT'&&t.type!=='date'){V.f=V.f||{};V.f[t.dataset.filt]=t.value;clearTimeout(window._ft);window._ft=setTimeout(()=>{const pos=t.selectionStart;render();const n=document.getElementById(t.id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},250)}
+});
+document.addEventListener('change',async ev=>{
+  const t=ev.target;
+  if(t.id==='rol'){V={rol:t.value,tab:'inicio'};F=null;render();window.scrollTo(0,0);return}
+  if(t.dataset.fi==='eq'&&F){F.eq=t.value;F.items={};F.kit={};const a=activoDe(t.value);if(a&&F.tipo!=='semanal'){F.pres=a.id;F.prod=a.prod;F.resp=F.resp||a.resp;if(F.tipo==='salida'&&tieneSalida(a,t.value))F.tipo='regreso'}else F.pres='';render();return}
+  if(t.dataset.fi==='resp'&&F){F.resp=t.value;if(F.intento)render();snap();return}
+  if(t.dataset.filt&&(t.tagName==='SELECT'||t.type==='date')){V.f=V.f||{};V.f[t.dataset.filt]=t.value;V.mas=0;render();return}
+  if(t.dataset.foto&&t.files&&t.files[0]){
+    const key=t.dataset.foto;let url;
+    try{url=await leerFoto(t.files[0])}catch(e){toast('No se pudo leer la foto. Intenta con otra.');return}
+    if(key.startsWith('item:')){const p=key.slice(5);(F.items[p]=F.items[p]||{}).foto=url;render()}
+    else if(key.startsWith('mf:')){const k=key.slice(3);MF[k]=url;const box=$('#mf-'+k);if(box)box.outerHTML=fotoCampo(k)}
+  }
+});
+function leerFoto(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=900,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
+
+S=load()||seed();
+const start=d=>{if(d&&d.V)V=d.V;if(d&&d.F)F=d.F;render();let first=false;try{first=!localStorage.getItem(K+'-guia');localStorage.setItem(K+'-guia','1')}catch(e){}if(first&&!(d&&d.V))ACT.guia();save()};
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>
