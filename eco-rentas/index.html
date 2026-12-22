@@ -129,6 +129,16 @@ button.row:hover .rt b{text-decoration:underline}
 .doc .pdf{background:var(--red);color:#fff;font-weight:700;font-size:11px;border-radius:4px;padding:3px 5px}
 .photo{border-radius:8px;overflow:hidden;margin-bottom:6px;display:block;width:100%;max-width:240px}
 .side h3{font-size:15px;margin-bottom:6px}
+.pasos{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.pasos li{display:flex;gap:10px;align-items:flex-start}
+.pasos .ic{width:32px;height:32px;border-radius:10px}
+.pasos b{display:block;font-size:15px}.pasos span.d{display:block;font-size:14px;color:var(--soft)}
+.pasos li.esp{opacity:.5}
+.pasos li.va .ic{animation:pulso 1s ease-in-out infinite}
+@keyframes pulso{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.pasos li.va .ic{animation:none}}
+.auto{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.auto .btn{width:100%;margin-top:8px;font-size:14px}
 .side ol{margin:0;padding-left:20px;font-size:14px;color:var(--soft);display:grid;gap:6px}
 
 /* Hoja */
@@ -252,7 +262,7 @@ const GASTOS = [
 let S, folio;
 function nuevo() {
   folio = 40;
-  S = { u: BASE.map(b => ({ ...b, pagos: b.pagos.map(p => ({ ...p })) })), msgs: {}, falla: { estado: 'Nuevo', dia: -1 }, yaPago: {}, rol: 'dueno', chat: 'd102', filtro: 'todas' };
+  S = { u: BASE.map(b => ({ ...b, pagos: b.pagos.map(p => ({ ...p })) })), msgs: {}, falla: { estado: 'Nuevo', dia: -1 }, yaPago: {}, verif: {}, auto: [], rol: 'dueno', chat: 'd102', filtro: 'todas' };
   for (const u of S.u) u.pagos.forEach(p => p.folio = ++folio);
   for (const u of S.u) S.msgs[u.id] = historial(u);
 }
@@ -265,6 +275,7 @@ const TPL = {
   seguimiento_2: (u, s, d) => `Hola ${nom(u)}, la renta de ${u.nombre} lleva ${d} días pendiente. Saldo a hoy: ${money(s)}.\n\nTe pedimos ponerte al corriente o responder a este mensaje para acordar una fecha de pago. Gracias.`,
   seguimiento_3: (u, s) => `Hola ${nom(u)}, seguimos sin registrar el pago de la renta de ${u.nombre}, vencida desde el ${fechaL(u.corte)}. Saldo a hoy: ${money(s)}.\n\nTe pedimos pagar o acordar una fecha con ${CUENTA.dueno} respondiendo a este mensaje. Gracias por tu atención.`,
   recibo: (u, p, saldo) => `Hola ${nom(u)}, registramos tu pago de ${u.nombre} por ${money(p.monto)} el ${fechaL(p.dia)}. Folio: ${folioTxt(p.folio)}. Saldo pendiente: ${money(saldo)}.\n\nTe enviamos tu comprobante. Es un comprobante informativo, no es factura (CFDI).`,
+  comprobante_pendiente: u => `Hola ${nom(u)}, todavía no vemos reflejado el depósito de tu comprobante de ${u.nombre}.\n\n¿Nos confirmas a qué CLABE lo enviaste? La cuenta correcta es ${CUENTA.clabe} a nombre de ${CUENTA.titular}. Si ya se reflejó, aquí te mandamos tu recibo. Gracias.`,
   falla_estado: (u, est) => `Hola ${nom(u)}, tu reporte de ${u.nombre} del ${fechaL(S.falla.dia)} cambió a: ${est}.\n\nSi necesitas agregar algo, responde a este mensaje. Gracias por avisar.`
 };
 const BOTONES = { aviso_previo: ['Ya pagué', 'Tengo una duda'], dia_corte: ['Ya pagué', 'Tengo una duda'], seguimiento_1: ['Ya pagué', 'Hablar con el dueño'], seguimiento_2: ['Ya pagué', 'Hablar con el dueño'], seguimiento_3: ['Ya pagué', 'Hablar con el dueño'] };
@@ -333,6 +344,8 @@ function vHoy() {
   const pc = Math.round(t.cobrado / t.esperado * 100);
   const items = [];
   conf.forEach(id => { const u = byId(id); items.push(fila({ ic: 'cop', icon: ICON.hand, t: `${u.inq} dice que ya pagó`, s: `${u.nombre} · revisa tu cuenta y confírmalo`, amt: money(estado(u).s), act: `pago:${u.id}` })); });
+  Object.entries(S.verif || {}).filter(([, v]) => v.estado === 'revisar').forEach(([id, v]) => { const u = byId(id); items.push(fila({ ic: 'warn', icon: ICON.doc, t: `Comprobante por revisar · ${u.inq}`, s: `${u.nombre} · ${v.motivo}`, amt: money(v.monto), act: `rev:${id}` })); });
+  (S.auto || []).forEach(a => { const u = byId(a.id); items.push(fila({ ic: 'ok', icon: ICON.check, t: `Pago verificado solo · ${u.inq}`, s: `${u.nombre} · comprobante, aviso del banco y Banxico coinciden · recibo ${folioTxt(a.folio)} enviado`, amt: money(a.monto), act: `recibo:${a.id}:${a.folio}` })); });
   at.forEach(u => { const e = estado(u); items.push(fila({ ic: 'bad', icon: ICON.alert, t: `${u.inq} · ${u.nombre}`, s: `Debe desde el ${fecha(u.corte)} · ${e.t}${u.pagos.length ? ' · pagó una parte' : ''}`, amt: money(e.s), sub: recargoDe(u) ? 'incluye recargo' : '', act: `u:${u.id}` })); });
   if (S.falla.estado !== 'Resuelto') items.push(fila({ ic: 'warn', icon: ICON.wrench, t: 'Fuga en el lavabo · Depto 101', s: `Reportada por WhatsApp con foto el ${fecha(-1)} · ${S.falla.estado}`, act: 'v:fallas' }));
   fa.forEach(u => items.push(fila({ ic: 'bad', icon: ICON.send, t: `No se pudo avisar a ${u.inq}`, s: `${u.nombre} · el número no tiene WhatsApp. Revisa el número o avísale tú.`, act: `u:${u.id}` })));
@@ -395,12 +408,13 @@ function vWhatsapp() {
       <li>El día de corte: recordatorio corto.</li>
       ${CONFIG.seguimientos.map((k, i) => `<li>Día +${k}: seguimiento ${i + 1}${i === 2 ? ', firme y sin amenazas' : ''}.</li>`).join('')}
       <li>Al registrar el pago: recibo en PDF.</li></ol>
-      <p class="note" style="margin-top:10px">Se detiene solo cuando el saldo queda en cero, o cuando pausas los avisos de ese inquilino. Si un envío falla, te avisamos.</p></div>
+      <p class="note" style="margin-top:10px">Se detiene solo cuando el saldo queda en cero, o cuando pausas los avisos de ese inquilino. Si un envío falla, te avisamos.</p>
+      ${bloqueAuto(u)}</div>
   </div>`;
 }
 function burbuja(u, m, i) {
   const h = ['9:00', '9:00', '9:01'][i % 3];
-  if (!m.out) return `<div class="msg in">${m.foto ? fotoFalla() : ''}${esc(m.texto)}<span class="meta">${m.hora || '18:42'}</span></div>`;
+  if (!m.out) return `<div class="msg in">${m.foto ? fotoFalla() : ''}${m.comp ? fotoComp(m.comp) : ''}${esc(m.texto)}<span class="meta">${m.hora || '18:42'}</span></div>`;
   if (m.libre) return `<div class="msg out">${esc(m.texto)}<span class="meta">${m.hora || '18:42'} ✓✓</span></div>`;
   let txt;
   if (m.tipo === 'recibo') txt = TPL.recibo(u, m.pago, saldoAl(u, m.pago.dia));
@@ -414,6 +428,85 @@ function burbuja(u, m, i) {
 }
 function fotoFalla() {
   return `<svg class="photo" viewBox="0 0 240 160" role="img" aria-label="Foto de ejemplo: lavabo con gotera y una cubeta"><rect width="240" height="160" fill="#d9d3c7"/><rect x="0" y="118" width="240" height="42" fill="#b9ae9c"/><rect x="50" y="40" width="140" height="22" rx="6" fill="#f4f4f2"/><rect x="70" y="62" width="100" height="52" fill="#8c6b4f"/><line x1="120" y1="62" x2="120" y2="114" stroke="#6f533c" stroke-width="2"/><circle cx="110" cy="88" r="3" fill="#5a412e"/><circle cx="130" cy="88" r="3" fill="#5a412e"/><path d="M115 30v10M112 30h12" stroke="#9aa3a8" stroke-width="5" stroke-linecap="round"/><path d="M96 114c0 0-3 8 0 10s3-10 0-10z" fill="#5aa0d6"/><path d="M78 126h46l-5 26H83z" fill="#2f7bbd"/><ellipse cx="101" cy="126" rx="23" ry="4" fill="#5aa0d6"/><text x="8" y="152" font-size="10" fill="#4a4237" font-family="sans-serif">Foto de ejemplo</text></svg>`;
+}
+
+/* ---------- Cobro con comprobante (verificación automática) ---------- */
+function fotoComp(c) {
+  const m = money(c.monto).replace(' MXN', '');
+  return `<svg class="photo" viewBox="0 0 240 200" role="img" aria-label="Comprobante de transferencia de ejemplo por ${m} pesos, clave de rastreo ${c.clave}"><rect width="240" height="200" fill="#f7f7f5"/><rect width="240" height="34" fill="#3b4b5c"/><text x="12" y="22" font-size="12" fill="#fff" font-family="sans-serif" font-weight="700">Banco de origen (ejemplo)</text><text x="12" y="56" font-size="11" fill="#556" font-family="sans-serif">Transferencia SPEI enviada</text><text x="12" y="84" font-size="22" fill="#1d2630" font-family="sans-serif" font-weight="700">${m}</text><text x="12" y="108" font-size="10" fill="#556" font-family="sans-serif">Fecha: ${fechaL(0)} · ${c.hora}</text><text x="12" y="124" font-size="10" fill="#556" font-family="sans-serif">Clave de rastreo: ${c.clave}</text><text x="12" y="140" font-size="10" fill="#556" font-family="sans-serif">Cuenta destino: ${c.destino}</text><text x="12" y="156" font-size="10" fill="#556" font-family="sans-serif">Beneficiario: ${esc(CUENTA.titular)}</text><text x="12" y="172" font-size="10" fill="#556" font-family="sans-serif">Concepto: ${c.ref}</text><text x="12" y="192" font-size="9" fill="#889" font-family="sans-serif">Imagen de ejemplo</text></svg>`;
+}
+function bloqueAuto(u) {
+  const s = estado(u).s, v = (S.verif || {})[u.id];
+  const ok = s > 0 && !v && !u.pausa;
+  const por = v ? (v.estado === 'revisar' ? 'Su comprobante está por revisar en «Hoy».' : 'Verificando su comprobante…') : s <= 0 ? `${esc(u.inq)} no debe nada este mes.` : u.pausa ? 'Avisos en pausa para esta unidad.' : '';
+  return `<div class="auto"><h3>Pago con comprobante</h3><p class="note">El inquilino manda la foto o el PDF de su transferencia. Eco Rentas lee los datos y los cruza con el aviso de tu banco y con Banxico. Solo si coinciden se registra el pago. Nunca basta la foto sola.</p>
+  ${por ? `<p class="note" style="margin-top:6px"><b>${por}</b></p>` : ''}
+  <button class="btn" ${ok ? '' : 'disabled'} data-act="comp:${u.id}:ok">Probar: mandar comprobante</button>
+  <button class="btn sec" ${ok ? '' : 'disabled'} data-act="comp:${u.id}:no">Probar: comprobante que no aparece</button></div>`;
+}
+const PASOS_OK = (u, c) => [
+  ['Leer el comprobante', `Monto ${money(c.monto)}, ${fechaL(0)}, clave ${c.clave}, cuenta destino ${c.destino}.`],
+  ['Buscar el aviso de tu banco', `En tu correo llegó «Recibiste una transferencia por ${money(c.monto)}» con la misma clave.`],
+  ['Confirmar en Banxico (CEP)', 'La transferencia aparece liquidada a tu CLABE por el mismo monto.'],
+  ['Registrar el pago', `Recibo a ${u.inq} y aviso a ti por WhatsApp.`]
+];
+const PASOS_NO = (u, c) => [
+  ['Leer el comprobante', `Monto ${money(c.monto)}, ${fechaL(0)}, clave ${c.clave}, cuenta destino ${c.destino}.`],
+  ['Buscar el aviso de tu banco', 'No ha llegado ningún aviso con ese monto o esa clave.'],
+  ['Confirmar en Banxico (CEP)', 'Banxico todavía no encuentra esa transferencia.'],
+  ['Dejarlo por revisar', 'Se vuelve a buscar solo cada hora. Si en 24 horas no aparece, pasa a «por revisar» y tú decides. En esta demo pasa de inmediato.']
+];
+function hojaVerif(u, c, n, ok) {
+  const pasos = (ok ? PASOS_OK : PASOS_NO)(u, c);
+  const titulo = n < pasos.length ? 'Verificando comprobante…' : ok ? 'Depósito encontrado' : 'Comprobante por revisar';
+  abrir(`${cab(titulo + ' · ' + esc(u.nombre))}
+  <p class="note">${esc(u.inq)} mandó su comprobante por WhatsApp. Esto pasa solo, sin que tú hagas nada.</p>
+  <ol class="pasos" id="verif">${pasos.map((p, i) => {
+    const hecho = i < n, va = i === n, mal = hecho && !ok && i > 0;
+    const cls = hecho ? '' : va ? 'va' : 'esp';
+    const ic = hecho ? (mal ? `<span class="ic warn">${ICON.alert}</span>` : `<span class="ic ok">${ICON.check}</span>`) : `<span class="ic">${ICON.clock}</span>`;
+    return `<li class="${cls}">${ic}<span><b>${esc(p[0])}</b><span class="d">${hecho ? esc(p[1]) : va ? 'Revisando…' : 'En espera'}</span></span></li>`;
+  }).join('')}</ol>
+  ${n >= pasos.length ? (ok ? `<div class="btns"><button class="btn" data-act="recibo:${u.id}:${c.folio}">Ver recibo ${folioTxt(c.folio)}</button><button class="btn sec" data-act="chat:${u.id}">Ver en el chat</button></div>` : `<div class="btns"><button class="btn" data-act="rev:${u.id}">Revisarlo ahora</button><button class="btn sec" data-act="cerrar">Más tarde</button></div>`) : ''}`);
+}
+function mandarComprobante(u, ok) {
+  if (!u || estado(u).s <= 0 || (S.verif || {})[u.id]) return;
+  S.verif = S.verif || {}; S.auto = S.auto || [];
+  const t = ahoraTxt(), monto = estado(u).s;
+  const c = { monto, hora: t, ref: u.ref, clave: 'EJEMPLO' + String(Date.now()).slice(-8), destino: ok ? '•••• 0000 (tu CLABE)' : '•••• 0000 (tu CLABE)' };
+  S.verif[u.id] = { estado: 'verificando', monto, clave: c.clave };
+  S.msgs[u.id].push({ dia: 0.95, out: false, texto: 'Ya transferí, te mando el comprobante.', comp: c, hora: t });
+  S.msgs[u.id].push({ dia: 0.96, out: true, libre: true, hora: t, texto: `Recibimos tu comprobante, ${nom(u)}. Lo estamos verificando con el banco y aquí te mandamos tu recibo en cuanto se confirme.` });
+  render();
+  const total = 4, tok = mandarComprobante.tok = (mandarComprobante.tok || 0) + 1;
+  const paso = n => {
+    if (n >= total) {
+      if (ok) {
+        const p = { monto, dia: 0, metodo: 'Transferencia verificada', folio: ++folio };
+        u.pagos.push(p); delete S.verif[u.id]; delete S.yaPago[u.id]; c.folio = p.folio;
+        S.msgs[u.id].push({ dia: 0.97, tipo: 'recibo', out: true, pago: p, hora: ahoraTxt() });
+        S.auto.push({ id: u.id, folio: p.folio, monto });
+        aviso(`A ${CUENTA.dueno.split(' ')[0]} le llegó por WhatsApp: «${u.inq} pagó ${money(monto)} de ${u.nombre}. Verificado con tu banco y Banxico. Recibo ${folioTxt(p.folio)} enviado.»`);
+      } else {
+        S.verif[u.id] = { estado: 'revisar', monto, clave: c.clave, motivo: 'no aparece el depósito en tu banco ni en Banxico', c };
+        aviso(`A ${CUENTA.dueno.split(' ')[0]} le llegó por WhatsApp: «Comprobante de ${u.inq} por revisar».`);
+      }
+      render();
+    }
+    if (tok === mandarComprobante.tok && $('#sheet').classList.contains('on') && $('#verif')) hojaVerif(u, c, n, ok);
+    if (n < total) setTimeout(() => paso(n + 1), 900);
+  };
+  hojaVerif(u, c, 0, ok);
+  setTimeout(() => paso(1), 900);
+}
+function hojaRevisar(id) {
+  const u = byId(id), v = (S.verif || {})[id];
+  if (!v) return aviso('Ese comprobante ya se resolvió.');
+  abrir(`${cab('Comprobante por revisar · ' + esc(u.nombre))}
+  ${v.c ? fotoComp(v.c) : ''}
+  <p class="note">${esc(u.inq)} mandó un comprobante por ${money(v.monto)} con clave ${esc(v.clave)}. ${esc(v.motivo[0].toUpperCase() + v.motivo.slice(1))}. Puede ser que todavía no se refleje, que lo mandó a otra cuenta o que el comprobante no sea válido.</p>
+  <p class="legal">Revisa tu banca en línea. Tú decides; Eco Rentas no registra un pago solo con la foto.</p>
+  <div class="btns"><button class="btn" data-act="rev-si:${id}">Sí me llegó, registrar pago</button><button class="btn sec" data-act="rev-no:${id}">No me ha llegado</button></div>`);
 }
 
 /* ---------- Vista: Fallas ---------- */
@@ -529,7 +622,7 @@ function render() {
   document.body.className = S.rol === 'ro' ? 'ro' : S.rol === 'cob' ? 'cob' : '';
   for (const k in VISTAS) { const el = $('#v-' + k); el.classList.toggle('on', k === VISTA); if (k === VISTA) el.innerHTML = VISTAS[k](); }
   document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === VISTA ? 'page' : 'false'));
-  const n = atrasados().length + Object.keys(S.yaPago).filter(id => estado(byId(id)).s > 0).length;
+  const n = atrasados().length + Object.keys(S.yaPago).filter(id => estado(byId(id)).s > 0).length + Object.values(S.verif || {}).filter(v => v.estado === 'revisar').length;
   $('#dot-hoy').hidden = !n; $('#dot-hoy').textContent = n;
   $('#dot-fallas').hidden = S.falla.estado !== 'Nuevo'; $('#dot-fallas').textContent = 1;
   if (VISTA === 'whatsapp') { const c = $('#chat'); c.scrollTop = c.scrollHeight; }
@@ -541,7 +634,7 @@ function ahoraTxt() { const d = new Date(); return d.getHours() + ':' + String(d
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) { if (e.target === $('#sheet')) cerrar(); return; }
   const [a, x, y] = b.dataset.act.split(':');
-  const editar = ['pago', 'confirmar', 'pausa', 'pausar', 'falla', 'alta', 'guardar-alta'];
+  const editar = ['pago', 'confirmar', 'pausa', 'pausar', 'falla', 'alta', 'guardar-alta', 'rev-si', 'rev-no'];
   if (editar.includes(a) && !puedeEditar()) return aviso('En modo solo lectura no se puede cambiar nada.');
   switch (a) {
     case 'u': return hojaUnidad(x);
@@ -558,7 +651,7 @@ document.addEventListener('click', e => {
       if (!monto || monto <= 0) return aviso('Escribe el monto que recibiste.');
       const metodo = $('#p-met [aria-pressed=true]').textContent;
       const p = { monto, dia: 0, metodo, folio: ++folio };
-      u.pagos.push(p); delete S.yaPago[u.id];
+      u.pagos.push(p); delete S.yaPago[u.id]; if (S.verif) delete S.verif[u.id];
       S.msgs[u.id].push({ dia: 0.9, tipo: 'recibo', out: true, pago: p, hora: ahoraTxt() });
       render(); hojaRecibo(u, p); return aviso(`Pago registrado. Recibo ${folioTxt(p.folio)} enviado a ${u.inq} por WhatsApp.`);
     }
@@ -586,6 +679,14 @@ document.addEventListener('click', e => {
       S.msgs[id] = [{ dia: 0.5, out: true, libre: true, texto: `Hola ${i.split(' ')[0]}, ya quedó registrada tu renta de ${n}. Por aquí te llegarán los recordatorios y tus comprobantes.` }];
       cerrar(); S.filtro = 'todas'; render(); return aviso(`${n} agregada. Mensaje de bienvenida enviado a ${i}.`);
     }
+    case 'comp': return mandarComprobante(byId(x), y === 'ok');
+    case 'rev': return hojaRevisar(x);
+    case 'rev-si': { const v = S.verif[x]; hojaPago(x); const i = $('#p-monto'); if (i && v) i.value = v.monto; return; }
+    case 'rev-no': {
+      const u = byId(x); delete S.verif[x];
+      S.msgs[x].push({ dia: 0.97, tipo: 'comprobante_pendiente', out: true, hora: ahoraTxt() });
+      cerrar(); render(); return aviso(`Le mandamos a ${u.inq} un mensaje para confirmar a qué cuenta transfirió. Sin acusar a nadie.`);
+    }
     case 'toast': return aviso(b.dataset.act.slice(6));
   }
 });
@@ -597,7 +698,7 @@ addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIS
 function guardar() { window.claude?.hot?.snapshot?.(() => ({ S, folio, VISTA })); }
 function start(d) {
   nuevo();
-  if (d && d.S && d.S.u) { S = d.S; folio = d.folio; }
+  if (d && d.S && d.S.u) { S = d.S; folio = d.folio; S.verif = S.verif || {}; S.auto = S.auto || []; for (const k in S.verif) if (S.verif[k].estado === 'verificando') delete S.verif[k]; }
   const v = location.hash.slice(1); VISTA = VISTAS[v] ? v : 'hoy';
   $('#rol').value = S.rol; render();
 }
