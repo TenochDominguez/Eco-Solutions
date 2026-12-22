@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eco Rentas · Prototipo</title>
+<meta name="claude:search" content="Prototipo navegable de Eco Rentas, un sistema de cobranza y control por WhatsApp para arrendadores con 5 a 30 cuartos, departamentos o locales. Muestra el panel de quién debe, las unidades, la conversación de WhatsApp con avisos de pago y recibos, los reportes de fallas con foto y el reporte mensual. Parecido a una app de administración de rentas, con datos de ejemplo.">
+<meta name="theme-color" content="#123f28">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23123f28'/%3E%3Cg fill='none' stroke='%23e0a07a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' transform='translate(6 6) scale(.82)'%3E%3Cpath d='M14 46C10 30 22 12 54 8c4 20-8 44-40 38z'/%3E%3Cpath d='M14 46 54 8'/%3E%3Cpath d='M14 46c-3 3-5.5 7-7 12'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* Identidad ECO: Montserrat en títulos, DM Sans en texto, verde bosque, crema y la hoja terracota. */
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(f/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(f/montserrat-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(f/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(f/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(f/dm-sans-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#0f1a14);--card:light-dark(#fff,#16241c);--ink:light-dark(#1f2226,#e8ece9);--soft:light-dark(#5d5a53,#a3b0a8);--line:light-dark(#e4dfd4,#26382d);--tint:light-dark(#efebe2,#1c2c22);
+--forest:#123f28;--forest2:light-dark(#1f6b45,#7fc8a0);--forestl:light-dark(#e3eee7,#183a27);--copper:#c07a4f;--copperlt:#e0a07a;--copperdk:light-dark(#8a4b26,#e9b08c);--copperbg:light-dark(#f8ebe2,#3a2516);
+--red:light-dark(#a8402c,#ff9c86);--redbg:light-dark(#f7e2dc,#3d1a12);--amber:light-dark(#8a5a00,#f2c06a);--amberbg:light-dark(#fbefd6,#3a2c0e);
+--wa:light-dark(#e9e2d6,#0b1510);--waout:light-dark(#dcf3d0,#1d4a32);--wain:light-dark(#fff,#1c2a22);
+--display:"Montserrat",system-ui,sans-serif;--text:"DM Sans",system-ui,sans-serif;--r:16px;--sh:0 1px 2px rgba(12,38,25,.05),0 8px 24px rgba(12,38,25,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+input,select,textarea{font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.1}
+.leaf{width:34px;height:34px;flex:none;fill:none;stroke:var(--copperlt);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.top{background:var(--forest);color:#fff;position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top)}
+.top-in{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex:1}
+.brand b{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}
+.brand small{display:block;font-size:13px;opacity:.8;line-height:1.2}
+.demo{font-size:12px;font-weight:700;background:var(--copperbg);color:var(--copperdk);padding:4px 10px;border-radius:99px}
+.role{width:auto;min-height:38px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:14px}
+.role option{color:#1f2226}
+
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;font-size:12px;font-weight:500;color:var(--soft);text-decoration:none;min-height:56px;position:relative}
+nav.tabs a[aria-current=page]{color:var(--forest2);font-weight:700}
+nav.tabs a[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--copper)}
+nav.tabs .dot{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+@media(min-width:900px){
+ body{padding-bottom:40px}
+ nav.tabs{position:sticky;top:62px;bottom:auto;border-top:0;border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:0 16px}
+ nav.tabs a{flex-direction:row;gap:8px;font-size:15px;padding:12px 16px;min-height:48px}
+ nav.tabs a[aria-current=page]::before{top:auto;bottom:0;left:12px;right:12px;border-radius:3px 3px 0 0}
+ nav.tabs .dot{position:static}
+}
+
+main{max-width:1100px;margin:0 auto;padding:18px 16px 24px}
+.view{display:none}.view.on{display:block}
+.hero{display:grid;gap:14px;margin-bottom:18px}
+.hero h1{font-size:clamp(26px,6vw,40px);font-weight:800;letter-spacing:-.015em}
+.hero p{color:var(--soft);max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.kpi span{display:block;font-size:13px;color:var(--soft)}
+.kpi b{display:block;font-family:var(--display);font-size:clamp(18px,4.6vw,28px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.kpi.bad b{color:var(--red)}.kpi.ok b{color:var(--forest2)}
+.bar{height:12px;border-radius:6px;background:var(--tint);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--forest2)}
+.bar i+i{background:var(--copper)}
+.cols{display:grid;gap:18px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.card h2{font-size:18px;font-weight:800;margin-bottom:4px}
+.card>.sub{color:var(--soft);font-size:14px;margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0;display:grid}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.list li:first-child .row{border-top:0}
+button.row{border-radius:0}
+button.row:hover .rt b{text-decoration:underline}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--tint);color:var(--forest2)}
+.ic.bad{background:var(--redbg);color:var(--red)}.ic.warn{background:var(--amberbg);color:var(--amber)}.ic.cop{background:var(--copperbg);color:var(--copperdk)}.ic.ok{background:var(--forestl);color:var(--forest2)}
+.rt{flex:1}
+.rt b{display:block;font-weight:700;line-height:1.3}
+.rt span{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+.amt{font-weight:700;text-align:right;white-space:nowrap;font-size:15px}
+.amt small{display:block;font-weight:500;color:var(--soft);font-size:12px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--tint);color:var(--soft);white-space:nowrap}
+.chip.bad{background:var(--redbg);color:var(--red)}.chip.warn{background:var(--amberbg);color:var(--amber)}.chip.ok{background:var(--forestl);color:var(--forest2)}.chip.cop{background:var(--copperbg);color:var(--copperdk)}
+.note{font-size:13px;color:var(--soft)}
+.legal{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--copperbg);color:var(--copperdk);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:12px;font-weight:700;background:var(--forest);color:#fff}
+.btn.sec{background:var(--tint);color:var(--ink)}
+.btn.cop{background:var(--copper);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.empty{color:var(--soft);font-size:14px;padding:8px 0}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.filters button{min-height:40px;padding:6px 14px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-size:14px;font-weight:500}
+.filters button[aria-pressed=true]{background:var(--forest);color:#fff;border-color:var(--forest)}
+.prop{margin:18px 0 6px;font-size:14px;font-weight:700;color:var(--soft)}
+
+/* WhatsApp */
+.wawrap{display:grid;gap:16px}
+@media(min-width:900px){.wawrap{grid-template-columns:260px minmax(0,1fr) 260px;align-items:start}}
+.who{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+@media(min-width:900px){.who{flex-direction:column;overflow:visible}}
+.who button{flex:none;scroll-snap-align:start;display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);min-height:52px}
+.who button[aria-pressed=true]{border-color:var(--forest2);background:var(--forestl)}
+.who b{display:block;font-size:14px;line-height:1.2}.who span{display:block;font-size:12px;color:var(--soft)}
+.phone{background:var(--wa);border-radius:24px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);max-width:460px;width:100%;margin:0 auto}
+.phead{background:var(--forest);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.phead .av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
+.phead b{display:block;line-height:1.2}.phead span{font-size:12px;opacity:.8}
+.chat{padding:14px 12px;display:flex;flex-direction:column;gap:8px;max-height:min(62vh,620px);overflow-y:auto}
+.day{align-self:center;font-size:12px;background:var(--card);color:var(--soft);padding:3px 10px;border-radius:8px;margin:6px 0}
+.msg{max-width:86%;padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.42;box-shadow:0 1px 1px rgba(0,0,0,.06);white-space:pre-line;position:relative}
+.msg.out{align-self:flex-end;background:var(--waout);border-top-right-radius:4px}
+.msg.in{align-self:flex-start;background:var(--wain);border-top-left-radius:4px}
+.msg .meta{display:block;text-align:right;font-size:11px;color:var(--soft);margin-top:2px}
+.msg .tpl{display:block;font-size:11px;font-weight:700;color:var(--copperdk);margin-bottom:2px}
+.msg.fail{outline:2px solid var(--red)}
+.qr{display:grid;gap:4px;margin-top:8px}
+.qr button{background:var(--card);color:var(--forest2);font-weight:700;border-radius:8px;min-height:40px;font-size:14px;border:1px solid var(--line)}
+.qr button:disabled{color:var(--soft);cursor:default}
+.doc{display:flex;gap:8px;align-items:center;background:var(--tint);border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}
+.doc .pdf{background:var(--red);color:#fff;font-weight:700;font-size:11px;border-radius:4px;padding:3px 5px}
+.photo{border-radius:8px;overflow:hidden;margin-bottom:6px;display:block;width:100%;max-width:240px}
+.side h3{font-size:15px;margin-bottom:6px}
+.side ol{margin:0;padding-left:20px;font-size:14px;color:var(--soft);display:grid;gap:6px}
+
+/* Hoja */
+.sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(10,20,14,.5);align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet-in{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sheet-in{border-radius:20px}}
+.sheet-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet-h h2{font-size:22px;font-weight:800;flex:1}
+.x{width:44px;height:44px;border-radius:12px;background:var(--tint);display:grid;place-items:center;flex:none}
+dl.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;margin:0}
+dl.facts div{background:var(--card);border-radius:12px;padding:10px 12px}
+dl.facts dt{font-size:12px;color:var(--soft)}dl.facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.field{display:grid;gap:4px;margin-top:12px}
+.field label{font-size:14px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.seg button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:500}
+.seg button[aria-pressed=true]{border-color:var(--forest2);background:var(--forestl);color:var(--forest2);font-weight:700}
+.timeline{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.timeline li{display:flex;gap:8px;align-items:baseline}
+.timeline time{color:var(--soft);font-size:13px;min-width:62px}
+/* Recibo */
+.recibo{background:#fff;color:#1f2226;border-radius:10px;padding:18px;border:1px solid #e4dfd4;font-size:14px}
+.recibo .rh{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #123f28;padding-bottom:8px;margin-bottom:10px}
+.recibo .rh b{font-family:var(--display);font-size:18px;color:#123f28}
+.recibo table{width:100%;border-collapse:collapse}
+.recibo td{padding:5px 0;border-bottom:1px solid #eee}
+.recibo td:last-child{text-align:right;font-weight:700}
+.recibo .aviso{margin-top:10px;font-size:12px;color:#8a4b26;background:#f8ebe2;border-radius:6px;padding:8px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--forest);color:#fff;padding:12px 16px;border-radius:12px;z-index:60;max-width:92vw;font-size:15px;box-shadow:var(--sh);display:none}
+.toast.on{display:block}
+.ro .needs-edit{display:none!important}
+.cob .needs-totals{display:none!important}
+@media(prefers-reduced-motion:no-preference){.sheet-in{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="top-in">
+  <div class="brand">
+   <svg class="leaf" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46C10 30 22 12 54 8c4 20-8 44-40 38z"/><path d="M14 46 54 8"/><path d="M14 46c-3 3-5.5 7-7 12"/></svg>
+   <div><b>Eco Rentas</b><small>Arrendador de ejemplo · 10 unidades</small></div>
+  </div>
+  <span class="demo">Datos de ejemplo</span>
+  <label class="sr" for="rol" style="position:absolute;left:-9999px">Ver como</label>
+  <select id="rol" class="role" aria-label="Ver como">
+   <option value="dueno">Ver como: dueño</option>
+   <option value="cob">Ver como: cobrador</option>
+   <option value="ro">Ver como: solo lectura</option>
+  </select>
+ </div>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+ <a href="#hoy" data-v="hoy"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>Hoy<span class="dot" id="dot-hoy" hidden></span></a>
+ <a href="#unidades" data-v="unidades"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/></svg>Unidades</a>
+ <a href="#whatsapp" data-v="whatsapp"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/></svg>WhatsApp</a>
+ <a href="#fallas" data-v="fallas"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Fallas<span class="dot" id="dot-fallas" hidden></span></a>
+ <a href="#reporte" data-v="reporte" class="needs-totals"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reporte</a>
+</nav>
+
+<main>
+ <section class="view" id="v-hoy" aria-label="Hoy"></section>
+ <section class="view" id="v-unidades" aria-label="Unidades"></section>
+ <section class="view" id="v-whatsapp" aria-label="WhatsApp"></section>
+ <section class="view" id="v-fallas" aria-label="Fallas"></section>
+ <section class="view" id="v-reporte" aria-label="Reporte"></section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="sheet-in" id="sheet-in"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('es-MX') + ' MXN';
+const T0 = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+const day = n => new Date(T0.getTime() + n * 864e5);
+const fecha = n => day(n).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+const fechaL = n => day(n).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+const hora = h => h;
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+const ICON = {
+  alert: '<svg class="i" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  wrench: '<svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+  doc: '<svg class="i" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  hand: '<svg class="i" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3 14a2 2 0 0 1 3.4-2L7 13"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  send: '<svg class="i" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></svg>'
+};
+
+/* ---------- Cuenta de ejemplo ---------- */
+const CUENTA = { dueno: 'Carmen (ejemplo)', banco: 'Banco de ejemplo', clabe: '0000 0000 0000 0000 00', titular: 'Carmen Ejemplo' };
+const CONFIG = { previo: 3, seguimientos: [2, 5, 10] };
+
+/* corte = días de hoy a la fecha de corte de este mes (negativo = ya pasó). */
+const BASE = [
+  { id: 'c1', prop: 'Casa Portales', nombre: 'Cuarto 1', tipo: 'Cuarto', renta: 3200, corte: 3, inq: 'Luis Ramírez', ref: 'C1-2041', fin: 190, dep: 3200, gracia: 5, recargo: 150, pagos: [] },
+  { id: 'c2', prop: 'Casa Portales', nombre: 'Cuarto 2', tipo: 'Cuarto', renta: 3400, corte: -8, inq: 'Ana Torres', ref: 'C2-2042', fin: 25, dep: 3400, gracia: 5, recargo: 150, pagos: [{ monto: 3400, dia: -9, metodo: 'Transferencia' }] },
+  { id: 'c3', prop: 'Casa Portales', nombre: 'Cuarto 3', tipo: 'Cuarto', renta: 3500, corte: -11, inq: 'Jorge Méndez', ref: 'C3-2043', fin: 120, dep: 3500, gracia: 5, recargo: 150, pagos: [{ monto: 1500, dia: -8, metodo: 'Efectivo' }] },
+  { id: 'c4', prop: 'Casa Portales', nombre: 'Cuarto 4', tipo: 'Cuarto', renta: 3200, corte: -15, inq: 'Daniela Ruiz', ref: 'C4-2044', fin: 240, dep: 3200, gracia: 5, recargo: 150, pagos: [{ monto: 3200, dia: -15, metodo: 'Transferencia' }] },
+  { id: 'd101', prop: 'Edificio Álamos', nombre: 'Depto 101', tipo: 'Departamento', renta: 8500, corte: -4, inq: 'Miguel Ángel Soto', ref: 'D101-2045', fin: 300, dep: 8500, gracia: 5, recargo: 300, pagos: [{ monto: 8500, dia: -5, metodo: 'Transferencia' }] },
+  { id: 'd102', prop: 'Edificio Álamos', nombre: 'Depto 102', tipo: 'Departamento', renta: 9000, corte: -6, inq: 'Paola Herrera', ref: 'D102-2046', fin: 150, dep: 9000, gracia: 5, recargo: 300, pagos: [] },
+  { id: 'd201', prop: 'Edificio Álamos', nombre: 'Depto 201', tipo: 'Departamento', renta: 9500, corte: 5, inq: 'Ricardo Vega', ref: 'D201-2047', fin: 210, dep: 9500, gracia: 5, recargo: 300, pagos: [] },
+  { id: 'la', prop: 'Locales Taxqueña', nombre: 'Local A', tipo: 'Local', renta: 12000, corte: -1, inq: 'Fernanda Castro', ref: 'LA-2048', fin: 55, dep: 24000, gracia: 3, recargo: 0, pagos: [{ monto: 12000, dia: -1, metodo: 'Efectivo' }], pausa: 'Paga en efectivo en persona' },
+  { id: 'lb', prop: 'Locales Taxqueña', nombre: 'Local B', tipo: 'Local', renta: 14500, corte: -2, inq: 'Sergio Flores', ref: 'LB-2049', fin: 280, dep: 29000, gracia: 5, recargo: 500, pagos: [] },
+  { id: 'bod', prop: 'Locales Taxqueña', nombre: 'Bodega 1', tipo: 'Bodega', renta: 4000, corte: 1, inq: 'Mariana López', ref: 'B1-2050', fin: 330, dep: 4000, gracia: 5, recargo: 0, pagos: [], falloEnvio: true }
+];
+const GASTOS = [
+  { id: 'd101', concepto: 'Plomero (fuga anterior)', monto: 850 },
+  { id: 'c3', concepto: 'Pintura de puerta', monto: 600 },
+  { id: 'la', concepto: 'Cambio de chapa', monto: 450 },
+  { id: 'c1', concepto: 'Luz de áreas comunes (parte)', monto: 220 },
+  { id: 'c2', concepto: 'Luz de áreas comunes (parte)', monto: 220 }
+];
+
+let S, folio;
+function nuevo() {
+  folio = 40;
+  S = { u: BASE.map(b => ({ ...b, pagos: b.pagos.map(p => ({ ...p })) })), msgs: {}, falla: { estado: 'Nuevo', dia: -1 }, yaPago: {}, rol: 'dueno', chat: 'd102', filtro: 'todas' };
+  for (const u of S.u) u.pagos.forEach(p => p.folio = ++folio);
+  for (const u of S.u) S.msgs[u.id] = historial(u);
+}
+
+/* ---------- Plantillas (mismo texto que docs/plantillas-whatsapp.md) ---------- */
+const TPL = {
+  aviso_previo: (u, s) => `Hola ${nom(u)}, te recordamos que la renta de ${u.nombre} por ${money(u.renta)} vence el ${fechaL(u.corte)}.\n\nDatos para transferir:\nBanco: ${CUENTA.banco}\nCLABE: ${CUENTA.clabe}\nA nombre de: ${CUENTA.titular}\nReferencia: ${u.ref}\n\nSi ya pagaste, toca «Ya pagué» y lo revisamos. Gracias.`,
+  dia_corte: u => `Hola ${nom(u)}, hoy vence la renta de ${u.nombre} por ${money(u.renta)}.\n\nTransferencia a la CLABE ${CUENTA.clabe} a nombre de ${CUENTA.titular}, con la referencia ${u.ref}.\n\nSi ya pagaste, toca «Ya pagué». Gracias.`,
+  seguimiento_1: (u, s) => `Hola ${nom(u)}, en nuestro registro la renta de ${u.nombre} que venció el ${fechaL(u.corte)} sigue pendiente. Saldo: ${money(s)}.\n\nSi ya pagaste, toca «Ya pagué» para revisarlo. Si necesitas acordar otra fecha, toca «Hablar con el dueño».`,
+  seguimiento_2: (u, s, d) => `Hola ${nom(u)}, la renta de ${u.nombre} lleva ${d} días pendiente. Saldo a hoy: ${money(s)}.\n\nTe pedimos ponerte al corriente o responder a este mensaje para acordar una fecha de pago. Gracias.`,
+  seguimiento_3: (u, s) => `Hola ${nom(u)}, seguimos sin registrar el pago de la renta de ${u.nombre}, vencida desde el ${fechaL(u.corte)}. Saldo a hoy: ${money(s)}.\n\nTe pedimos pagar o acordar una fecha con ${CUENTA.dueno} respondiendo a este mensaje. Gracias por tu atención.`,
+  recibo: (u, p, saldo) => `Hola ${nom(u)}, registramos tu pago de ${u.nombre} por ${money(p.monto)} el ${fechaL(p.dia)}. Folio: ${folioTxt(p.folio)}. Saldo pendiente: ${money(saldo)}.\n\nTe enviamos tu comprobante. Es un comprobante informativo, no es factura (CFDI).`,
+  falla_estado: (u, est) => `Hola ${nom(u)}, tu reporte de ${u.nombre} del ${fechaL(S.falla.dia)} cambió a: ${est}.\n\nSi necesitas agregar algo, responde a este mensaje. Gracias por avisar.`
+};
+const BOTONES = { aviso_previo: ['Ya pagué', 'Tengo una duda'], dia_corte: ['Ya pagué', 'Tengo una duda'], seguimiento_1: ['Ya pagué', 'Hablar con el dueño'], seguimiento_2: ['Ya pagué', 'Hablar con el dueño'], seguimiento_3: ['Ya pagué', 'Hablar con el dueño'] };
+const nom = u => u.inq.split(' ')[0];
+const folioTxt = n => 'R-' + String(n).padStart(5, '0');
+
+function recargoDe(u, hasta = 0) {
+  const pagadoAntes = u.pagos.filter(p => p.dia <= u.corte + u.gracia).reduce((a, p) => a + p.monto, 0);
+  return (u.recargo && pagadoAntes < u.renta && hasta - u.corte > u.gracia) ? u.recargo : 0;
+}
+function saldoAl(u, d) {
+  const pag = u.pagos.filter(p => p.dia <= d).reduce((a, p) => a + p.monto, 0);
+  return Math.max(0, u.renta + recargoDe(u, d) - pag);
+}
+function historial(u) {
+  const m = [];
+  const push = (dia, tipo, extra = {}) => m.push({ dia, tipo, out: true, ...extra });
+  const prev = u.corte - CONFIG.previo;
+  const pagos = [...u.pagos].sort((a, b) => a.dia - b.dia);
+  const saldoA = d => saldoAl(u, d);
+  if (!u.pausa) {
+  if (prev <= 0 && (!pagos.length || pagos[0].dia >= prev)) push(prev, 'aviso_previo', u.falloEnvio ? { fail: 'El número no tiene WhatsApp' } : {});
+  if (u.corte <= 0 && saldoA(u.corte - .5) > 0) push(u.corte, 'dia_corte');
+  CONFIG.seguimientos.forEach((k, i) => { const d = u.corte + k; if (d <= 0 && saldoA(d - .5) > 0) push(d, 'seguimiento_' + (i + 1)); });
+  }
+  for (const p of pagos) {
+    push(p.dia + .2, 'recibo', { pago: p });
+  }
+  if (u.id === 'd101') {
+    m.push({ dia: -1.1, out: false, texto: 'Hola, el lavabo del baño está goteando por abajo del mueble. Ya puse una cubeta.', foto: true });
+    m.push({ dia: -1.09, out: true, libre: true, texto: 'Recibimos tu reporte de falla de Depto 101 con foto. Ya le avisamos a la dueña y aquí te avisamos cuando cambie.' });
+  }
+  if (u.id === 'c3') {
+    m.push({ dia: -8.3, out: false, texto: 'Buenas, le di 1,500 en efectivo a la señora Carmen, el resto se lo doy la otra quincena.' });
+  }
+  return m.sort((a, b) => a.dia - b.dia);
+}
+function estado(u) {
+  const s = saldoAl(u, 0);
+  if (s <= 0) return { k: 'ok', t: 'Pagado', s };
+  if (u.corte < 0) return { k: 'bad', t: plural(-u.corte, 'día de atraso', 'días de atraso'), s, atraso: -u.corte };
+  if (u.corte <= 7) return { k: 'warn', t: u.corte === 0 ? 'Vence hoy' : 'Vence en ' + plural(u.corte, 'día', 'días'), s };
+  return { k: '', t: 'Al corriente', s };
+}
+const atrasados = () => S.u.filter(u => estado(u).k === 'bad').sort((a, b) => a.corte - b.corte);
+const proximos = () => S.u.filter(u => estado(u).k === 'warn').sort((a, b) => a.corte - b.corte);
+const porVencer = () => S.u.filter(u => u.fin <= 60).sort((a, b) => a.fin - b.fin);
+const fallos = () => S.u.filter(u => (S.msgs[u.id] || []).some(m => m.fail));
+function totales() {
+  const esperado = S.u.reduce((a, u) => a + u.renta, 0);
+  const cobrado = S.u.reduce((a, u) => a + Math.min(u.renta, u.pagos.reduce((x, p) => x + p.monto, 0)), 0);
+  const recargos = S.u.reduce((a, u) => a + recargoDe(u), 0);
+  const pend = u => Math.max(0, u.renta - Math.min(u.renta, u.pagos.reduce((x, p) => x + p.monto, 0)));
+  const vencidas = S.u.filter(u => u.corte < 0);
+  const vencido = vencidas.reduce((a, u) => a + pend(u), 0);
+  const baseVencida = vencidas.reduce((a, u) => a + u.renta, 0);
+  return { esperado, cobrado, pendiente: esperado - cobrado, recargos, vencido, porVencer: esperado - cobrado - vencido, baseVencida };
+}
+const puedeEditar = () => S.rol !== 'ro';
+
+/* ---------- Vista: Hoy ---------- */
+function vHoy() {
+  const t = totales(), at = atrasados(), pr = proximos(), pv = porVencer(), fa = fallos();
+  const conf = Object.keys(S.yaPago).filter(id => estado(S.u.find(u => u.id === id)).s > 0);
+  const deudaTotal = at.reduce((a, u) => a + estado(u).s, 0);
+  const pc = Math.round(t.cobrado / t.esperado * 100);
+  const items = [];
+  conf.forEach(id => { const u = byId(id); items.push(fila({ ic: 'cop', icon: ICON.hand, t: `${u.inq} dice que ya pagó`, s: `${u.nombre} · revisa tu cuenta y confírmalo`, amt: money(estado(u).s), act: `pago:${u.id}` })); });
+  at.forEach(u => { const e = estado(u); items.push(fila({ ic: 'bad', icon: ICON.alert, t: `${u.inq} · ${u.nombre}`, s: `Debe desde el ${fecha(u.corte)} · ${e.t}${u.pagos.length ? ' · pagó una parte' : ''}`, amt: money(e.s), sub: recargoDe(u) ? 'incluye recargo' : '', act: `u:${u.id}` })); });
+  if (S.falla.estado !== 'Resuelto') items.push(fila({ ic: 'warn', icon: ICON.wrench, t: 'Fuga en el lavabo · Depto 101', s: `Reportada por WhatsApp con foto el ${fecha(-1)} · ${S.falla.estado}`, act: 'v:fallas' }));
+  fa.forEach(u => items.push(fila({ ic: 'bad', icon: ICON.send, t: `No se pudo avisar a ${u.inq}`, s: `${u.nombre} · el número no tiene WhatsApp. Revisa el número o avísale tú.`, act: `u:${u.id}` })));
+  pv.forEach(u => items.push(fila({ ic: 'cop', icon: ICON.doc, t: `Contrato por vencer · ${u.nombre}`, s: `${u.inq} · vence el ${fechaL(u.fin)} (en ${u.fin} días)`, act: `u:${u.id}` })));
+  return `
+  <div class="hero">
+    <h1>${at.length ? `${plural(at.length, 'inquilino debe', 'inquilinos deben')} <span class="needs-totals">${money(deudaTotal)}</span>` : 'Todos al corriente'}</h1>
+    <p>Hoy, ${T0.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}. Los avisos salen solos por WhatsApp; aquí solo ves lo que necesita tu atención.</p>
+    <div class="kpis needs-totals">
+      <div class="kpi"><span>Esperado del mes</span><b>${money(t.esperado)}</b></div>
+      <div class="kpi ok"><span>Cobrado</span><b>${money(t.cobrado)}</b></div>
+      <div class="kpi bad"><span>Pendiente</span><b>${money(t.pendiente)}</b></div>
+    </div>
+    <div class="needs-totals"><div class="bar" role="img" aria-label="Cobrado ${pc} por ciento del esperado"><i style="width:${pc}%"></i></div><p class="note" style="margin-top:4px">${pc}% cobrado. Del pendiente, ${money(t.vencido)} ya venció y ${money(t.porVencer)} todavía no vence${t.recargos ? `; además hay ${money(t.recargos)} de recargos` : ''}.</p></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h2>Necesita tu atención</h2><p class="sub">Ordenado por urgencia. Toca uno para ver el detalle.</p><ul class="list">${items.join('') || '<li class="empty">Nada pendiente.</li>'}</ul></div>
+    <div class="card"><h2>Vencen en los próximos 7 días</h2><p class="sub">El aviso previo sale solo ${CONFIG.previo} días antes del corte.</p>
+      <ul class="list">${pr.map(u => fila({ ic: 'ok', icon: ICON.clock, t: `${u.nombre} · ${u.inq}`, s: `Corte el ${fecha(u.corte)} · ${u.corte - CONFIG.previo <= 0 ? (u.falloEnvio ? 'aviso no entregado' : 'aviso enviado') : 'aviso sale el ' + fecha(u.corte - CONFIG.previo)}`, amt: money(u.renta), act: `u:${u.id}` })).join('') || '<li class="empty">Ninguna.</li>'}</ul>
+    </div>
+  </div>
+  <p class="legal">Eco Rentas no recibe ni mueve dinero: tus inquilinos te pagan directo a tu cuenta. Los recibos son comprobantes informativos, no son factura (CFDI).</p>`;
+}
+function fila(o) {
+  return `<li><button class="row" data-act="${esc(o.act)}"><span class="ic ${o.ic}">${o.icon}</span><span class="rt"><b>${esc(o.t)}</b><span>${esc(o.s)}</span></span>${o.amt ? `<span class="amt needs-totals">${esc(o.amt)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>` : ''}</button></li>`;
+}
+const byId = id => S.u.find(u => u.id === id);
+
+/* ---------- Vista: Unidades ---------- */
+function vUnidades() {
+  const F = [['todas', 'Todas'], ['bad', 'Atrasadas'], ['warn', 'Por vencer'], ['ok', 'Pagadas']];
+  const lista = S.u.filter(u => S.filtro === 'todas' || estado(u).k === S.filtro);
+  const props = [...new Set(lista.map(u => u.prop))];
+  return `
+  <div class="hero"><h1>Unidades</h1><p>Cada unidad tiene su inquilino, su día de corte y su referencia de pago única. En el sistema real se cargan con nosotros o por archivo CSV.</p></div>
+  <div class="filters" role="group" aria-label="Filtrar">${F.map(([k, l]) => `<button aria-pressed="${S.filtro === k}" data-act="f:${k}">${l}</button>`).join('')}</div>
+  <div class="card">${props.map(p => `<p class="prop">${esc(p)}</p><ul class="list">${lista.filter(u => u.prop === p).map(u => { const e = estado(u); return `<li><button class="row" data-act="u:${u.id}"><span class="ic ${e.k}">${ICON.doc}</span><span class="rt"><b>${esc(u.nombre)} · ${esc(u.inq)}</b><span>${money(u.renta)} al mes · corte el ${day(u.corte).getDate()}${u.pausa ? ' · avisos en pausa' : ''}</span></span><span class="chip ${e.k}">${esc(e.t)}</span></button></li>`; }).join('')}</ul>`).join('') || '<p class="empty">No hay unidades con este filtro.</p>'}</div>
+  <div class="btns needs-edit"><button class="btn" data-act="alta">Agregar unidad</button></div>`;
+}
+
+/* ---------- Vista: WhatsApp ---------- */
+function vWhatsapp() {
+  const u = byId(S.chat), ms = S.msgs[u.id];
+  let lastDay = null;
+  const body = ms.map((m, i) => {
+    const d = Math.floor(m.dia); let sep = '';
+    if (d !== lastDay) { lastDay = d; sep = `<div class="day">${d === 0 ? 'Hoy' : d === -1 ? 'Ayer' : fechaL(d)}</div>`; }
+    return sep + burbuja(u, m, i);
+  }).join('');
+  return `
+  <div class="hero"><h1>Así le llega a tu inquilino</h1><p>Mensajes de la API oficial de WhatsApp con plantillas aprobadas por Meta. El inquilino contesta en el mismo chat. Prueba los botones como si fueras el inquilino.</p></div>
+  <div class="wawrap">
+    <div class="who" role="group" aria-label="Conversaciones">${['d102', 'c3', 'lb', 'd101', 'c1', 'bod'].map(id => { const x = byId(id), e = estado(x); return `<button aria-pressed="${S.chat === id}" data-act="chat:${id}"><span class="ic ${e.k}" style="width:32px;height:32px">${ICON.send}</span><span><b>${esc(x.inq)}</b><span>${esc(x.nombre)} · ${esc(e.t)}</span></span></button>`; }).join('')}</div>
+    <div class="phone">
+      <div class="phead"><span class="av"><svg class="leaf" style="width:24px;height:24px" viewBox="0 0 64 64"><path d="M14 46C10 30 22 12 54 8c4 20-8 44-40 38z"/><path d="M14 46 54 8"/></svg></span><span><b>Rentas ${esc(CUENTA.dueno.split(' ')[0])}</b><span>Cuenta de empresa · ${esc(u.inq)} lo ve así</span></span></div>
+      <div class="chat" id="chat">${body}</div>
+    </div>
+    <div class="card side"><h3>Calendario de avisos</h3><ol>
+      <li>${CONFIG.previo} días antes del corte: monto, CLABE y referencia.</li>
+      <li>El día de corte: recordatorio corto.</li>
+      ${CONFIG.seguimientos.map((k, i) => `<li>Día +${k}: seguimiento ${i + 1}${i === 2 ? ', firme y sin amenazas' : ''}.</li>`).join('')}
+      <li>Al registrar el pago: recibo en PDF.</li></ol>
+      <p class="note" style="margin-top:10px">Se detiene solo cuando el saldo queda en cero, o cuando pausas los avisos de ese inquilino. Si un envío falla, te avisamos.</p></div>
+  </div>`;
+}
+function burbuja(u, m, i) {
+  const h = ['9:00', '9:00', '9:01'][i % 3];
+  if (!m.out) return `<div class="msg in">${m.foto ? fotoFalla() : ''}${esc(m.texto)}<span class="meta">${m.hora || '18:42'}</span></div>`;
+  if (m.libre) return `<div class="msg out">${esc(m.texto)}<span class="meta">${m.hora || '18:42'} ✓✓</span></div>`;
+  let txt;
+  if (m.tipo === 'recibo') txt = TPL.recibo(u, m.pago, saldoAl(u, m.pago.dia));
+  else if (m.tipo === 'falla_estado') txt = TPL.falla_estado(u, m.estado);
+  else txt = TPL[m.tipo](u, saldoAl(u, m.dia), Math.round(m.dia - u.corte));
+  const doc = m.tipo === 'recibo' ? `<div class="doc"><span class="pdf">PDF</span><span>Comprobante ${folioTxt(m.pago.folio)}.pdf</span></div>` : '';
+  const bts = BOTONES[m.tipo];
+  const ultimo = S.msgs[u.id].filter(x => x.out && BOTONES[x.tipo]).pop() === m;
+  const activo = ultimo && estado(u).s > 0 && !S.yaPago[u.id] && !m.fail;
+  return `<div class="msg out${m.fail ? ' fail' : ''}"><span class="tpl">Plantilla · ecorentas_${m.tipo}</span>${doc}${esc(txt)}${bts ? `<div class="qr">${bts.map(b => `<button ${activo ? '' : 'disabled'} data-act="qr:${u.id}:${esc(b)}">${esc(b)}</button>`).join('')}</div>` : ''}<span class="meta">${m.hora || h} ${m.fail ? '· no entregado: ' + esc(m.fail) : '✓✓'}</span></div>`;
+}
+function fotoFalla() {
+  return `<svg class="photo" viewBox="0 0 240 160" role="img" aria-label="Foto de ejemplo: lavabo con gotera y una cubeta"><rect width="240" height="160" fill="#d9d3c7"/><rect x="0" y="118" width="240" height="42" fill="#b9ae9c"/><rect x="50" y="40" width="140" height="22" rx="6" fill="#f4f4f2"/><rect x="70" y="62" width="100" height="52" fill="#8c6b4f"/><line x1="120" y1="62" x2="120" y2="114" stroke="#6f533c" stroke-width="2"/><circle cx="110" cy="88" r="3" fill="#5a412e"/><circle cx="130" cy="88" r="3" fill="#5a412e"/><path d="M115 30v10M112 30h12" stroke="#9aa3a8" stroke-width="5" stroke-linecap="round"/><path d="M96 114c0 0-3 8 0 10s3-10 0-10z" fill="#5aa0d6"/><path d="M78 126h46l-5 26H83z" fill="#2f7bbd"/><ellipse cx="101" cy="126" rx="23" ry="4" fill="#5aa0d6"/><text x="8" y="152" font-size="10" fill="#4a4237" font-family="sans-serif">Foto de ejemplo</text></svg>`;
+}
+
+/* ---------- Vista: Fallas ---------- */
+function vFallas() {
+  const u = byId('d101'), est = S.falla.estado;
+  const EST = ['Nuevo', 'En proceso', 'Resuelto'];
+  return `
+  <div class="hero"><h1>Fallas reportadas</h1><p>El inquilino reporta por WhatsApp con texto y foto, o escaneando el QR de su puerta. Queda registrado con fecha y unidad; cuando cambias el estado, le llega un aviso.</p></div>
+  <div class="cols"><div class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h2 style="flex:1">Fuga en el lavabo · ${esc(u.nombre)}</h2><span class="chip ${est === 'Resuelto' ? 'ok' : est === 'Nuevo' ? 'bad' : 'warn'}">${est}</span></div>
+    ${fotoFalla().replace('class="photo"', 'class="photo" style="max-width:100%"')}
+    <p style="margin-top:8px">«Hola, el lavabo del baño está goteando por abajo del mueble. Ya puse una cubeta.»</p>
+    <p class="note" style="margin-top:6px">${esc(u.inq)} · ${fechaL(S.falla.dia)}, 18:42 · por WhatsApp</p>
+    <div class="field needs-edit"><label>Cambiar estado</label><div class="seg" role="group">${EST.map(e => `<button aria-pressed="${e === est}" data-act="falla:${e}">${e}</button>`).join('')}</div></div>
+  </div>
+  <div class="card"><h2>Gasto de esta falla</h2><p class="sub">Si pagas al plomero, regístralo para que salga en el reporte del mes de esta unidad.</p><p class="note">En el prototipo el gasto de ejemplo ya está cargado en el Reporte (Depto 101).</p></div></div>`;
+}
+
+/* ---------- Vista: Reporte ---------- */
+function vReporte() {
+  const t = totales();
+  const filas = S.u.map(u => {
+    const cob = Math.min(u.renta, u.pagos.reduce((a, p) => a + p.monto, 0));
+    const g = GASTOS.filter(x => x.id === u.id).reduce((a, x) => a + x.monto, 0);
+    return { u, cob, g, neto: cob - g };
+  });
+  const max = Math.max(...S.u.map(u => u.renta));
+  const morosidad = t.baseVencida ? Math.round(t.vencido / t.baseVencida * 100) : 0;
+  const gastos = GASTOS.reduce((a, x) => a + x.monto, 0);
+  return `
+  <div class="hero"><h1>Este mes llevas ${money(t.cobrado)} cobrado de ${money(t.esperado)}</h1><p>Morosidad del ${morosidad}% de las rentas que ya vencieron (${money(t.vencido)} sin pagar); ${money(t.porVencer)} todavía no vence. Gastos registrados: ${money(gastos)}. Rendimiento neto a hoy: ${money(t.cobrado - gastos)}.</p></div>
+  <div class="card"><h2>Por unidad</h2><p class="sub">Barra verde: cobrado. Barra terracota: lo que falta de la renta. Datos de ejemplo.</p>
+  <ul class="list">${filas.map(f => `<li class="row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px"><span><b>${esc(f.u.nombre)}</b> <span class="note">${esc(f.u.inq)}</span></span><span class="amt">${money(f.neto)}<small>neto${f.g ? ' · gastos ' + money(f.g) : ''}</small></span><span style="grid-column:1/-1"><span class="bar" style="width:${Math.round(f.u.renta / max * 100)}%"><i style="width:${f.cob / f.u.renta * 100}%"></i><i style="width:${100 - f.cob / f.u.renta * 100}%"></i></span></span></li>`).join('')}</ul></div>
+  <div class="card" style="margin-top:18px"><h2>Gastos del mes</h2><ul class="list">${GASTOS.map(x => `<li class="row"><span class="rt"><b>${esc(x.concepto)}</b><span>${esc(byId(x.id).nombre)}</span></span><span class="amt">${money(x.monto)}</span></li>`).join('')}</ul>
+  <div class="btns"><button class="btn sec" data-act="toast:En el sistema real se descarga en Excel y en PDF.">Exportar a Excel</button><button class="btn sec" data-act="toast:En el sistema real se descarga en Excel y en PDF.">Exportar a PDF</button></div></div>`;
+}
+
+/* ---------- Hojas ---------- */
+function abrir(html) { $('#sheet-in').innerHTML = html; $('#sheet').classList.add('on'); $('#sheet-in').querySelector('button,input,select')?.focus(); }
+function cerrar() { $('#sheet').classList.remove('on'); }
+const cab = t => `<div class="sheet-h"><h2 id="sheet-t">${t}</h2><button class="x" data-act="cerrar" aria-label="Cerrar">${ICON.x}</button></div>`;
+
+function hojaUnidad(id) {
+  const u = byId(id), e = estado(u);
+  const tl = S.msgs[u.id].filter(m => m.out).map(m => `<li><time>${fecha(Math.floor(m.dia))}</time><span>${m.libre ? 'Respuesta al reporte de falla' : nombreTpl(m)}${m.fail ? ' · <b style="color:var(--red)">no entregado</b>' : ''}</span></li>`).join('');
+  abrir(`${cab(esc(u.nombre) + ' · ' + esc(u.inq))}
+  <p style="margin-bottom:12px"><span class="chip ${e.k}">${esc(e.t)}</span> ${u.pausa ? `<span class="chip cop">Avisos en pausa: ${esc(u.pausa)}</span>` : ''}</p>
+  <dl class="facts">
+    <div><dt>Renta</dt><dd>${money(u.renta)}</dd></div>
+    <div class="needs-totals"><dt>Saldo hoy</dt><dd>${money(e.s)}</dd></div>
+    <div><dt>Día de corte</dt><dd>${day(u.corte).getDate()} de cada mes</dd></div>
+    <div><dt>Referencia de pago</dt><dd>${u.ref}</dd></div>
+    <div><dt>Recargo por atraso</dt><dd>${u.recargo ? money(u.recargo) + ` después de ${u.gracia} días` : 'Sin recargo'}</dd></div>
+    <div><dt>Depósito</dt><dd>${money(u.dep)}</dd></div>
+    <div><dt>WhatsApp</dt><dd>55 0000 ${u.ref.slice(-4)}</dd></div>
+    <div><dt>Contrato termina</dt><dd>${fechaL(u.fin)}</dd></div>
+  </dl>
+  ${u.pagos.length ? `<h3 style="margin-top:16px;font-size:15px">Pagos</h3><ul class="timeline">${u.pagos.map(p => `<li><time>${fecha(p.dia)}</time><span>${money(p.monto)} · ${esc(p.metodo)} · folio ${folioTxt(p.folio)} <button class="chip ok" data-act="recibo:${u.id}:${p.folio}">Ver recibo</button></span></li>`).join('')}</ul>` : ''}
+  <h3 style="margin-top:16px;font-size:15px">Avisos enviados</h3><ul class="timeline">${tl || '<li class="empty">Todavía no sale ningún aviso este mes.</li>'}</ul>
+  <div class="btns">
+    ${e.s > 0 ? `<button class="btn needs-edit" data-act="pago:${u.id}">Registrar pago</button>` : ''}
+    <button class="btn sec needs-edit ${S.rol === 'cob' ? 'needs-totals' : ''}" data-act="pausa:${u.id}">${u.pausa ? 'Reanudar avisos' : 'Pausar avisos'}</button>
+    <button class="btn sec" data-act="chat:${u.id}">Ver chat</button>
+  </div>`);
+}
+const nombreTpl = m => ({ aviso_previo: 'Aviso 3 días antes', dia_corte: 'Aviso del día de corte', seguimiento_1: 'Seguimiento día +2', seguimiento_2: 'Seguimiento día +5', seguimiento_3: 'Seguimiento día +10', recibo: 'Recibo ' + (m.pago ? folioTxt(m.pago.folio) : ''), falla_estado: 'Aviso de falla: ' + (m.estado || '') })[m.tipo] || m.tipo;
+
+function hojaPago(id) {
+  const u = byId(id), s = estado(u).s;
+  abrir(`${cab('Registrar pago · ' + esc(u.nombre))}
+  <p class="note">${esc(u.inq)} debe ${money(s)}${recargoDe(u) ? ' (incluye recargo de ' + money(recargoDe(u)) + ')' : ''}. Un pago parcial se aplica a la deuda más antigua.</p>
+  ${S.yaPago[u.id] ? `<p class="legal" style="margin-top:10px">${esc(u.inq)} tocó «Ya pagué». Revisa tu cuenta y busca la referencia <b>${u.ref}</b> antes de confirmar.</p>` : ''}
+  <div class="field"><label for="p-monto">Monto recibido (MXN)</label><input id="p-monto" inputmode="numeric" value="${s}"></div>
+  <div class="field"><label>¿Cómo pagó?</label><div class="seg" role="group" id="p-met"><button aria-pressed="true" data-act="met">Transferencia</button><button aria-pressed="false" data-act="met">Efectivo</button></div></div>
+  <div class="btns"><button class="btn" data-act="confirmar:${u.id}">Confirmar y mandar recibo</button><button class="btn sec" data-act="cerrar">Cancelar</button></div>`);
+}
+function hojaRecibo(u, p) {
+  const saldo = saldoAl(u, p.dia);
+  abrir(`${cab('Recibo ' + folioTxt(p.folio))}
+  <div class="recibo">
+    <div class="rh"><div><b>Comprobante de pago</b><div>Folio ${folioTxt(p.folio)}</div></div><div style="text-align:right">${esc(CUENTA.titular)}<br>${fechaL(p.dia)}</div></div>
+    <table><tr><td>Recibimos de</td><td>${esc(u.inq)}</td></tr><tr><td>Unidad</td><td>${esc(u.prop)}, ${esc(u.nombre)}</td></tr><tr><td>Periodo</td><td>${day(u.corte).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</td></tr><tr><td>Forma de pago</td><td>${esc(p.metodo)}</td></tr><tr><td>Monto</td><td>${money(p.monto)}</td></tr><tr><td>Saldo pendiente</td><td>${money(saldo)}</td></tr></table>
+    <p class="aviso">Comprobante informativo. No es factura (CFDI). Generado por Eco Rentas con datos de ejemplo.</p>
+  </div>
+  <p class="note" style="margin-top:10px">Se envía solo por WhatsApp a ${esc(u.inq)} al registrar el pago.</p>
+  <div class="btns"><button class="btn sec" data-act="chat:${u.id}">Ver en el chat</button></div>`);
+}
+function hojaPausa(id) {
+  const u = byId(id);
+  if (u.pausa) { u.pausa = null; aviso(`Avisos reanudados para ${u.inq}.`); return hojaUnidad(id); }
+  abrir(`${cab('Pausar avisos · ' + esc(u.inq))}<p class="note">Mientras esté en pausa no sale ningún mensaje automático a este inquilino. Sigues viendo su saldo.</p>
+  <div class="field"><label>Motivo</label><div class="seg" role="group">${['Le di prórroga', 'Hay un pleito', 'Paga en efectivo'].map(m => `<button aria-pressed="false" data-act="pausar:${u.id}:${m}">${m}</button>`).join('')}</div></div>`);
+}
+function hojaAlta() {
+  abrir(`${cab('Agregar unidad')}
+  <p class="note">En el piloto la cargamos contigo. Aquí puedes ver qué datos pedimos.</p>
+  <div class="field"><label for="a-uni">Unidad</label><input id="a-uni" placeholder="Cuarto 5"></div>
+  <div class="field"><label for="a-inq">Inquilino</label><input id="a-inq" placeholder="Nombre y apellido"></div>
+  <div class="field"><label for="a-wa">WhatsApp del inquilino</label><input id="a-wa" inputmode="tel" placeholder="55 0000 0000"></div>
+  <div class="field"><label for="a-renta">Renta mensual (MXN)</label><input id="a-renta" inputmode="numeric" placeholder="3500"></div>
+  <div class="field"><label for="a-corte">Día de corte</label><input id="a-corte" inputmode="numeric" placeholder="5"></div>
+  <div class="field"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input id="a-ok" type="checkbox" style="width:22px;min-height:22px;margin-top:2px"> El inquilino aceptó recibir avisos de renta por WhatsApp (se guarda la fecha y cómo lo aceptó).</label></div>
+  <p class="legal">Eco Rentas no emite CFDI ni recibe pagos. El dinero va directo a tu cuenta.</p>
+  <div class="btns"><button class="btn" data-act="guardar-alta">Guardar unidad</button><button class="btn sec" data-act="cerrar">Cancelar</button></div>`);
+}
+
+/* ---------- Acciones ---------- */
+function aviso(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove('on'), 3200); }
+let VISTA = 'hoy';
+const VISTAS = { hoy: vHoy, unidades: vUnidades, whatsapp: vWhatsapp, fallas: vFallas, reporte: vReporte };
+function render() {
+  if (S.rol === 'cob' && VISTA === 'reporte') VISTA = 'hoy';
+  document.body.className = S.rol === 'ro' ? 'ro' : S.rol === 'cob' ? 'cob' : '';
+  for (const k in VISTAS) { const el = $('#v-' + k); el.classList.toggle('on', k === VISTA); if (k === VISTA) el.innerHTML = VISTAS[k](); }
+  document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === VISTA ? 'page' : 'false'));
+  const n = atrasados().length + Object.keys(S.yaPago).filter(id => estado(byId(id)).s > 0).length;
+  $('#dot-hoy').hidden = !n; $('#dot-hoy').textContent = n;
+  $('#dot-fallas').hidden = S.falla.estado !== 'Nuevo'; $('#dot-fallas').textContent = 1;
+  if (VISTA === 'whatsapp') { const c = $('#chat'); c.scrollTop = c.scrollHeight; }
+  guardar();
+}
+function ir(v) { if (location.hash !== '#' + v) location.hash = v; else { VISTA = v; render(); } }
+function ahoraTxt() { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) { if (e.target === $('#sheet')) cerrar(); return; }
+  const [a, x, y] = b.dataset.act.split(':');
+  const editar = ['pago', 'confirmar', 'pausa', 'pausar', 'falla', 'alta', 'guardar-alta'];
+  if (editar.includes(a) && !puedeEditar()) return aviso('En modo solo lectura no se puede cambiar nada.');
+  switch (a) {
+    case 'u': return hojaUnidad(x);
+    case 'v': cerrar(); return ir(x);
+    case 'f': S.filtro = x; return render();
+    case 'cerrar': return cerrar();
+    case 'chat': S.chat = x; cerrar(); return ir('whatsapp');
+    case 'pago': return hojaPago(x);
+    case 'pausa': return hojaPausa(x);
+    case 'pausar': { const u = byId(x); u.pausa = y; aviso(`Avisos en pausa para ${u.inq}.`); render(); return hojaUnidad(x); }
+    case 'met': b.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); return;
+    case 'confirmar': {
+      const u = byId(x), monto = Math.round(Number(String($('#p-monto').value).replace(/[^\d.]/g, '')));
+      if (!monto || monto <= 0) return aviso('Escribe el monto que recibiste.');
+      const metodo = $('#p-met [aria-pressed=true]').textContent;
+      const p = { monto, dia: 0, metodo, folio: ++folio };
+      u.pagos.push(p); delete S.yaPago[u.id];
+      S.msgs[u.id].push({ dia: 0.9, tipo: 'recibo', out: true, pago: p, hora: ahoraTxt() });
+      render(); hojaRecibo(u, p); return aviso(`Pago registrado. Recibo ${folioTxt(p.folio)} enviado a ${u.inq} por WhatsApp.`);
+    }
+    case 'recibo': { const u = byId(x); return hojaRecibo(u, u.pagos.find(p => p.folio == y)); }
+    case 'qr': {
+      const u = byId(x), t = ahoraTxt();
+      S.msgs[u.id].push({ dia: 0.95, out: false, texto: y, hora: t });
+      if (y === 'Ya pagué') { S.yaPago[u.id] = 1; S.msgs[u.id].push({ dia: 0.96, out: true, libre: true, hora: t, texto: `Gracias, ${nom(u)}. Le avisamos a la dueña para que lo confirme en su cuenta. En cuanto lo registre te llega tu comprobante.` }); aviso(`Al panel de la dueña llegó: «${u.inq} dice que ya pagó».`); }
+      else S.msgs[u.id].push({ dia: 0.96, out: true, libre: true, hora: t, texto: 'Claro. Escribe aquí tu duda o la fecha que propones y se la pasamos a la dueña.' });
+      return render();
+    }
+    case 'falla': {
+      S.falla.estado = x; const u = byId('d101');
+      S.msgs.d101.push({ dia: 0.9, tipo: 'falla_estado', estado: x, out: true, hora: ahoraTxt() });
+      render(); return aviso(`Estado: ${x}. ${u.inq} recibió el aviso por WhatsApp.`);
+    }
+    case 'alta': return hojaAlta();
+    case 'guardar-alta': {
+      const n = $('#a-uni').value.trim(), i = $('#a-inq').value.trim(), r = Number($('#a-renta').value.replace(/[^\d]/g, '')), c = Math.min(28, Math.max(1, Number($('#a-corte').value) || 1));
+      if (!n || !i || !r) return aviso('Falta la unidad, el inquilino o la renta.');
+      if (!$('#a-ok').checked) return aviso('Sin la aceptación del inquilino no le podemos escribir por WhatsApp.');
+      let off = c - T0.getDate(); if (off < -20) off += 30;
+      const id = 'n' + Date.now();
+      S.u.push({ id, prop: 'Nuevas', nombre: n, tipo: 'Otro', renta: r, corte: off, inq: i, ref: 'N' + String(S.u.length + 1) + '-' + (2040 + S.u.length + 1), fin: 365, dep: r, gracia: 5, recargo: 0, pagos: [] });
+      S.msgs[id] = [{ dia: 0.5, out: true, libre: true, texto: `Hola ${i.split(' ')[0]}, ya quedó registrada tu renta de ${n}. Por aquí te llegarán los recordatorios y tus comprobantes.` }];
+      cerrar(); S.filtro = 'todas'; render(); return aviso(`${n} agregada. Mensaje de bienvenida enviado a ${i}.`);
+    }
+    case 'toast': return aviso(b.dataset.act.slice(6));
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+$('#rol').addEventListener('change', e => { S.rol = e.target.value; render(); aviso({ dueno: 'Ves todo.', cob: 'El cobrador registra pagos y ve atrasos, sin ver totales ni el reporte.', ro: 'Solo lectura: para un socio o familiar.' }[S.rol]); });
+addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VISTAS[v]) { VISTA = v; render(); } });
+
+/* Estado para recargas de la página (sin datos sensibles). */
+function guardar() { window.claude?.hot?.snapshot?.(() => ({ S, folio, VISTA })); }
+function start(d) {
+  nuevo();
+  if (d && d.S && d.S.u) { S = d.S; folio = d.folio; }
+  const v = location.hash.slice(1); VISTA = VISTAS[v] ? v : 'hoy';
+  $('#rol').value = S.rol; render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
