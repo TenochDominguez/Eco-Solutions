@@ -139,6 +139,9 @@ button.row:hover .rt b{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.pasos li.va .ic{animation:none}}
 .auto{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .auto .btn{width:100%;margin-top:8px;font-size:14px}
+.flujo{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--soft)}
+.flujo li:not(:last-child)::after{content:'→';margin-left:6px}
+.tkmeta{margin-top:8px;font-size:14px;color:var(--soft)}
 .side ol{margin:0;padding-left:20px;font-size:14px;color:var(--soft);display:grid;gap:6px}
 
 /* Hoja */
@@ -259,10 +262,24 @@ const GASTOS = [
   { id: 'c2', concepto: 'Luz de áreas comunes (parte)', monto: 220 }
 ];
 
+/* Tickets de fallas (datos de ejemplo). */
+const TK_EST = ['Nuevo', 'Asignado', 'En reparación', 'Reparado', 'Cerrado'];
+const PROV = { 'Plomería': 'Plomero (ejemplo)', 'Electricidad': 'Electricista (ejemplo)', 'Herrería': 'Herrero (ejemplo)', 'Cerrajería': 'Cerrajero (ejemplo)' };
+const TICKETS = [
+  { id: 'T-0001', u: 'd101', titulo: 'Fuga en el lavabo', cat: 'Plomería', urg: false, dia: -1, hora: '18:42', texto: 'Hola, el lavabo del baño está goteando por abajo del mueble. Ya puse una cubeta.', foto: true, estado: 'Nuevo', asig: '', visita: '', costo: 0, paga: 'Dueña', hist: [{ dia: -1, t: 'Reportado por WhatsApp con foto' }] },
+  { id: 'T-0002', u: 'lb', titulo: 'La cortina del local no baja completa', cat: 'Herrería', urg: true, dia: -1, hora: '8:05', texto: 'Buen día, la cortina del local no baja completa y no puedo cerrar en la noche.', foto: 'Cortina del local trabada a media altura', estado: 'Asignado', asig: 'Proveedor', visita: 'hoy a las 10 AM', costo: 0, paga: 'Dueña', hist: [{ dia: -1, t: 'Reportado por WhatsApp con foto. Marcado urgente: el local no se puede cerrar' }, { dia: -0.9, t: 'Asignado a Herrero (ejemplo). Visita: mañana a las 10 AM' }] },
+  { id: 'T-0003', u: 'd201', titulo: 'El apagador de la recámara no prende', cat: 'Electricidad', urg: false, dia: -12, hora: '20:10', texto: 'El apagador de la recámara ya no prende la luz.', foto: 'Apagador de la recámara', estado: 'Cerrado', asig: 'Administrador', visita: '', costo: 350, paga: 'Dueña', hist: [{ dia: -12, t: 'Reportado por WhatsApp con foto' }, { dia: -11, t: 'Asignado al administrador' }, { dia: -10, t: 'Reparado. Costo 350 pesos, lo paga la dueña' }, { dia: -9, t: 'El inquilino confirmó que quedó bien. Cerrado' }] }
+];
+const tk = id => S.tickets.find(t => t.id === id);
+const quien = (a, t) => a === 'Dueña' ? CUENTA.dueno : a === 'Administrador' ? 'el administrador' : a === 'Proveedor' ? (PROV[t.cat] || 'Proveedor (ejemplo)') : 'sin asignar';
+function gastosMes() {
+  return GASTOS.concat(S.tickets.filter(t => t.costo > 0 && t.paga === 'Dueña').map(t => ({ id: t.u, concepto: `${t.titulo} (${t.id})`, monto: t.costo })));
+}
+
 let S, folio;
 function nuevo() {
   folio = 40;
-  S = { u: BASE.map(b => ({ ...b, pagos: b.pagos.map(p => ({ ...p })) })), msgs: {}, falla: { estado: 'Nuevo', dia: -1 }, yaPago: {}, verif: {}, auto: [], rol: 'dueno', chat: 'd102', filtro: 'todas' };
+  S = { u: BASE.map(b => ({ ...b, pagos: b.pagos.map(p => ({ ...p })) })), msgs: {}, falla: { estado: 'Nuevo', dia: -1 }, yaPago: {}, verif: {}, auto: [], tickets: TICKETS.map(t => ({ ...t, hist: t.hist.map(h => ({ ...h })) })), tkn: 3, tkFiltro: 'abiertos', rol: 'dueno', chat: 'd102', filtro: 'todas' };
   for (const u of S.u) u.pagos.forEach(p => p.folio = ++folio);
   for (const u of S.u) S.msgs[u.id] = historial(u);
 }
@@ -276,8 +293,16 @@ const TPL = {
   seguimiento_3: (u, s) => `Hola ${nom(u)}, seguimos sin registrar el pago de la renta de ${u.nombre}, vencida desde el ${fechaL(u.corte)}. Saldo a hoy: ${money(s)}.\n\nTe pedimos pagar o acordar una fecha con ${CUENTA.dueno} respondiendo a este mensaje. Gracias por tu atención.`,
   recibo: (u, p, saldo) => `Hola ${nom(u)}, registramos tu pago de ${u.nombre} por ${money(p.monto)} el ${fechaL(p.dia)}. Folio: ${folioTxt(p.folio)}. Saldo pendiente: ${money(saldo)}.\n\nTe enviamos tu comprobante. Es un comprobante informativo, no es factura (CFDI).`,
   comprobante_pendiente: u => `Hola ${nom(u)}, todavía no vemos reflejado el depósito de tu comprobante de ${u.nombre}.\n\n¿Nos confirmas a qué CLABE lo enviaste? La cuenta correcta es ${CUENTA.clabe} a nombre de ${CUENTA.titular}. Si ya se reflejó, aquí te mandamos tu recibo. Gracias.`,
-  falla_estado: (u, est) => `Hola ${nom(u)}, tu reporte de ${u.nombre} del ${fechaL(S.falla.dia)} cambió a: ${est}.\n\nSi necesitas agregar algo, responde a este mensaje. Gracias por avisar.`
+  falla_estado: (u, est) => `Hola ${nom(u)}, tu reporte de ${u.nombre} del ${fechaL(S.falla.dia)} cambió a: ${est}.\n\nSi necesitas agregar algo, responde a este mensaje. Gracias por avisar.`,
+  ticket_estado: (u, m) => ({
+    'Nuevo': `Hola ${nom(u)}, tu reporte ${m.tk} de ${u.nombre} sigue registrado y pendiente de asignar. Te avisamos en cuanto alguien lo tome.`,
+    'Asignado': `Hola ${nom(u)}, tu reporte ${m.tk} de ${u.nombre} ya tiene quién lo atienda: ${m.quien}.${m.visita ? ` Visita: ${m.visita}.` : ' Te avisamos el día de la visita.'}\n\nSi necesitas agregar algo, responde a este mensaje.`,
+    'En reparación': `Hola ${nom(u)}, ya están trabajando en tu reporte ${m.tk} de ${u.nombre}. Te avisamos cuando quede.`,
+    'Reparado': `Hola ${nom(u)}, tu reporte ${m.tk} de ${u.nombre} quedó marcado como reparado.\n\n¿Quedó bien? Toca un botón. Si no contestas en 3 días, lo damos por cerrado.`,
+    'Cerrado': `Hola ${nom(u)}, cerramos tu reporte ${m.tk} de ${u.nombre}. Gracias por avisar.\n\nSi vuelve a pasar, mándanos foto por aquí.`
+  })[m.estado]
 };
+const TK_TPL = { 'Nuevo': 'ticket_pendiente', 'Asignado': 'ticket_asignado', 'En reparación': 'ticket_en_reparacion', 'Reparado': 'ticket_reparado', 'Cerrado': 'ticket_cerrado' };
 const BOTONES = { aviso_previo: ['Ya pagué', 'Tengo una duda'], dia_corte: ['Ya pagué', 'Tengo una duda'], seguimiento_1: ['Ya pagué', 'Hablar con el dueño'], seguimiento_2: ['Ya pagué', 'Hablar con el dueño'], seguimiento_3: ['Ya pagué', 'Hablar con el dueño'] };
 const nom = u => u.inq.split(' ')[0];
 const folioTxt = n => 'R-' + String(n).padStart(5, '0');
@@ -307,6 +332,19 @@ function historial(u) {
   if (u.id === 'd101') {
     m.push({ dia: -1.1, out: false, texto: 'Hola, el lavabo del baño está goteando por abajo del mueble. Ya puse una cubeta.', foto: true });
     m.push({ dia: -1.09, out: true, libre: true, texto: 'Recibimos tu reporte de falla de Depto 101 con foto. Ya le avisamos a la dueña y aquí te avisamos cuando cambie.' });
+  }
+  if (u.id === 'lb') {
+    m.push({ dia: -0.95, out: false, hora: '8:05', texto: 'Buen día, la cortina del local no baja completa y no puedo cerrar en la noche.', foto: 'Cortina del local trabada a media altura' });
+    m.push({ dia: -0.94, out: true, libre: true, hora: '8:05', texto: 'Recibimos tu reporte con foto. Tu folio es T-0002. Lo marcamos como urgente y ya le avisamos a la dueña.' });
+    m.push({ dia: -0.9, out: true, tipo: 'ticket_estado', tk: 'T-0002', estado: 'Asignado', quien: 'Herrero (ejemplo)', visita: 'mañana a las 10 AM', hora: '9:20' });
+  }
+  if (u.id === 'd201') {
+    m.push({ dia: -12, out: false, hora: '20:10', texto: 'El apagador de la recámara ya no prende la luz.', foto: 'Apagador de la recámara' });
+    m.push({ dia: -11.99, out: true, libre: true, hora: '20:10', texto: 'Recibimos tu reporte con foto. Tu folio es T-0003. Ya le avisamos a la dueña.' });
+    m.push({ dia: -11, out: true, tipo: 'ticket_estado', tk: 'T-0003', estado: 'Asignado', quien: 'el administrador', visita: '', hora: '10:00' });
+    m.push({ dia: -10, out: true, tipo: 'ticket_estado', tk: 'T-0003', estado: 'Reparado', hora: '17:30' });
+    m.push({ dia: -9.9, out: false, hora: '18:02', texto: 'Quedó bien' });
+    m.push({ dia: -9.89, out: true, tipo: 'ticket_estado', tk: 'T-0003', estado: 'Cerrado', hora: '18:02' });
   }
   if (u.id === 'c3') {
     m.push({ dia: -8.3, out: false, texto: 'Buenas, le di 1,500 en efectivo a la señora Carmen, el resto se lo doy la otra quincena.' });
@@ -347,7 +385,7 @@ function vHoy() {
   Object.entries(S.verif || {}).filter(([, v]) => v.estado === 'revisar').forEach(([id, v]) => { const u = byId(id); items.push(fila({ ic: 'warn', icon: ICON.doc, t: `Comprobante por revisar · ${u.inq}`, s: `${u.nombre} · ${v.motivo}`, amt: money(v.monto), act: `rev:${id}` })); });
   (S.auto || []).forEach(a => { const u = byId(a.id); items.push(fila({ ic: 'ok', icon: ICON.check, t: `Pago verificado solo · ${u.inq}`, s: `${u.nombre} · comprobante, aviso del banco y Banxico coinciden · recibo ${folioTxt(a.folio)} enviado`, amt: money(a.monto), act: `recibo:${a.id}:${a.folio}` })); });
   at.forEach(u => { const e = estado(u); items.push(fila({ ic: 'bad', icon: ICON.alert, t: `${u.inq} · ${u.nombre}`, s: `Debe desde el ${fecha(u.corte)} · ${e.t}${u.pagos.length ? ' · pagó una parte' : ''}`, amt: money(e.s), sub: recargoDe(u) ? 'incluye recargo' : '', act: `u:${u.id}` })); });
-  if (S.falla.estado !== 'Resuelto') items.push(fila({ ic: 'warn', icon: ICON.wrench, t: 'Fuga en el lavabo · Depto 101', s: `Reportada por WhatsApp con foto el ${fecha(-1)} · ${S.falla.estado}`, act: 'v:fallas' }));
+  S.tickets.filter(t => t.estado !== 'Cerrado').forEach(t => items.push(fila({ ic: t.urg || t.reabierto ? 'bad' : 'warn', icon: ICON.wrench, t: `${t.titulo} · ${byId(t.u).nombre}`, s: `${t.id} · ${t.reabierto ? 'reabierto, sigue fallando' : t.estado}${t.asig ? ' · ' + quien(t.asig, t) : ''}${t.urg ? ' · urgente' : ''}`, act: `tk:${t.id}` })));
   fa.forEach(u => items.push(fila({ ic: 'bad', icon: ICON.send, t: `No se pudo avisar a ${u.inq}`, s: `${u.nombre} · el número no tiene WhatsApp. Revisa el número o avísale tú.`, act: `u:${u.id}` })));
   pv.forEach(u => items.push(fila({ ic: 'cop', icon: ICON.doc, t: `Contrato por vencer · ${u.nombre}`, s: `${u.inq} · vence el ${fechaL(u.fin)} (en ${u.fin} días)`, act: `u:${u.id}` })));
   return `
@@ -409,16 +447,22 @@ function vWhatsapp() {
       ${CONFIG.seguimientos.map((k, i) => `<li>Día +${k}: seguimiento ${i + 1}${i === 2 ? ', firme y sin amenazas' : ''}.</li>`).join('')}
       <li>Al registrar el pago: recibo en PDF.</li></ol>
       <p class="note" style="margin-top:10px">Se detiene solo cuando el saldo queda en cero, o cuando pausas los avisos de ese inquilino. Si un envío falla, te avisamos.</p>
-      ${bloqueAuto(u)}</div>
+      ${bloqueAuto(u)}${bloqueTicket(u)}</div>
   </div>`;
 }
 function burbuja(u, m, i) {
   const h = ['9:00', '9:00', '9:01'][i % 3];
-  if (!m.out) return `<div class="msg in">${m.foto ? fotoFalla() : ''}${m.comp ? fotoComp(m.comp) : ''}${esc(m.texto)}<span class="meta">${m.hora || '18:42'}</span></div>`;
+  if (!m.out) return `<div class="msg in">${m.foto === true ? fotoFalla() : m.foto ? fotoGen(m.foto) : ''}${m.comp ? fotoComp(m.comp) : ''}${esc(m.texto)}<span class="meta">${m.hora || '18:42'}</span></div>`;
   if (m.libre) return `<div class="msg out">${esc(m.texto)}<span class="meta">${m.hora || '18:42'} ✓✓</span></div>`;
   let txt;
   if (m.tipo === 'recibo') txt = TPL.recibo(u, m.pago, saldoAl(u, m.pago.dia));
   else if (m.tipo === 'falla_estado') txt = TPL.falla_estado(u, m.estado);
+  else if (m.tipo === 'ticket_estado') {
+    const t = tk(m.tk), ult = t && S.msgs[u.id].filter(x => x.tk === m.tk && x.tipo === 'ticket_estado').pop() === m;
+    const act = ult && t.estado === 'Reparado' && m.estado === 'Reparado';
+    const bt = m.estado === 'Reparado' ? `<div class="qr">${['Quedó bien', 'Sigue fallando'].map(b => `<button ${act ? '' : 'disabled'} data-act="tkqr:${m.tk}:${b}">${b}</button>`).join('')}</div>` : '';
+    return `<div class="msg out"><span class="tpl">Plantilla · ecorentas_${TK_TPL[m.estado]}</span>${esc(TPL.ticket_estado(u, m))}${bt}<span class="meta">${m.hora || h} ✓✓</span></div>`;
+  }
   else txt = TPL[m.tipo](u, saldoAl(u, m.dia), Math.round(m.dia - u.corte));
   const doc = m.tipo === 'recibo' ? `<div class="doc"><span class="pdf">PDF</span><span>Comprobante ${folioTxt(m.pago.folio)}.pdf</span></div>` : '';
   const bts = BOTONES[m.tipo];
@@ -428,6 +472,10 @@ function burbuja(u, m, i) {
 }
 function fotoFalla() {
   return `<svg class="photo" viewBox="0 0 240 160" role="img" aria-label="Foto de ejemplo: lavabo con gotera y una cubeta"><rect width="240" height="160" fill="#d9d3c7"/><rect x="0" y="118" width="240" height="42" fill="#b9ae9c"/><rect x="50" y="40" width="140" height="22" rx="6" fill="#f4f4f2"/><rect x="70" y="62" width="100" height="52" fill="#8c6b4f"/><line x1="120" y1="62" x2="120" y2="114" stroke="#6f533c" stroke-width="2"/><circle cx="110" cy="88" r="3" fill="#5a412e"/><circle cx="130" cy="88" r="3" fill="#5a412e"/><path d="M115 30v10M112 30h12" stroke="#9aa3a8" stroke-width="5" stroke-linecap="round"/><path d="M96 114c0 0-3 8 0 10s3-10 0-10z" fill="#5aa0d6"/><path d="M78 126h46l-5 26H83z" fill="#2f7bbd"/><ellipse cx="101" cy="126" rx="23" ry="4" fill="#5aa0d6"/><text x="8" y="152" font-size="10" fill="#4a4237" font-family="sans-serif">Foto de ejemplo</text></svg>`;
+}
+
+function fotoGen(label) {
+  return `<svg class="photo" viewBox="0 0 240 160" role="img" aria-label="Foto de ejemplo: ${esc(label)}"><rect width="240" height="160" fill="#d6d9d4"/><rect x="0" y="112" width="240" height="48" fill="#b7bcb3"/><rect x="40" y="26" width="160" height="80" rx="6" fill="#8e9a93"/><path d="M40 66h160M40 46h160M40 86h160" stroke="#77837c" stroke-width="3"/><circle cx="196" cy="30" r="9" fill="#e0b04a"/><text x="8" y="140" font-size="10" fill="#3d443f" font-family="sans-serif">${esc(label)}</text><text x="8" y="152" font-size="10" fill="#3d443f" font-family="sans-serif">Foto de ejemplo</text></svg>`;
 }
 
 /* ---------- Cobro con comprobante (verificación automática) ---------- */
@@ -509,20 +557,69 @@ function hojaRevisar(id) {
   <div class="btns"><button class="btn" data-act="rev-si:${id}">Sí me llegó, registrar pago</button><button class="btn sec" data-act="rev-no:${id}">No me ha llegado</button></div>`);
 }
 
-/* ---------- Vista: Fallas ---------- */
+/* ---------- Vista: Fallas (tickets) ---------- */
+function chipTk(t) { return `<span class="chip ${t.estado === 'Cerrado' || t.estado === 'Reparado' ? 'ok' : t.estado === 'Nuevo' || t.reabierto ? 'bad' : 'warn'}">${t.reabierto ? 'Reabierto' : t.estado}</span>${t.urg ? ' <span class="chip bad">Urgente</span>' : ''}`; }
+function fotoTk(t) { return (t.foto === true ? fotoFalla() : fotoGen(t.foto)).replace('class="photo"', 'class="photo" style="max-width:100%"'); }
 function vFallas() {
-  const u = byId('d101'), est = S.falla.estado;
-  const EST = ['Nuevo', 'En proceso', 'Resuelto'];
+  const ab = S.tickets.filter(t => t.estado !== 'Cerrado'), ce = S.tickets.filter(t => t.estado === 'Cerrado');
+  const lista = (S.tkFiltro === 'cerrados' ? ce : ab).slice().sort((a, b) => (b.urg - a.urg) || (a.dia - b.dia));
+  const tarjeta = t => { const u = byId(t.u); return `<div class="card">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h2 style="flex:1">${esc(t.titulo)} · ${esc(u.nombre)}</h2>${chipTk(t)}</div>
+    ${fotoTk(t)}
+    <p style="margin-top:8px">«${esc(t.texto)}»</p>
+    <p class="note" style="margin-top:6px">${t.id} · ${esc(u.inq)} · ${fechaL(Math.floor(t.dia))}, ${t.hora} · por WhatsApp · ${esc(t.cat)}</p>
+    <p class="tkmeta">Asignado a: <b>${esc(quien(t.asig, t))}</b>${t.visita ? ` · Visita: ${esc(t.visita)}` : ''}${t.costo ? ` · Costo: ${money(t.costo)} (paga ${t.paga === 'Dueña' ? 'la dueña' : 'el inquilino'})` : ''}</p>
+    ${t.estado !== 'Cerrado' ? `<div class="field needs-edit"><label>Cambiar estado</label><div class="seg" role="group">${TK_EST.map(e => `<button aria-pressed="${e === t.estado}" data-act="tk-est:${t.id}:${e}">${e}</button>`).join('')}</div></div>` : ''}
+    <div class="btns"><button class="btn sec" data-act="tk:${t.id}">Ver ticket completo</button></div>
+  </div>`; };
   return `
-  <div class="hero"><h1>Fallas reportadas</h1><p>El inquilino reporta por WhatsApp con texto y foto, o escaneando el QR de su puerta. Queda registrado con fecha y unidad; cuando cambias el estado, le llega un aviso.</p></div>
-  <div class="cols"><div class="card">
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h2 style="flex:1">Fuga en el lavabo · ${esc(u.nombre)}</h2><span class="chip ${est === 'Resuelto' ? 'ok' : est === 'Nuevo' ? 'bad' : 'warn'}">${est}</span></div>
-    ${fotoFalla().replace('class="photo"', 'class="photo" style="max-width:100%"')}
-    <p style="margin-top:8px">«Hola, el lavabo del baño está goteando por abajo del mueble. Ya puse una cubeta.»</p>
-    <p class="note" style="margin-top:6px">${esc(u.inq)} · ${fechaL(S.falla.dia)}, 18:42 · por WhatsApp</p>
-    <div class="field needs-edit"><label>Cambiar estado</label><div class="seg" role="group">${EST.map(e => `<button aria-pressed="${e === est}" data-act="falla:${e}">${e}</button>`).join('')}</div></div>
-  </div>
-  <div class="card"><h2>Gasto de esta falla</h2><p class="sub">Si pagas al plomero, regístralo para que salga en el reporte del mes de esta unidad.</p><p class="note">En el prototipo el gasto de ejemplo ya está cargado en el Reporte (Depto 101).</p></div></div>`;
+  <div class="hero"><h1>Fallas y tickets</h1><p>El inquilino reporta por WhatsApp con texto y foto, o escaneando el QR de su puerta. Cada reporte se vuelve un ticket con folio: lo asignas a ti, al administrador o a un proveedor, y avanza hasta que el inquilino confirma que quedó bien. En cada cambio le llega un aviso.</p>
+  <ul class="flujo">${TK_EST.map(e => `<li>${e}</li>`).join('')}</ul></div>
+  <div class="seg" role="group" aria-label="Filtrar tickets" style="margin-bottom:14px"><button aria-pressed="${S.tkFiltro !== 'cerrados'}" data-act="tkf:abiertos">Abiertos (${ab.length})</button><button aria-pressed="${S.tkFiltro === 'cerrados'}" data-act="tkf:cerrados">Cerrados (${ce.length})</button></div>
+  <div class="cols">${lista.map(tarjeta).join('') || `<div class="card"><p class="empty">No hay tickets ${S.tkFiltro === 'cerrados' ? 'cerrados' : 'abiertos'}.</p></div>`}
+  <div class="card"><h2>Cómo funciona</h2><ol style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px">
+    <li>El inquilino manda foto y texto por WhatsApp. Le llega su folio al momento.</li>
+    <li>Se clasifica (plomería, electricidad, gas, cerrajería…). Si es urgente, como gas, agua que no para, sin luz o una puerta que no cierra, te avisamos en ese momento.</li>
+    <li>Lo asignas a ti, al administrador o a un proveedor. El proveedor recibe solo el folio, la unidad, la descripción y la foto; no ve rentas ni pagos.</li>
+    <li>Cuando queda reparado, el inquilino confirma con un botón. Si dice que sigue fallando, se reabre. Si no contesta en 3 días, se cierra solo.</li>
+    <li>Si tú pagas la reparación, el costo sale como gasto en el Reporte de esa unidad.</li></ol></div></div>`;
+}
+function hojaTicket(id) {
+  const t = tk(id), u = byId(t.u);
+  abrir(`${cab(t.id + ' · ' + esc(t.titulo))}
+  <p style="margin-bottom:12px">${chipTk(t)}</p>
+  ${fotoTk(t)}
+  <p style="margin-top:8px">«${esc(t.texto)}»</p>
+  <dl class="facts" style="margin-top:12px">
+    <div><dt>Unidad</dt><dd>${esc(u.nombre)}</dd></div>
+    <div><dt>Reportó</dt><dd>${esc(u.inq)}</dd></div>
+    <div><dt>Fecha</dt><dd>${fechaL(Math.floor(t.dia))}, ${t.hora}</dd></div>
+    <div><dt>Categoría</dt><dd>${esc(t.cat)}</dd></div>
+    <div><dt>Asignado a</dt><dd>${esc(quien(t.asig, t))}</dd></div>
+    <div><dt>Costo</dt><dd>${t.costo ? money(t.costo) + (t.paga === 'Dueña' ? ', lo pagas tú' : ', lo paga el inquilino') : 'Sin registrar'}</dd></div>
+  </dl>
+  ${t.estado !== 'Cerrado' ? `<div class="needs-edit">
+  <div class="field"><label>Asignar a</label><div class="seg" role="group">${['Dueña', 'Administrador', 'Proveedor'].map(a => `<button aria-pressed="${a === t.asig}" data-act="tk-asig:${t.id}:${a}">${a === 'Proveedor' ? esc(PROV[t.cat] || 'Proveedor') : a === 'Dueña' ? 'Yo' : a}</button>`).join('')}</div></div>
+  <div class="field"><label for="tk-visita">Día y hora de la visita</label><input id="tk-visita" value="${esc(t.visita)}" placeholder="Ej. jueves a las 10 AM"></div>
+  <div class="field"><label for="tk-costo">Costo de la reparación (pesos)</label><input id="tk-costo" inputmode="numeric" value="${t.costo || ''}" placeholder="0"></div>
+  <div class="field"><label>¿Quién lo paga?</label><div class="seg" role="group" id="tk-paga">${['Dueña', 'Inquilino'].map(a => `<button aria-pressed="${a === t.paga}" data-act="met">${a === 'Dueña' ? 'Yo' : 'El inquilino'}</button>`).join('')}</div></div>
+  <div class="btns"><button class="btn" data-act="tk-guardar:${t.id}">Guardar</button></div>
+  <div class="field"><label>Cambiar estado</label><div class="seg" role="group">${TK_EST.map(e => `<button aria-pressed="${e === t.estado}" data-act="tk-est:${t.id}:${e}">${e}</button>`).join('')}</div></div>
+  </div>` : ''}
+  <h3 style="margin-top:16px;font-size:15px">Historial</h3><ul class="timeline">${t.hist.map(h => `<li><time>${fecha(Math.floor(h.dia))}</time><span>${esc(h.t)}</span></li>`).join('')}</ul>
+  <p class="legal" style="margin-top:12px">Cada cambio de estado le llega al inquilino por WhatsApp. Los proveedores no ven rentas ni datos de pago.</p>
+  <div class="btns"><button class="btn sec" data-act="chat:${t.u}">Ver chat con ${esc(nom(u))}</button></div>`);
+}
+function bloqueTicket(u) {
+  return `<div class="auto"><h3>Reporte de falla</h3><p class="note">Prueba como inquilino: ${esc(u.inq)} manda una foto de una falla y le llega su folio.</p><button class="btn sec" data-act="tk-nuevo:${u.id}">Probar: reportar una falla</button></div>`;
+}
+function cambiarTk(t, est, nota) {
+  const u = byId(t.u), h = ahoraTxt();
+  if (est === 'Asignado' && !t.asig) t.asig = 'Dueña';
+  t.estado = est; if (est !== 'En reparación') t.reabierto = false;
+  t.hist.push({ dia: 0.9, t: nota || `Cambió a ${est}` + (est === 'Asignado' ? `: ${quien(t.asig, t)}` : '') });
+  S.msgs[t.u].push({ dia: 0.9, out: true, tipo: 'ticket_estado', tk: t.id, estado: est, quien: quien(t.asig, t), visita: t.visita, hora: h });
+  return u;
 }
 
 /* ---------- Vista: Reporte ---------- */
@@ -530,17 +627,17 @@ function vReporte() {
   const t = totales();
   const filas = S.u.map(u => {
     const cob = Math.min(u.renta, u.pagos.reduce((a, p) => a + p.monto, 0));
-    const g = GASTOS.filter(x => x.id === u.id).reduce((a, x) => a + x.monto, 0);
+    const g = gastosMes().filter(x => x.id === u.id).reduce((a, x) => a + x.monto, 0);
     return { u, cob, g, neto: cob - g };
   });
   const max = Math.max(...S.u.map(u => u.renta));
   const morosidad = t.baseVencida ? Math.round(t.vencido / t.baseVencida * 100) : 0;
-  const gastos = GASTOS.reduce((a, x) => a + x.monto, 0);
+  const gastos = gastosMes().reduce((a, x) => a + x.monto, 0);
   return `
   <div class="hero"><h1>Este mes llevas ${money(t.cobrado)} cobrado de ${money(t.esperado)}</h1><p>Morosidad del ${morosidad}% de las rentas que ya vencieron (${money(t.vencido)} sin pagar); ${money(t.porVencer)} todavía no vence. Gastos registrados: ${money(gastos)}. Rendimiento neto a hoy: ${money(t.cobrado - gastos)}.</p></div>
   <div class="card"><h2>Por unidad</h2><p class="sub">Barra verde: cobrado. Barra terracota: lo que falta de la renta. Datos de ejemplo.</p>
   <ul class="list">${filas.map(f => `<li class="row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px"><span><b>${esc(f.u.nombre)}</b> <span class="note">${esc(f.u.inq)}</span></span><span class="amt">${money(f.neto)}<small>neto${f.g ? ' · gastos ' + money(f.g) : ''}</small></span><span style="grid-column:1/-1"><span class="bar" style="width:${Math.round(f.u.renta / max * 100)}%"><i style="width:${f.cob / f.u.renta * 100}%"></i><i style="width:${100 - f.cob / f.u.renta * 100}%"></i></span></span></li>`).join('')}</ul></div>
-  <div class="card" style="margin-top:18px"><h2>Gastos del mes</h2><ul class="list">${GASTOS.map(x => `<li class="row"><span class="rt"><b>${esc(x.concepto)}</b><span>${esc(byId(x.id).nombre)}</span></span><span class="amt">${money(x.monto)}</span></li>`).join('')}</ul>
+  <div class="card" style="margin-top:18px"><h2>Gastos del mes</h2><ul class="list">${gastosMes().map(x => `<li class="row"><span class="rt"><b>${esc(x.concepto)}</b><span>${esc(byId(x.id).nombre)}</span></span><span class="amt">${money(x.monto)}</span></li>`).join('')}</ul>
   <div class="btns"><button class="btn sec" data-act="toast:En el sistema real se descarga en Excel y en PDF.">Exportar a Excel</button><button class="btn sec" data-act="toast:En el sistema real se descarga en Excel y en PDF.">Exportar a PDF</button></div></div>`;
 }
 
@@ -572,7 +669,7 @@ function hojaUnidad(id) {
     <button class="btn sec" data-act="chat:${u.id}">Ver chat</button>
   </div>`);
 }
-const nombreTpl = m => ({ aviso_previo: 'Aviso 3 días antes', dia_corte: 'Aviso del día de corte', seguimiento_1: 'Seguimiento día +2', seguimiento_2: 'Seguimiento día +5', seguimiento_3: 'Seguimiento día +10', recibo: 'Recibo ' + (m.pago ? folioTxt(m.pago.folio) : ''), falla_estado: 'Aviso de falla: ' + (m.estado || '') })[m.tipo] || m.tipo;
+const nombreTpl = m => ({ aviso_previo: 'Aviso 3 días antes', dia_corte: 'Aviso del día de corte', seguimiento_1: 'Seguimiento día +2', seguimiento_2: 'Seguimiento día +5', seguimiento_3: 'Seguimiento día +10', recibo: 'Recibo ' + (m.pago ? folioTxt(m.pago.folio) : ''), falla_estado: 'Aviso de falla: ' + (m.estado || ''), ticket_estado: `Ticket ${m.tk}: ${m.estado}` })[m.tipo] || m.tipo;
 
 function hojaPago(id) {
   const u = byId(id), s = estado(u).s;
@@ -624,7 +721,7 @@ function render() {
   document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === VISTA ? 'page' : 'false'));
   const n = atrasados().length + Object.keys(S.yaPago).filter(id => estado(byId(id)).s > 0).length + Object.values(S.verif || {}).filter(v => v.estado === 'revisar').length;
   $('#dot-hoy').hidden = !n; $('#dot-hoy').textContent = n;
-  $('#dot-fallas').hidden = S.falla.estado !== 'Nuevo'; $('#dot-fallas').textContent = 1;
+  const nt = S.tickets.filter(t => t.estado === 'Nuevo' || t.reabierto).length; $('#dot-fallas').hidden = !nt; $('#dot-fallas').textContent = nt;
   if (VISTA === 'whatsapp') { const c = $('#chat'); c.scrollTop = c.scrollHeight; }
   guardar();
 }
@@ -634,7 +731,7 @@ function ahoraTxt() { const d = new Date(); return d.getHours() + ':' + String(d
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) { if (e.target === $('#sheet')) cerrar(); return; }
   const [a, x, y] = b.dataset.act.split(':');
-  const editar = ['pago', 'confirmar', 'pausa', 'pausar', 'falla', 'alta', 'guardar-alta', 'rev-si', 'rev-no'];
+  const editar = ['pago', 'confirmar', 'pausa', 'pausar', 'falla', 'alta', 'guardar-alta', 'rev-si', 'rev-no', 'tk-est', 'tk-asig', 'tk-guardar'];
   if (editar.includes(a) && !puedeEditar()) return aviso('En modo solo lectura no se puede cambiar nada.');
   switch (a) {
     case 'u': return hojaUnidad(x);
@@ -663,10 +760,50 @@ document.addEventListener('click', e => {
       else S.msgs[u.id].push({ dia: 0.96, out: true, libre: true, hora: t, texto: 'Claro. Escribe aquí tu duda o la fecha que propones y se la pasamos a la dueña.' });
       return render();
     }
-    case 'falla': {
-      S.falla.estado = x; const u = byId('d101');
-      S.msgs.d101.push({ dia: 0.9, tipo: 'falla_estado', estado: x, out: true, hora: ahoraTxt() });
-      render(); return aviso(`Estado: ${x}. ${u.inq} recibió el aviso por WhatsApp.`);
+    case 'falla': { const est = { 'En proceso': 'En reparación', 'Resuelto': 'Reparado' }[x] || x; b.dataset.act = `tk-est:T-0001:${est}`; b.click(); return; }
+    case 'tk': return hojaTicket(x);
+    case 'tkf': S.tkFiltro = x; return render();
+    case 'tk-est': {
+      const t = tk(x); if (!t || t.estado === y) return;
+      const u = cambiarTk(t, y); render(); if ($('#sheet').classList.contains('on')) hojaTicket(x);
+      return aviso(`${t.id}: ${y}. ${u.inq} recibió el aviso por WhatsApp.`);
+    }
+    case 'tk-asig': {
+      const t = tk(x); t.asig = y; const q = quien(y, t);
+      t.hist.push({ dia: 0.9, t: `Asignado a ${q}` });
+      if (t.estado === 'Nuevo') cambiarTk(t, 'Asignado', `Cambió a Asignado: ${q}`);
+      render(); hojaTicket(x);
+      return aviso(y === 'Proveedor' ? `A ${q} le llegó por WhatsApp el folio ${t.id}, la unidad, la descripción y la foto. No ve rentas ni pagos.` : `${t.id} asignado a ${q}.`);
+    }
+    case 'tk-guardar': {
+      const t = tk(x), v = $('#tk-visita').value.trim(), c = Math.round(Number(String($('#tk-costo').value).replace(/[^\d.]/g, ''))) || 0;
+      const pg = $('#tk-paga [aria-pressed=true]').textContent === 'Yo' ? 'Dueña' : 'Inquilino';
+      const cambios = [];
+      if (v !== t.visita) { t.visita = v; cambios.push(v ? `Visita: ${v}` : 'Sin fecha de visita'); }
+      if (c !== t.costo || pg !== t.paga) { t.costo = c; t.paga = pg; cambios.push(c ? `Costo ${money(c)}, lo paga ${pg === 'Dueña' ? 'la dueña' : 'el inquilino'}` : 'Sin costo'); }
+      if (!cambios.length) return aviso('No hay cambios que guardar.');
+      t.hist.push({ dia: 0.9, t: cambios.join('. ') }); render(); hojaTicket(x);
+      return aviso(c && pg === 'Dueña' ? `Guardado. ${money(c)} ya sale como gasto de ${byId(t.u).nombre} en el Reporte.` : 'Guardado.');
+    }
+    case 'tkqr': {
+      const t = tk(x), u = byId(t.u), h = ahoraTxt();
+      if (!t || t.estado !== 'Reparado') return;
+      S.msgs[t.u].push({ dia: 0.95, out: false, texto: y, hora: h });
+      if (y === 'Quedó bien') { cambiarTk(t, 'Cerrado', `${u.inq} confirmó que quedó bien. Cerrado`); aviso(`${t.id} cerrado: ${u.inq} confirmó que quedó bien.`); }
+      else {
+        t.estado = 'En reparación'; t.reabierto = true; t.hist.push({ dia: 0.95, t: `${u.inq} dice que sigue fallando. Reabierto` });
+        S.msgs[t.u].push({ dia: 0.96, out: true, libre: true, hora: h, texto: `Gracias por avisar, ${nom(u)}. Reabrimos tu folio ${t.id} y ya le avisamos a la dueña.` });
+        aviso(`Al panel de la dueña llegó: «${t.id} sigue fallando», reabierto.`);
+      }
+      return render();
+    }
+    case 'tk-nuevo': {
+      const u = byId(x), h = ahoraTxt(), id = 'T-' + String(++S.tkn).padStart(4, '0');
+      S.tickets.push({ id, u: u.id, titulo: 'Coladera de la regadera tapada', cat: 'Plomería', urg: false, dia: 0.95, hora: h, texto: 'Hola, se tapó la coladera de la regadera y el agua no se va.', foto: 'Coladera de la regadera con agua', estado: 'Nuevo', asig: '', visita: '', costo: 0, paga: 'Dueña', hist: [{ dia: 0.95, t: 'Reportado por WhatsApp con foto' }] });
+      S.msgs[u.id].push({ dia: 0.95, out: false, hora: h, texto: 'Hola, se tapó la coladera de la regadera y el agua no se va.', foto: 'Coladera de la regadera con agua' });
+      S.msgs[u.id].push({ dia: 0.96, out: true, libre: true, hora: h, texto: `Recibimos tu reporte con foto. Tu folio es ${id}. Ya le avisamos a la dueña; aquí te avisamos cada vez que cambie.` });
+      S.tkFiltro = 'abiertos'; render();
+      return aviso(`Nuevo ticket ${id} en Fallas: plomería, ${u.nombre}.`);
     }
     case 'alta': return hojaAlta();
     case 'guardar-alta': {
@@ -698,7 +835,7 @@ addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIS
 function guardar() { window.claude?.hot?.snapshot?.(() => ({ S, folio, VISTA })); }
 function start(d) {
   nuevo();
-  if (d && d.S && d.S.u) { S = d.S; folio = d.folio; S.verif = S.verif || {}; S.auto = S.auto || []; for (const k in S.verif) if (S.verif[k].estado === 'verificando') delete S.verif[k]; }
+  if (d && d.S && d.S.u) { S = d.S; folio = d.folio; S.verif = S.verif || {}; S.auto = S.auto || []; if (!S.tickets) { S.tickets = TICKETS.map(t => ({ ...t, hist: t.hist.map(h => ({ ...h })) })); S.tkn = 3; const m = { 'En proceso': 'En reparación', 'Resuelto': 'Reparado' }[S.falla && S.falla.estado]; if (m) S.tickets[0].estado = m; } S.tkFiltro = S.tkFiltro || 'abiertos'; for (const k in S.verif) if (S.verif[k].estado === 'verificando') delete S.verif[k]; }
   const v = location.hash.slice(1); VISTA = VISTAS[v] ? v : 'hoy';
   $('#rol').value = S.rol; render();
 }
