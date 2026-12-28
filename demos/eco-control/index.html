@@ -110,6 +110,12 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const G={
+gruas:{n:'Grúas',u:'Grúa',d:'Operador',m:'Kilometraje',f:'Firma del cliente',t:['Revisión antes de salir','Servicio: carga y entrega','Regreso a base'],
+ l:[['Grúa 03 · Plataforma','Raúl G.'],['Grúa 05 · Plataforma','Miguel A.'],['Grúa 08 · Arrastre','Jorge S.'],['Grúa 11 · Plataforma','Sin asignar'],['Grúa 14 · Pesada','Héctor V.']],
+ i:['Fotos del vehículo al cargar','Fotos del vehículo al entregar','Cadenas, eslingas y accesorios completos','Llantas, luces y torreta','Aceite y combustible','Comprobante enviado al cliente']},
+flotilla:{n:'Transporte y reparto',u:'Unidad',d:'Operador',m:'Kilometraje',f:'Firma de quien recibe',t:['Revisión antes de salir','Entrega con evidencia','Regreso a base'],
+ l:[['U-02 Camioneta 3.5 t','Daniel R.'],['U-05 Van de reparto','Carlos M.'],['U-07 Torton','Roberto P.'],['U-09 Camioneta 1.5 t','Sin asignar'],['U-12 Van de pasajeros','Iván L.']],
+ i:['Llantas y frenos','Luces y direccionales','Aceite, agua y combustible','Golpes o rayones nuevos','Documentos y seguro a bordo','Foto de la entrega']},
 equipo:{n:'Renta de equipo',u:'Equipo',d:'Cliente',m:'Horómetro',f:'Firma del cliente',t:['Salida a cliente','Regreso de cliente','Mantenimiento'],
  l:[['MC-01 Montacargas 2.5 t','Constructora Valle'],['MC-04 Montacargas eléctrico','Bodega Norte'],['PL-02 Plataforma tijera 8 m','Obra Reforma 222'],['GE-03 Planta de luz 30 kVA','Evento Coyoacán'],['AN-10 Andamio 20 cuerpos','Patio']],
  i:['Golpes o rayones nuevos','Llantas en buen estado','Nivel de aceite y combustible','Batería y cargador','Frenos y claxon','Accesorios completos']},
