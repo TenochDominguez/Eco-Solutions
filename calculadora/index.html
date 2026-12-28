@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cuánto pierdes sin control? · Calculadora Eco Control</title>
+<meta name="description" content="Pon tus números y ve cuánto se te va al mes en accesorios y herramientas que se pierden o se dañan sin que nadie responda. Calculadora gratis de Eco Control.">
+<meta name="theme-color" content="#123f28">
+<meta property="og:type" content="website">
+<meta property="og:title" content="¿Cuánto pierdes tú sin control? Haz la prueba">
+<meta property="og:description" content="Tres preguntas sobre tus unidades y ves cuánto se te va al mes en accesorios y herramientas perdidos o dañados.">
+<meta property="og:url" content="https://ecosolutions.com.mx/calculadora/">
+<meta property="og:image" content="https://ecosolutions.com.mx/publicaciones/calculadora-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23123f28'/%3E%3Cg fill='none' stroke='%23e0a07a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' transform='translate(6 6) scale(.8)'%3E%3Cpath d='M14 46C10 30 22 12 54 8c4 20-8 44-40 38z'/%3E%3Cpath d='M14 46 54 8'/%3E%3Cpath d='M14 46c-3 3-5.5 7-7 12'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Calculadora de pérdidas · Eco Control. Identidad del Manual Eco Solutions:
+   verde bosque, azul marino, cobre y marfil; Montserrat + DM Sans. Móvil primero (llega desde Instagram). */
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(../assets/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(../assets/fonts/montserrat-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(../assets/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(../assets/fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(../assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light;
+--bg:#f1efe9;--card:#fbfaf6;--ink:#1f2226;--soft:#57534c;
+--forest:#123f28;--forest2:#1f6b45;--navy:#0c264b;--copper:#c07a4f;--copper-lt:#e0a07a;--copper-dk:#8a4b26;
+--line:rgba(18,63,40,.12);
+--display:"Montserrat",system-ui,sans-serif;--text:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(60vmax 40vmax at 0% 0%,rgba(31,107,69,.16),transparent 70%),radial-gradient(50vmax 40vmax at 100% 100%,rgba(224,160,122,.28),transparent 70%);background-attachment:fixed}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--display);color:var(--navy);margin:0}
+:focus-visible{outline:3px solid rgba(192,122,79,.7);outline-offset:3px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--navy)}
+.brand svg{width:28px;height:28px;fill:none;stroke:var(--forest);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.brand span{display:flex;flex-direction:column;line-height:1}
+.brand b{font:800 16px/1 var(--display);letter-spacing:.2em}
+.brand small{font:700 6.5px/1 var(--display);letter-spacing:.42em;color:var(--copper-dk);margin-top:4px}
+.top a.demo{font:700 13px/1 var(--display);color:var(--forest);text-decoration:none;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--line)}
+
+.intro{padding:14px 0 8px}
+.intro h1{font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.intro h1 em{font-style:normal;color:var(--copper-dk)}
+.intro p{margin:12px 0 0;color:var(--soft);font-size:16px;text-wrap:pretty}
+
+.giros{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.giros button{border:1px solid var(--line);background:rgba(255,255,255,.65);border-radius:999px;padding:9px 14px;font:600 14px/1.2 var(--text);color:var(--navy);min-height:40px}
+.giros button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+
+.q{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;margin-top:12px;box-shadow:0 1px 2px rgba(12,38,75,.04),0 8px 24px -12px rgba(12,38,75,.12)}
+.q .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(192,122,79,.16);color:var(--copper-dk);font:800 12px/1 var(--display);margin-right:8px;vertical-align:2px}
+.q label.t{display:block;font:700 16px/1.35 var(--display);color:var(--navy)}
+.q .h{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.val{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.step{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font:700 22px/1 var(--display);color:var(--forest)}
+.step:active{transform:scale(.94)}
+.num{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.num input{width:100%;max-width:180px;text-align:center;border:0;background:transparent;font:800 34px/1.1 var(--display);color:var(--forest);letter-spacing:-.02em;padding:0;-moz-appearance:textfield;appearance:textfield}
+.num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num span{font:600 14px/1 var(--text);color:var(--soft);white-space:nowrap}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--forest);height:28px}
+
+.extra{margin-top:12px}
+.extra summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.55);border:1px dashed rgba(18,63,40,.25);border-radius:16px;padding:14px 16px;font:700 15px/1.3 var(--display);color:var(--navy)}
+.extra summary::-webkit-details-marker{display:none}
+.extra summary i{font-style:normal;color:var(--copper-dk);font-size:20px;transition:transform .25s}
+.extra[open] summary i{transform:rotate(45deg)}
+
+.res{margin-top:22px;border-radius:24px;padding:24px 20px;color:#fff;background:linear-gradient(150deg,var(--forest) 0%,#16472f 45%,var(--navy) 100%);box-shadow:0 18px 40px -18px rgba(12,38,75,.55)}
+.res .k{font:600 14px/1.3 var(--text);color:rgba(255,255,255,.82);margin:0}
+.res .big{font:800 clamp(38px,12vw,54px)/1.02 var(--display);letter-spacing:-.03em;margin:6px 0 2px;color:#fff;font-variant-numeric:tabular-nums}
+.res .big small{font:700 16px/1 var(--display);letter-spacing:0;color:var(--copper-lt);margin-left:4px}
+.res .yr{margin:4px 0 0;font-size:15px;color:rgba(255,255,255,.9)}
+.res .yr b{color:var(--copper-lt)}
+.res ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.16);display:grid;gap:8px}
+.res li{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:rgba(255,255,255,.86)}
+.res li b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res .msg{margin:16px 0 0;font-size:15px;line-height:1.55;color:#fff}
+.res .msg b{color:var(--copper-lt)}
+.res .note{margin:10px 0 0;font-size:12.5px;color:rgba(255,255,255,.65)}
+
+.ctas{display:grid;gap:10px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:999px;text-decoration:none;font:700 16px/1.2 var(--display);padding:14px 20px;text-align:center}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.wa{background:#fff;color:var(--forest)}
+.btn.wa:hover{background:#f3f1eb}
+.btn.sec{color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.sec:hover{background:rgba(255,255,255,.08)}
+
+.case{margin:22px 0 0;display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:18px;padding:16px}
+.case svg{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;background:var(--forest);fill:none;stroke:var(--copper-lt);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.case p{margin:0;font-size:14.5px;color:var(--soft)}
+.case p b{color:var(--navy)}
+
+.how{margin:26px 0 0}
+.how h2{font-size:20px;letter-spacing:-.01em}
+.how ol{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.how li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--soft)}
+.how li b{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--forest);color:#fff;font:800 12px/1 var(--display)}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(251,250,246,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.bar.on{transform:none}
+.bar .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar p{margin:0;font-size:13px;color:var(--soft);line-height:1.2}
+.bar p b{display:block;font:800 20px/1.1 var(--display);color:var(--forest);font-variant-numeric:tabular-nums}
+.bar a{flex:none;text-decoration:none;background:var(--forest);color:#fff;border-radius:999px;padding:12px 16px;font:700 14px/1 var(--display)}
+
+footer{margin:34px 0 0;padding:20px 0 110px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);display:grid;gap:4px}
+footer a{color:var(--forest)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:720px){.wrap{padding:0 24px}.intro{padding-top:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/" aria-label="Eco Solutions, ir al inicio">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46C10 30 22 12 54 8c4 20-8 44-40 38z"/><path d="M14 46 54 8"/><path d="M14 46c-3 3-5.5 7-7 12"/></svg>
+    <span><b>ECO</b><small>SOLUTIONS</small></span>
+  </a>
+  <a class="demo" href="/demos/eco-control/">Ver la demo</a>
+</header>
+
+<main>
+<section class="intro">
+  <h1>¿Cuánto te cuesta <em>no saber quién tenía qué</em>?</h1>
+  <p>Pon tus números. En 30 segundos ves cuánto se te va al mes en accesorios y herramientas que se pierden o se dañan sin que nadie responda.</p>
+  <div class="giros" role="group" aria-label="Tipo de negocio">
+    <button type="button" data-g="gruas" aria-pressed="true">Grúas y asistencia vial</button>
+    <button type="button" data-g="flotilla" aria-pressed="false">Flotilla y reparto</button>
+    <button type="button" data-g="equipo" aria-pressed="false">Maquinaria y renta de equipo</button>
+  </div>
+</section>
+
+<section aria-label="Tus números">
+  <div class="q">
+    <label class="t" for="u"><span class="n">1</span><span id="lu">¿Cuántas grúas tienes trabajando?</span></label>
+    <div class="val">
+      <button class="step" type="button" data-for="u" data-d="-1" aria-label="Menos">−</button>
+      <div class="num"><input id="u" type="number" inputmode="numeric" min="1" max="300" value="15"><span id="su">grúas</span></div>
+      <button class="step" type="button" data-for="u" data-d="1" aria-label="Más">+</button>
+    </div>
+    <input type="range" id="ur" min="1" max="150" step="1" value="15" aria-label="Unidades">
+  </div>
+
+  <div class="q">
+    <label class="t" for="p"><span class="n">2</span>¿Cuántas veces al mes se pierde o se daña algo y nadie sabe quién fue?</label>
+    <p class="h" id="hp">Eslingas, cadenas, gatos, conos, herramienta.</p>
+    <div class="val">
+      <button class="step" type="button" data-for="p" data-d="-1" aria-label="Menos">−</button>
+      <div class="num"><input id="p" type="number" inputmode="numeric" min="0" max="200" value="4"><span>al mes</span></div>
+      <button class="step" type="button" data-for="p" data-d="1" aria-label="Más">+</button>
+    </div>
+    <input type="range" id="pr" min="0" max="40" step="1" value="4" aria-label="Pérdidas o daños al mes">
+  </div>
+
+  <div class="q">
+    <label class="t" for="c"><span class="n">3</span>¿Cuánto cuesta reponer cada uno, más o menos?</label>
+    <div class="val">
+      <button class="step" type="button" data-for="c" data-d="-100" aria-label="Menos">−</button>
+      <div class="num"><input id="c" type="number" inputmode="numeric" min="0" max="200000" step="100" value="2000"><span>pesos</span></div>
+      <button class="step" type="button" data-for="c" data-d="100" aria-label="Más">+</button>
+    </div>
+    <input type="range" id="cr" min="100" max="20000" step="100" value="2000" aria-label="Costo de cada uno en pesos">
+  </div>
+
+  <details class="extra" id="extra">
+    <summary>Sumar el tiempo que se va en reportes <i aria-hidden="true">+</i></summary>
+    <div class="q">
+      <label class="t" for="h"><span class="n">4</span>¿Cuántas horas a la semana se van en armar reportes o averiguar quién tenía qué?</label>
+      <p class="h">Llamadas, mensajes, revisar libretas o fotos en el WhatsApp.</p>
+      <div class="val">
+        <button class="step" type="button" data-for="h" data-d="-1" aria-label="Menos">−</button>
+        <div class="num"><input id="h" type="number" inputmode="numeric" min="0" max="80" value="5"><span>horas</span></div>
+        <button class="step" type="button" data-for="h" data-d="1" aria-label="Más">+</button>
+      </div>
+      <input type="range" id="hr" min="0" max="40" step="1" value="5" aria-label="Horas a la semana">
+    </div>
+    <div class="q">
+      <label class="t" for="v"><span class="n">5</span>¿Cuánto te cuesta una hora de esa persona?</label>
+      <div class="val">
+        <button class="step" type="button" data-for="v" data-d="-10" aria-label="Menos">−</button>
+        <div class="num"><input id="v" type="number" inputmode="numeric" min="0" max="5000" step="10" value="100"><span>pesos</span></div>
+        <button class="step" type="button" data-for="v" data-d="10" aria-label="Más">+</button>
+      </div>
+      <input type="range" id="vr" min="0" max="500" step="10" value="100" aria-label="Costo por hora en pesos">
+    </div>
+  </details>
+</section>
+
+<section class="res" id="res" aria-live="polite">
+  <p class="k">Con tus números, se te van cerca de</p>
+  <p class="big"><span id="tm">8,000</span><small>pesos al mes</small></p>
+  <p class="yr">Al año son <b id="ty">96,000 pesos</b>.</p>
+  <ul>
+    <li>Accesorios perdidos o dañados <b id="la">8,000 pesos</b></li>
+    <li id="rowt" hidden>Tiempo en reportes <b id="lt">0 pesos</b></li>
+    <li>Por cada unidad, al mes <b id="lu2">533 pesos</b></li>
+  </ul>
+  <p class="msg">Eco Control registra <b>quién se llevó cada cosa, cuándo y en qué estado</b>, con fotos desde el celular del operador. Cuando algo falta, sabes a quién preguntarle.</p>
+  <p class="note">Es una estimación con los números que pusiste, no una promesa de ahorro.</p>
+  <div class="ctas">
+    <a class="btn wa" id="wa" href="https://wa.me/525621406969" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+      Platicar mi caso por WhatsApp
+    </a>
+    <a class="btn sec" href="/demos/eco-control/">Ver cómo funciona</a>
+  </div>
+</section>
+
+<div class="case">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46C10 30 22 12 54 8c4 20-8 44-40 38z"/><path d="M14 46 54 8"/><path d="M14 46c-3 3-5.5 7-7 12"/></svg>
+  <p><b>Grúas Periférico ya lo usa.</b> Sus operadores hacen la revisión de cada unidad con fotos desde el celular, y la oficina ve el reporte sin perseguir a nadie.</p>
+</div>
+
+<section class="how">
+  <h2>Cómo funciona</h2>
+  <ol>
+    <li><b>1</b>Cada operador revisa su unidad con fotos desde su celular.</li>
+    <li><b>2</b>Si falta o se daña algo, queda registrado con nombre, fecha y foto.</li>
+    <li><b>3</b>Tú recibes el reporte listo cada semana, sin pedirlo.</li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 Eco Solutions · Ciudad de México</span>
+  <span><a href="https://wa.me/525621406969" target="_blank" rel="noopener">WhatsApp 56 2140 6969</a> · <a href="mailto:contacto@ecosolutions.com.mx">contacto@ecosolutions.com.mx</a></span>
+</footer>
+</div>
+
+<div class="bar" id="bar" aria-hidden="true">
+  <div class="in">
+    <p>Se te van al mes<b id="bm">8,000 pesos</b></p>
+    <a href="#res" tabindex="-1">Ver resultado</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var WA='525621406969';
+  var GIROS={
+    gruas:{lu:'¿Cuántas grúas tienes trabajando?',su:['grúa','grúas'],hp:'Eslingas, cadenas, gatos, conos, herramienta.',u:15,p:4,c:2000,neg:'grúas y asistencia vial'},
+    flotilla:{lu:'¿Cuántos vehículos tienes en la calle?',su:['vehículo','vehículos'],hp:'Herramienta, gatos, extintores, triángulos, llantas de refacción.',u:20,p:3,c:1500,neg:'flotilla y reparto'},
+    equipo:{lu:'¿Cuántos equipos o máquinas rentas o trabajas?',su:['equipo','equipos'],hp:'Accesorios, piezas, cargadores, aditamentos, herramienta.',u:12,p:3,c:3000,neg:'maquinaria y renta de equipo'}
+  };
+  var giro='gruas';
+  var $=function(id){return document.getElementById(id)};
+  var pairs=[['u','ur'],['p','pr'],['c','cr'],['h','hr'],['v','vr']];
+  var fmt=function(n){return Math.round(n).toLocaleString('es-MX')};
+  var get=function(id){var el=$(id),n=parseFloat(el.value);if(isNaN(n))n=0;var mn=parseFloat(el.min),mx=parseFloat(el.max);return Math.min(Math.max(n,mn),mx)};
+
+  /* Origen de la visita: ?origen=ig desde el link de la bio */
+  var origen='';
+  try{origen=(new URLSearchParams(location.search).get('origen')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24)}catch(e){}
+  var ORIG={ig:'Instagram',instagram:'Instagram',fb:'Facebook',facebook:'Facebook',li:'LinkedIn',linkedin:'LinkedIn',tt:'TikTok',tiktok:'TikTok'};
+
+  function calc(){
+    var u=Math.max(1,get('u')),p=get('p'),c=get('c');
+    var acc=p*c;
+    var t=$('extra').open?get('h')*get('v')*52/12:0;
+    var mes=acc+t;
+    $('tm').textContent=fmt(mes);
+    $('ty').textContent=fmt(mes*12)+' pesos';
+    $('la').textContent=fmt(acc)+' pesos';
+    $('rowt').hidden=!$('extra').open;
+    $('lt').textContent=fmt(t)+' pesos';
+    $('lu2').textContent=fmt(mes/u)+' pesos';
+    $('bm').textContent=fmt(mes)+' pesos';
+    var g=GIROS[giro];
+    $('su').textContent=u===1?g.su[0]:g.su[1];
+    var txt='Hola, hice la prueba de la calculadora de Eco Control. Mi negocio es de '+g.neg+', tengo '+fmt(u)+' '+(u===1?g.su[0]:g.su[1])+' y calculo que se me van unos '+fmt(mes)+' pesos al mes en cosas que se pierden o se dañan'+(t?' y en tiempo de reportes':'')+'. Quiero ver cómo funcionaría en mi negocio.';
+    if(origen)txt+=ORIG[origen]?' (Vengo de '+ORIG[origen]+')':' (Origen: '+origen+')';
+    $('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt);
+  }
+  function sync(id,fromRange){
+    var pair=pairs.filter(function(x){return x[0]===id||x[1]===id})[0];if(!pair)return;
+    var num=$(pair[0]),rng=$(pair[1]);
+    if(fromRange){num.value=rng.value}else{rng.value=Math.min(get(pair[0]),parseFloat(rng.max))}
+    calc();
+  }
+  pairs.forEach(function(x){
+    $(x[1]).addEventListener('input',function(){sync(x[1],true)});
+    $(x[0]).addEventListener('input',function(){sync(x[0],false)});
+    $(x[0]).addEventListener('blur',function(){this.value=get(x[0]);sync(x[0],false)});
+  });
+  document.querySelectorAll('.step').forEach(function(b){
+    b.addEventListener('click',function(){
+      var id=b.dataset.for,el=$(id);el.value=get(id)+parseFloat(b.dataset.d);el.value=get(id);sync(id,false);
+    });
+  });
+  document.querySelectorAll('.giros button').forEach(function(b){
+    b.addEventListener('click',function(){
+      giro=b.dataset.g;var g=GIROS[giro];
+      document.querySelectorAll('.giros button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});
+      $('lu').textContent=g.lu;$('hp').textContent=g.hp;
+      $('u').value=g.u;$('p').value=g.p;$('c').value=g.c;
+      ['u','p','c'].forEach(function(id){sync(id,false)});
+    });
+  });
+  $('extra').addEventListener('toggle',calc);
+
+  /* Barra fija con el total mientras el resultado no está a la vista */
+  if('IntersectionObserver' in window){
+    var bar=$('bar'),seen=false;
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.target.id==='res'){bar.classList.toggle('on',!e.isIntersecting&&seen&&e.boundingClientRect.top>0)}
+    })});
+    io.observe($('res'));
+    window.addEventListener('scroll',function(){if(!seen&&window.scrollY>120){seen=true;var r=$('res').getBoundingClientRect();bar.classList.toggle('on',r.top>window.innerHeight)}},{passive:true});
+  }
+  calc();
+})();
+</script>
+</body>
+</html>
