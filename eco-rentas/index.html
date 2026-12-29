@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Eco Rentas · Prototipo</title>
 <meta name="claude:search" content="Prototipo navegable de Eco Rentas, un sistema de cobranza y control por WhatsApp para arrendadores con 5 a 30 cuartos, departamentos o locales. Muestra el panel de quién debe, las unidades, la conversación de WhatsApp con avisos de pago y recibos, los reportes de fallas con foto y el reporte mensual. Parecido a una app de administración de rentas, con datos de ejemplo.">
-<meta name="theme-color" content="#123f28">
+<meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23123f28'/%3E%3Cg fill='none' stroke='%23e0a07a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' transform='translate(6 6) scale(.82)'%3E%3Cpath d='M14 46C10 30 22 12 54 8c4 20-8 44-40 38z'/%3E%3Cpath d='M14 46 54 8'/%3E%3Cpath d='M14 46c-3 3-5.5 7-7 12'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Identidad ECO: Montserrat en títulos, DM Sans en texto, verde bosque, crema y la hoja terracota. */
@@ -176,6 +176,188 @@ dl.facts dt{font-size:12px;color:var(--soft)}dl.facts dd{margin:0;font-weight:70
 .ro .needs-edit{display:none!important}
 .cob .needs-totals{display:none!important}
 @media(prefers-reduced-motion:no-preference){.sheet-in{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+/* ===== Diseño Eco RH (29 dic): mismo sistema visual que Eco RH =====
+   Azul marino con línea verde arriba, letra Plus Jakarta Sans, tarjetas blancas de 18 px con sombra suave,
+   cifras con ícono en cuadro de color (la primera en azul marino), pastillas de estado con punto,
+   barra de abajo en el celular y menú lateral en la computadora. Solo cambia la apariencia. */
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-display:swap;src:url(f/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url(f/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-display:swap;src:url(f/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(f/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800;font-display:swap;src:url(f/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}
+:root{
+--navy:#0B1F3A;--navy2:#122B4F;--navy3:#1D3D6B;--verde:#12B981;--verde-claro:#5BF0B9;
+--bg:light-dark(#F2F5F9,#0A1322);--card:light-dark(#fff,#111E33);--ink:light-dark(#0E1B2E,#E6ECF5);--soft:light-dark(#5E6B7E,#98A6BA);
+--line:light-dark(#E3E8EF,#22314A);--tint:light-dark(#EEF1F5,#18263D);
+--forest:var(--navy);--forest2:light-dark(#0A8A60,#5BF0B9);--forestl:light-dark(#E6F7F0,#0F3329);
+--copper:light-dark(#2E6AD8,#8DB4FF);--copperlt:var(--verde-claro);--copperdk:light-dark(#2E6AD8,#8DB4FF);--copperbg:light-dark(#E8F0FD,#17284A);
+--red:light-dark(#D63A3A,#FF8F8F);--redbg:light-dark(#FDECEC,#3A1A20);--amber:light-dark(#A86A00,#F5C46A);--amberbg:light-dark(#FFF3DB,#3A2C10);
+--display:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--text:var(--display);
+--r:18px;--sh:0 1px 2px rgba(11,31,58,.05),0 6px 20px rgba(11,31,58,.06);--shh:0 2px 4px rgba(11,31,58,.06),0 12px 28px rgba(11,31,58,.1);
+--borde-card:light-dark(rgba(11,31,58,.05),#22314A)}
+body{background:var(--bg);font-family:var(--text);line-height:1.45}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+a{color:var(--copperdk)}
+
+/* Encabezado azul marino con línea verde, como Eco RH */
+.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--verde);box-shadow:0 4px 18px rgba(11,31,58,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+.top-in{max-width:1180px;min-height:72px;padding:12px var(--s2)}
+.brand{gap:12px}
+.leaf{width:46px;height:46px;padding:9px;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);stroke:var(--verde-claro);stroke-width:3.6}
+.brand b{color:#fff;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.brand small{color:rgba(255,255,255,.62);font-size:12.5px;font-weight:500;margin-top:2px}
+.salir,.precios .top a.salir,.pagina-legal .top a.salir{display:inline-flex;align-items:center;gap:6px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;min-height:40px;padding:0 14px;font-size:13px;font-weight:600;box-shadow:none}
+.salir:hover{background:rgba(255,255,255,.14);box-shadow:none}
+.top a{color:#fff}
+
+/* Navegación: barra abajo en el celular (pastilla verde) y menú lateral en la computadora (activo azul marino) */
+nav.tabs{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(11,31,58,.07);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav.tabs a{border-radius:12px;min-height:52px;padding:6px 4px;gap:3px;font-size:11.5px;font-weight:700;color:var(--soft);justify-content:center}
+nav.tabs a svg.i{width:22px;height:22px}
+nav.tabs a[aria-current=page]{background:var(--forestl);color:var(--forest2)}
+nav.tabs a[aria-current=page] svg.i{stroke:currentColor;stroke-width:2}
+nav.tabs .dot{background:var(--red);font-weight:800;font-size:10.5px;top:2px}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+@media(min-width:900px){
+ body{padding-bottom:0}
+ nav.tabs{position:fixed;top:0;left:0;bottom:0;right:auto;width:212px;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;z-index:20;
+  padding:calc(96px + env(safe-area-inset-top)) 12px 18px;border-top:0;border-bottom:0;border-right:1px solid var(--line);box-shadow:none;background:var(--card)}
+ nav.tabs a{flex-direction:row;justify-content:flex-start;gap:10px;width:100%;min-height:46px;padding:0 14px;font-size:14.5px;border-radius:12px;color:var(--soft)}
+ nav.tabs a:hover{background:var(--bg)}
+ nav.tabs a[aria-current=page]{background:var(--navy);color:#fff}
+ nav.tabs .dot{position:static;margin-left:auto}
+ body:has(nav.tabs:not([hidden])) main{padding-left:calc(212px + var(--s3));max-width:1416px}
+}
+
+/* Contenido */
+main{max-width:1180px}
+.hero{gap:4px;margin-bottom:var(--s2)}
+.hero h1,.hero.hoy h1{font-size:22px;font-weight:800;letter-spacing:-.015em}
+.hero p{font-size:14px;color:var(--soft)}
+@media(min-width:900px){.hero h1,.hero.hoy h1{font-size:24px}}
+.card,.kpi{background:var(--card);border:1px solid var(--borde-card);box-shadow:var(--sh);border-radius:var(--r)}
+.card h2{font-size:16px;font-weight:800}
+.card>.sub{font-size:13px}
+.prop{font-size:13px;font-weight:700;color:var(--soft);text-transform:none}
+.sec-t{font-size:15.5px;font-weight:700}
+
+/* Cifras: ícono en cuadro de color, número grande y etiqueta; la principal en azul marino */
+.kpis{gap:10px}
+.kpi{display:grid;gap:8px;align-content:start;padding:var(--s2)}
+.kpi .kic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--tint);color:var(--ink)}
+.kpi .kic svg.i{width:18px;height:18px}
+.kpi.ok .kic{background:var(--forestl);color:var(--forest2)}
+.kpi.bad .kic{background:var(--redbg);color:var(--red)}
+.kpi b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--ink)}
+.kpi b small{color:var(--soft)}
+.kpi span{font-size:12.5px;font-weight:600;color:var(--soft);margin:0}
+.kpi.ok b,.kpi.bad b{color:var(--ink)}
+.kpis-hoy .kpi-main{padding:var(--s3) var(--s2);background:linear-gradient(150deg,var(--navy),var(--navy3));color:#fff;border-color:transparent}
+.kpis-hoy .kpi-main b{color:#fff;font-size:36px}
+.kpis-hoy .kpi-main b small,.kpis-hoy .kpi-main span{color:rgba(255,255,255,.68)}
+.kpis-hoy .kpi-main .kic{background:rgba(255,255,255,.12);color:var(--verde-claro)}
+@media(min-width:900px){.kpis-hoy .kpi-main b{font-size:40px}}
+
+/* Listas y renglones como las tarjetas de trabajadores de Eco RH */
+.row{gap:12px}
+.ic{width:42px;height:42px;border-radius:14px}
+.ic:not(.bad):not(.warn):not(.cop):not(.ok){background:#EAEFF7;color:var(--navy)}
+@media(prefers-color-scheme:dark){.ic:not(.bad):not(.warn):not(.cop):not(.ok){background:var(--tint);color:var(--ink)}}
+:root[data-theme=dark] .ic:not(.bad):not(.warn):not(.cop):not(.ok){background:var(--tint);color:var(--ink)}
+:root[data-theme=light] .ic:not(.bad):not(.warn):not(.cop):not(.ok){background:#EAEFF7;color:var(--navy)}
+.rt b{font-size:14.5px;font-weight:700}
+.rt span{font-size:12.5px}
+.amt{font-family:var(--display);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+
+/* Pastillas de estado con punto */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--tint);color:var(--soft)}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.pl-ahorro::before,.pl-badge::before{display:none}
+
+/* Botones: principal azul marino, secundario blanco con borde; acento verde */
+.btn{border-radius:12px;min-height:46px;padding:0 18px;font-size:14px;font-weight:700;background:var(--navy);color:#fff;box-shadow:none;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.12);box-shadow:none}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sec:hover{background:var(--bg);filter:none}
+.btn.cop{background:#0A8A60;color:#fff}
+@media(prefers-color-scheme:dark){.btn{background:#1D3D6B}}
+:root[data-theme=dark] .btn{background:#1D3D6B}
+:root[data-theme=light] .btn{background:var(--navy)}
+.btn.sec{background:var(--card)}
+.wa-btn{border-color:#0A8A60;color:#0A8A60}
+
+/* Filtros como el selector de Eco RH */
+.filters button{min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--soft)}
+.filters button:hover{border-color:var(--soft)}
+.filters button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg button{border-radius:12px;border:1px solid var(--line);font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--verde);box-shadow:0 0 0 1px var(--verde);background:var(--forestl);color:var(--forest2)}
+
+/* Campos */
+input,select,textarea{border:1px solid var(--line);border-radius:12px;min-height:46px;background:var(--card)}
+input:focus,select:focus,textarea:focus{border-color:var(--verde);box-shadow:0 0 0 3px color-mix(in srgb,var(--verde) 22%,transparent)}
+.field label{font-size:13px;font-weight:700}
+.check input{accent-color:var(--verde)}
+
+/* Hoja y avisos */
+.sheet{background:rgba(8,18,36,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet-in{background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(8,18,36,.18)}
+@media(min-width:700px){.sheet-in{border-radius:24px}}
+.sheet-h{border-bottom:1px solid var(--line)}
+.sheet-h h2{font-size:18px;font-weight:800}
+dl.facts div{background:var(--bg);border-radius:12px}
+dl.facts dt{font-weight:600}
+.toast{background:var(--navy);color:#fff;border-radius:14px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+.banner{border-radius:14px;font-size:13.5px}
+details.avisos{background:var(--amberbg);border-color:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--ink)}
+details.avisos summary{font-size:13.5px}
+.avisos-n{background:var(--amber);color:#fff}
+.legal{background:var(--copperbg);color:var(--copperdk)}
+
+/* Entrar */
+.login .card{border-radius:22px}
+.login h1{font-size:24px;font-weight:800}
+.login .filters{justify-content:flex-start}
+
+/* Planes */
+.plan.rec,.pl-plan.rec{outline:0;border-color:var(--verde);box-shadow:0 0 0 1px var(--verde)}
+.pl-badge{background:var(--verde);color:#fff}
+.pl-metodo:has(input:checked){border-color:var(--verde);box-shadow:0 0 0 1px var(--verde)}
+.pl-metodo input{accent-color:var(--verde)}
+.pl-incl svg.i,.pl-confianza svg.i{stroke:var(--forest2)}
+.pl-precio b,.plan .precio{font-weight:800}
+
+@media(prefers-reduced-transparency:reduce){.sheet{-webkit-backdrop-filter:none;backdrop-filter:none}}
+.hero h1{margin-bottom:8px}
+.hero.hoy h1{margin-bottom:4px}
+.list li+li{border-top:1px solid var(--line)}
+.row,.list li:first-child .row{border-top:0}
+.brand>div{overflow:hidden}
+.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Solo la demo: espacios, pastilla «Datos de ejemplo», selector «Ver como» y cifras de Hoy */
+:root{--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px}
+main{padding:var(--s3) var(--s2) var(--s4)}
+@media(min-width:900px){main{padding:var(--s4) var(--s3) var(--s6)}}
+.top-in{flex-wrap:nowrap}
+.demo{background:rgba(18,185,129,.16);color:var(--verde-claro);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.role{width:auto;min-height:40px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;padding:0 10px}
+.role:focus{border-color:var(--verde)}
+@media(max-width:560px){.top-in{display:grid;grid-template-columns:auto 1fr;gap:10px 8px}.brand{grid-column:1/-1}.demo{justify-self:start}.role{justify-self:end;max-width:100%}}
+nav.tabs a[aria-current=page]::before{display:none}
+.phead{background:#075E54}
+.kpis-hoy .kpi:not(.kpi-main) b{font-size:clamp(18px,5.4vw,26px)}
+.kpis-hoy{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:var(--s2)}
+.kpis-hoy .kpi-main{grid-column:1/-1}
+@media(min-width:900px){.kpis-hoy{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.kpis-hoy .kpi-main{grid-column:auto}}
+.kpi b{white-space:nowrap}
+.bar{background:var(--tint);border-radius:99px;height:10px}
+.bar i{background:var(--verde)}
+.hero .bar{margin-top:var(--s2);background:var(--line)}
+.hero h1 .needs-totals{color:var(--red)}
+.wawrap .card{border-radius:var(--r)}
 </style>
 </head>
 <body>
@@ -392,10 +574,10 @@ function vHoy() {
   <div class="hero">
     <h1>${at.length ? `${plural(at.length, 'inquilino debe', 'inquilinos deben')} <span class="needs-totals">${money(deudaTotal)}</span>` : 'Todos al corriente'}</h1>
     <p>Hoy, ${T0.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}. Los avisos salen solos por WhatsApp; aquí solo ves lo que necesita tu atención.</p>
-    <div class="kpis needs-totals">
-      <div class="kpi"><span>Esperado del mes</span><b>${money(t.esperado)}</b></div>
-      <div class="kpi ok"><span>Cobrado</span><b>${money(t.cobrado)}</b></div>
-      <div class="kpi bad"><span>Pendiente</span><b>${money(t.pendiente)}</b></div>
+    <div class="kpis kpis-hoy needs-totals">
+      <div class="kpi kpi-main"><i class="kic">${ICON.doc}</i><b>${money(t.esperado)}</b><span>Esperado del mes</span></div>
+      <div class="kpi ok"><i class="kic">${ICON.check}</i><b>${money(t.cobrado)}</b><span>Cobrado</span></div>
+      <div class="kpi bad"><i class="kic">${ICON.alert}</i><b>${money(t.pendiente)}</b><span>Pendiente</span></div>
     </div>
     <div class="needs-totals"><div class="bar" role="img" aria-label="Cobrado ${pc} por ciento del esperado"><i style="width:${pc}%"></i></div><p class="note" style="margin-top:4px">${pc}% cobrado. Del pendiente, ${money(t.vencido)} ya venció y ${money(t.porVencer)} todavía no vence${t.recargos ? `; además hay ${money(t.recargos)} de recargos` : ''}.</p></div>
   </div>
@@ -635,7 +817,7 @@ function vReporte() {
   const gastos = gastosMes().reduce((a, x) => a + x.monto, 0);
   return `
   <div class="hero"><h1>Este mes llevas ${money(t.cobrado)} cobrado de ${money(t.esperado)}</h1><p>Morosidad del ${morosidad}% de las rentas que ya vencieron (${money(t.vencido)} sin pagar); ${money(t.porVencer)} todavía no vence. Gastos registrados: ${money(gastos)}. Rendimiento neto a hoy: ${money(t.cobrado - gastos)}.</p></div>
-  <div class="card"><h2>Por unidad</h2><p class="sub">Barra verde: cobrado. Barra terracota: lo que falta de la renta. Datos de ejemplo.</p>
+  <div class="card"><h2>Por unidad</h2><p class="sub">Barra verde: cobrado. Barra azul: lo que falta de la renta. Datos de ejemplo.</p>
   <ul class="list">${filas.map(f => `<li class="row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px"><span><b>${esc(f.u.nombre)}</b> <span class="note">${esc(f.u.inq)}</span></span><span class="amt">${money(f.neto)}<small>neto${f.g ? ' · gastos ' + money(f.g) : ''}</small></span><span style="grid-column:1/-1"><span class="bar" style="width:${Math.round(f.u.renta / max * 100)}%"><i style="width:${f.cob / f.u.renta * 100}%"></i><i style="width:${100 - f.cob / f.u.renta * 100}%"></i></span></span></li>`).join('')}</ul></div>
   <div class="card" style="margin-top:18px"><h2>Gastos del mes</h2><ul class="list">${gastosMes().map(x => `<li class="row"><span class="rt"><b>${esc(x.concepto)}</b><span>${esc(byId(x.id).nombre)}</span></span><span class="amt">${money(x.monto)}</span></li>`).join('')}</ul>
   <div class="btns"><button class="btn sec" data-act="toast:En el sistema real se descarga en Excel y en PDF.">Exportar a Excel</button><button class="btn sec" data-act="toast:En el sistema real se descarga en Excel y en PDF.">Exportar a PDF</button></div></div>`;
